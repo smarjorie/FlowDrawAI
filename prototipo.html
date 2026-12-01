@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo de conversa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de teste de conversa, calma e precisa.
+   IDEA: o celular de teste ao lado da planta do fluxo: cada mensagem acende o bloco que a produziu.
+   PICTURE: o chat rodando à esquerda e o mapa colorido do fluxo à direita, com o caminho percorrido marcado.
+   COLOUR and TYPE: branco, tinta #101418, ardósia, e as cores de cada tipo de bloco; Manrope.
+   LAYOUT: barra fina; chat | mapa + etapa atual + variáveis; empilha abaixo de 900px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6573,#9aa4b2);
+  --line:light-dark(#e4e7ec,#262c34);--soft:light-dark(#f4f5f7,#171c22);--canvas:light-dark(#f6f7f9,#0b0e11);
+  --dot:light-dark(#d5d9e0,#232a33);--card:light-dark(#ffffff,#161b21);--info:#2e6be6;--warn:#dc6803;--danger:#d92d20}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);min-height:57px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.fname{font-weight:600;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;min-height:36px;padding:0 4px;cursor:pointer}
+.tog input{width:17px;height:17px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);height:calc(100vh - 57px);min-height:560px}
+.phone{display:flex;flex-direction:column;border-left:1px solid var(--line);min-height:0;background:var(--bg)}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.av{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#4F46E5;color:#fff;flex:none}
+.av::after{content:'';position:absolute;right:0;bottom:1px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid var(--bg)}
+.chead b{display:block;font-size:15px;line-height:1.2}.chead small{color:var(--slate);font-size:12.5px}
+.log{flex:1;overflow-y:auto;padding:18px 16px 22px;display:flex;flex-direction:column;gap:7px;background:var(--canvas)}
+.msg{max-width:84%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.msg.bot,.msg.agent{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;box-shadow:0 1px 2px rgb(16 20 24/.05)}
+.msg.agent{border-left:3px solid #DB2777}
+.msg.agent i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#DB2777;margin-bottom:2px}
+.msg.user{align-self:flex-end;background:#2563EB;color:#fff;border-bottom-right-radius:5px}
+.msg.media{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;width:240px}
+.msg.media .mk{height:92px;display:grid;place-items:center;background:var(--soft);color:var(--slate);font-size:12.5px;font-weight:700}
+.msg.media div.mt{padding:8px 12px}
+.msg.media b{display:block;font-size:14px}.msg.media small{color:var(--slate)}
+.sys{align-self:center;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--slate);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin:4px 0;max-width:94%;cursor:pointer}
+.sys.end{font-weight:700;color:var(--ink)}
+.sys .d,.cd{width:9px;height:9px;border-radius:3px;flex:none;background:var(--c)}
+.msg.flash,.sys.flash{outline:2px solid var(--info)}
+.typing{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:5px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--slate);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.composer{border-top:1px solid var(--line);padding:10px 12px 12px;background:var(--bg)}
+.chint{font-size:12.5px;color:var(--slate);margin:0 0 8px}
+.chint b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cform{display:flex;gap:8px}
+.cform input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--soft);font-size:16px;outline:none}
+.cform input:focus{border-color:#2563EB;background:var(--bg)}
+.cform .btn{border-radius:999px;min-height:44px;padding:0 18px}
+.reply{min-height:40px;border:1.5px solid #2563EB;color:#2563EB;background:var(--bg);border-radius:999px;padding:0 16px;font-weight:700;font-size:14px}
+.reply:hover{background:#2563EB;color:#fff}
+.choice{display:flex;align-items:center;gap:8px;min-height:40px;border:1.5px dashed var(--slate);background:var(--bg);border-radius:10px;padding:4px 12px;font-weight:600;font-size:14px;text-align:left}
+.choice:hover{background:var(--soft)}
+.choice small{color:var(--slate);font-weight:500}
+.ghost{border:none;background:none;color:var(--slate);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;min-height:32px}
+.side{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--canvas);background-image:radial-gradient(var(--dot) 1.1px,transparent 1.2px);background-size:22px 22px;overflow:auto;flex:0 1 auto;min-height:240px;max-height:calc(100vh - 330px)}
+.mapwrap svg{display:block}
+.mapwrap svg{margin:auto}
+.maptools{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.maptools h4,.card h4{margin:0;font-size:13px;font-weight:600;color:var(--slate)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--slate)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.mn{cursor:pointer}
+.mn .sh{stroke-width:1.5;fill:var(--card)}
+.mn.seen .sh{fill:var(--tint)}
+.mn:hover .sh{stroke-width:2.4}
+.mn .tl{font-size:11px;font-weight:700}
+.mn .lb{font-size:13px;font-weight:700;fill:var(--ink)}
+.mn.idle .sh{stroke-opacity:.35}.mn.idle text{opacity:.7}
+.mn.cur .sh{stroke-width:3;filter:drop-shadow(0 6px 14px rgb(0 0 0/.22))}
+.mn:focus{outline:none}.mn:focus-visible .sh{stroke:var(--info);stroke-width:3}
+.me{fill:none;stroke:var(--slate);stroke-width:1.4;opacity:.5;stroke-linejoin:round}
+.me.walk{stroke:var(--ink);stroke-width:2.6;opacity:1}
+.msg .sg{display:block;font-size:10.5px;font-weight:700;color:var(--slate);margin-bottom:2px;font-style:normal;letter-spacing:.02em}
+.msg.user .sg{color:#dbe6ff}
+.msg.draft{background:transparent;border:1.5px dashed var(--slate);color:var(--slate);font-style:italic}
+.note{align-self:stretch;font-size:13px;line-height:1.45;color:var(--slate);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.embedded .brand,.embedded .fname,.embedded #bLoad{display:none}
+.embedded .top{justify-content:flex-end}
+.vbox{display:none;border-bottom:1px solid var(--line);font-size:13.5px}
+.vbox summary{cursor:pointer;padding:8px 16px;font-weight:600;color:var(--slate);list-style:none;display:flex;justify-content:space-between}
+.vbox summary::after{content:'▾'}.vbox[open] summary::after{content:'▴'}
+.vbox dl{margin:0;padding:0 16px 10px}
+.chatonly .side{display:none}
+body.chatonly .app{display:grid;grid-template-columns:minmax(0,1fr);height:calc(100vh - 47px);min-height:0}
+body.chatonly .phone{border-left:none;border-bottom:none;height:auto;min-height:0;order:0}
+.chatonly .vbox{display:block}
+.chatonly .top{min-height:46px;padding:6px 10px;gap:6px}
+.chatonly .top .btn{min-height:32px;padding:0 10px;font-size:12.5px}
+.chatonly .tog{font-size:12.5px;min-height:32px;gap:5px}
+.chatonly .chead{padding:10px 14px}
+.chatonly .log{padding:14px 12px 18px}
+.chatonly .msg{max-width:90%}
+.grid3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px;flex:none}
+.grid3 .card{max-height:230px;overflow:auto}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.now .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--c)}
+.now h3{margin:4px 0 4px;font-size:17px;line-height:1.25}
+.now p{margin:0 0 6px;color:var(--slate);font-size:13.5px;line-height:1.45}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin-top:8px}
+.kv dt{color:var(--slate)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.kv dd.pend{color:var(--slate);font-weight:500}
+#vars{grid-template-columns:minmax(0,1fr);gap:0}
+#vars dt{font-size:12.5px}
+#vars dd{margin-bottom:8px}
+.path{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+.path li{padding:1px 0}
+.path li.cur{font-weight:700}
+.loader{position:fixed;inset:0;background:rgb(16 20 24/.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.lbox{background:var(--bg);border-radius:16px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgb(0 0 0/.3)}
+.lbox h2{margin:0 0 6px;font-size:22px;line-height:1.15}
+.lbox p{color:var(--slate);margin:0 0 12px}
+.lbox textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.drop{border:1.5px dashed var(--slate);border-radius:12px;padding:14px;text-align:center;color:var(--slate);margin-bottom:10px;font-size:14px}
+.drop.over{border-color:var(--info);color:var(--info)}
+.err{color:var(--danger);font-weight:600;font-size:14px;min-height:20px;margin:8px 0}
+@media (max-width:1100px){.grid3{grid-template-columns:1fr 1fr}.grid3 .now{grid-column:1/-1}}
+@media (max-width:900px){
+  .app{display:flex;flex-direction:column;height:auto}
+  .phone{order:-1;height:78vh;min-height:480px;border-left:none;border-bottom:1px solid var(--line)}
+  .mapwrap{height:60vh;flex:none}
+  .grid3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.6}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">FlowDrawAI · Protótipo</span>
+  <span class="fname" id="fname"></span>
+  <button class="btn" id="bBack" disabled title="Desfazer a última resposta">Voltar</button>
+  <button class="btn" id="bRestart">Reiniciar</button>
+  <label class="tog" id="aiTog" hidden title="Agentes respondem, roteadores decidem e falas que faltam são escritas com IA"><input type="checkbox" id="bAI" checked> IA</label>
+  <label class="tog"><input type="checkbox" id="bBs" checked> Bastidores</label>
+  <button class="btn" id="bLoad">Trocar fluxo</button>
+</div>
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="maptools"><h4>Mapa do fluxo · clique num bloco para pular até ele</h4><button class="btn" id="bFit">Tamanho real</button></div>
+    <div class="mapwrap" id="mapwrap"></div>
+    <div class="legend" id="legend"></div>
+    <div class="grid3">
+      <div class="card now" id="now"></div>
+      <div class="card"><h4>Variáveis</h4><dl class="kv" id="vars"></dl></div>
+      <div class="card"><h4>Caminho percorrido</h4><ol class="path" id="path"></ol></div>
+    </div>
+  </aside>
+  <section class="phone" aria-label="Conversa simulada">
+    <div class="chead"><div class="av" id="av">B</div><div><b id="botName">Bot</b><small id="botSub">protótipo</small></div></div>
+    <details class="vbox" id="vbox"><summary id="vsum">Variáveis</summary><dl class="kv" id="vars2"></dl></details>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="composer" id="composer"></div>
+  </section>
+</div>
+
+<div class="loader" id="loader" hidden>
+  <div class="lbox">
+    <h2>Abrir um fluxo de conversa</h2>
+    <p>Envie ou cole o JSON do FlowDrawAI. O protótipo roda a conversa bloco a bloco: mensagens, perguntas, botões, validações e decisões.</p>
+    <div class="drop" id="drop">Arraste o arquivo .json para cá ou <label class="btn" style="display:inline-flex">Escolher arquivo<input type="file" id="file" accept=".json,application/json" hidden></label></div>
+    <textarea id="paste" placeholder='{ "name": "...", "nodes": [...], "edges": [...] }'></textarea>
+    <div class="err" id="err"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="bCancel">Cancelar</button><button class="btn dark" id="bOpen">Abrir protótipo</button></div>
+  </div>
+</div>
+
+<!-- O script "node scripts/flowdrawai.js prototipo fluxo.json" coloca o fluxo aqui. Vazio, a página pede o arquivo. -->
+<script type="application/json" id="flow">/*FLOW_JSON*/</script>
+<script>
+{
+const TYPES = {
+  trigger:   { label: 'Gatilho',              color: '#D97706', shape: 'pill' },
+  message:   { label: 'Mensagem',             color: '#0EA5E9', shape: 'bubble' },
+  question:  { label: 'Pergunta',             color: '#4F46E5', shape: 'bubble-question' },
+  agent:     { label: 'Agente',               color: '#7C3AED', shape: 'rounded' },
+  llm:       { label: 'Chamada LLM',          color: '#A855F7', shape: 'rounded' },
+  tool:      { label: 'Ferramenta / Ação',    color: '#2563EB', shape: 'rect' },
+  knowledge: { label: 'Conhecimento (RAG)',   color: '#0891B2', shape: 'cylinder' },
+  memory:    { label: 'Memória',              color: '#0D9488', shape: 'cylinder' },
+  router:    { label: 'Roteador / Decisão',   color: '#EA580C', shape: 'diamond' },
+  human:     { label: 'Humano no loop',       color: '#DB2777', shape: 'parallelogram' },
+  guardrail: { label: 'Guardrail / Avaliação', color: '#DC2626', shape: 'hexagon' },
+  data:      { label: 'Dados / Integração',   color: '#475569', shape: 'cylinder' },
+  output:    { label: 'Saída',                color: '#16A34A', shape: 'document' },
+};
+const ALIAS = { gatilho: 'trigger', mensagem: 'message', pergunta: 'question', captura: 'question', agente: 'agent', chamadallm: 'llm', ferramenta: 'tool', acao: 'tool', api: 'tool', rag: 'knowledge', conhecimento: 'knowledge', memoria: 'memory', roteador: 'router', decisao: 'router', humano: 'human', avaliacao: 'guardrail', dados: 'data', integracao: 'data', saida: 'output', fim: 'output' };
+const BACKSTAGE = ['agent', 'llm', 'tool', 'knowledge', 'memory', 'router', 'guardrail', 'data'];
+const SPECIAL = ['invalido', 'esgotou', 'timeout'];
+const KIND = { option: 'botões', yesno: 'sim ou não', text: 'texto livre', name: 'nome', phone: 'telefone com DDD', email: 'e-mail', cpf: 'CPF', number: 'número', date: 'data (dd/mm/aaaa)', file: 'arquivo' };
+const ERR = { name: 'Pode me dizer seu nome?', phone: 'Esse número parece incompleto. Pode enviar com DDD?', email: 'Esse e-mail parece incompleto. Pode conferir?', cpf: 'Esse CPF não parece válido. Pode conferir?', number: 'Pode responder só com números?', date: 'Pode enviar a data no formato dd/mm/aaaa?' };
+const HEX = /^#[0-9a-f]{6}$/i;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const strip = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const arr = v => Array.isArray(v) ? v : (v ? [v] : []);
+let FAST = !!window.DAF_FAST;
+try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) FAST = true; } catch (e) { /* sem matchMedia */ }
+const sleep = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
+function tint(hex, a) {
+  const h = hex.replace('#', '');
+  return '#' + [0, 2, 4].map(i => { const c = parseInt(h.slice(i, i + 2), 16); return Math.round(c + (255 - c) * a).toString(16).padStart(2, '0'); }).join('');
+}
+function colorOf(n) {
+  const s = n.style || {}, base = (TYPES[n.type] || TYPES.agent).color;
+  const stroke = HEX.test(s.color || '') ? s.color : base;
+  return { stroke, fill: HEX.test(s.fill || '') ? s.fill : tint(stroke, 0.86) };
+}
+function kindOf(ask) {
+  const k = strip(ask && ask.kind || 'text');
+  return { telefone: 'phone', nome: 'name', numero: 'number', data: 'date', opcao: 'option', simnao: 'yesno', arquivo: 'file', texto: 'text' }[k] || k;
+}
+
+// ---------------------------------------------------------------- carregar e normalizar
+let F = null, byId = {}, outs = {}, pos = {};
+let st = null, hist = [], token = 0, waiting = { mode: 'busy' }, walked = new Set(), backstage = true;
+
+function whenFromLabel(l) {
+  const t = strip(l);
+  if (!t) return '';
+  if (/^(resposta )?invalid|^invalido|^invalida|^erro/.test(t)) return 'invalido';
+  if (/esgot|tentativas/.test(t)) return 'esgotou';
+  if (/timeout|sem resposta|nao respondeu|inatividade/.test(t)) return 'timeout';
+  if (/^(resposta )?valid/.test(t)) return 'valido';
+  return '';
+}
+// ==IMPORT V2== importador tolerante (aceita o formato FlowDrawAI, React Flow e chaves em português)
+const TYPE_ALIASES = {
+  gatilho: 'trigger', evento: 'trigger', start: 'trigger', inicio: 'trigger', webhook: 'trigger', entrada: 'trigger',
+  mensagem: 'message', msg: 'message', texto: 'message', sendmessage: 'message', enviarmensagem: 'message', fala: 'message', resposta: 'message',
+  pergunta: 'question', ask: 'question', captura: 'question', capturar: 'question', userinput: 'question', coleta: 'question', menu: 'question', opcoes: 'question', options: 'question', buttons: 'question', botoes: 'question', quickreply: 'question',
+  agente: 'agent', ai: 'agent', ia: 'agent', aiagent: 'agent', chamadallm: 'llm', prompt: 'llm', classificador: 'llm',
+  ferramenta: 'tool', action: 'tool', acao: 'tool', api: 'tool', http: 'tool', httprequest: 'tool', apicall: 'tool', integracaoapi: 'tool',
+  rag: 'knowledge', conhecimento: 'knowledge', vectorstore: 'knowledge', basedeconhecimento: 'knowledge', memoria: 'memory',
+  roteador: 'router', decision: 'router', decisao: 'router', condition: 'router', condicao: 'router', if: 'router', switch: 'router', branch: 'router',
+  humano: 'human', hitl: 'human', humanintheloop: 'human', handoff: 'human', transbordo: 'human', atendente: 'human',
+  avaliacao: 'guardrail', eval: 'guardrail', validacao: 'guardrail', moderacao: 'guardrail',
+  dados: 'data', integracao: 'data', integration: 'data', database: 'data', banco: 'data', crm: 'data',
+  saida: 'output', end: 'output', fim: 'output', encerramento: 'output', finish: 'output',
+};
+const LABEL_RULES = [
+  [/^(inicio|start|gatilho)\b|mensagem (do|da|recebida)|^recebe|^chega|^lead (manda|envia)|webhook/, 'trigger'],
+  [/^(fim|encerr|finaliz|end\b|tchau|despedida)/, 'output'],
+  [/^(captur|pergunt|solicit|ped(e|ir)|colet|confirm|escolh|selecion|qual |informe|digite|obter)/, 'question'],
+  [/(transfer|atendente|humano|handoff|transbordo|escalar)/, 'human'],
+  [/^(enviar mensagem|mensagem|boas[ -]vindas|saudac|informar|avisar|responder|resposta|agradec|explicar)/, 'message'],
+  [/^(validar|checar|moderar|guardrail|filtr)/, 'guardrail'],
+  [/(decid|verific|classific|rote|condic|\?$)/, 'router'],
+  [/(base de conhecimento|\brag\b|\bfaq\b|documentos)/, 'knowledge'],
+  [/(memoria|historico)/, 'memory'],
+  [/(\bcrm\b|banco de dados|planilha|database)/, 'data'],
+  [/^(consult|busc|salv|registr|cri(a|ar)|atualiz|agend|reserv|envi|ger(a|ar)|cadastr)|\bapi\b|integrac/, 'tool'],
+  [/(agente|\bia\b|\bllm\b|gpt|claude|assistente)/, 'agent'],
+];
+const FIELD_KEYS = {
+  objective: ['objective', 'objetivo', 'description', 'descricao', 'desc', 'summary', 'resumo', 'goal'],
+  service: ['service', 'servico', 'integration', 'integracao', 'app', 'plataforma'],
+  inputs: ['inputs', 'entradas'], outputs: ['outputs', 'saidas'],
+  model: ['model', 'modelo'], prompt: ['prompt', 'instructions', 'instrucoes', 'systemprompt'],
+  tools: ['tools', 'ferramentas'], data: ['datasource', 'fontes', 'fontesdedados', 'fonte'],
+  kpi: ['kpi', 'metric', 'metrica', 'metricas'], ux: ['ux', 'touchpoint', 'pontodecontato'],
+  risks: ['risks', 'riscos', 'risk', 'risco'], owner: ['owner', 'responsavel', 'dono'],
+  sensitive: ['sensitive', 'sensivel', 'irreversivel'],
+};
+function keyNorm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
+function textNorm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+function firstText(objs, keys) {
+  for (const o of objs) {
+    if (!o || typeof o !== 'object') continue;
+    for (const k of keys) { const v = o[k]; if (typeof v === 'string' && v.trim()) return v.trim(); if (typeof v === 'number') return String(v); }
+  }
+  return '';
+}
+function looseValue(v) {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (Array.isArray(v)) return v.map(x => typeof x === 'string' ? x : (x && (x.name || x.label || x.title)) || '').filter(Boolean).join(', ');
+  return '';
+}
+function strList(v) {
+  if (typeof v === 'string') return v.trim() ? [v] : [];
+  if (Array.isArray(v)) return v.map(x => typeof x === 'string' ? x : (x && (x.text || x.label || x.title || x.value)) || '').filter(s => String(s).trim()).map(String);
+  return [];
+}
+function cleanStyle(s) {
+  if (!s || typeof s !== 'object') return null;
+  const o = {};
+  const color = s.color || s.stroke || s.borderColor;
+  const fill = s.fill || s.background || s.backgroundColor;
+  if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) o.color = color;
+  if (typeof fill === 'string' && /^#[0-9a-f]{6}$/i.test(fill)) o.fill = fill;
+  if (typeof s.shape === 'string') o.shape = s.shape.slice(0, 30);
+  if (typeof s.badge === 'string') o.badge = s.badge.slice(0, 40);
+  if (s.dash === true) o.dash = true;
+  return Object.keys(o).length ? o : null;
+}
+
+function parseImport(text, T) {
+  const cleaned = typeof text === 'string' ? text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '') : '';
+  let obj = text;
+  if (typeof text === 'string') { try { obj = JSON.parse(cleaned); } catch (e) { throw new Error('JSON inválido: ' + e.message); } }
+  for (let i = 0; i < 3 && obj && !Array.isArray(obj.nodes); i++) obj = obj.flow || obj.fluxo || obj.data || obj.graph || obj.diagram || null;
+  if (!obj || !Array.isArray(obj.nodes) || !obj.nodes.length) throw new Error('O JSON precisa ter uma lista "nodes" com pelo menos um bloco.');
+  const known = k => T[k] ? k : (TYPE_ALIASES[k] || null);
+  const seen = {};
+  let inferred = 0;
+  const optionsOf = {};
+  const nodes = obj.nodes.map(function (n, i) {
+    n = n || {};
+    const d = n.data && typeof n.data === 'object' && !Array.isArray(n.data) ? n.data : {};
+    let id = String(n.id != null ? n.id : 'n' + i);
+    if (seen[id]) id = id + '_' + i;
+    seen[id] = true;
+    const label = firstText([n, d], ['label', 'name', 'title', 'nome', 'titulo', 'text', 'texto']);
+    let type = null;
+    for (const c of [d.blockType, d.nodeType, d.type, d.kind, d.category, d.tipo, n.blockType, n.kind, n.category, n.tipo, n.type]) { type = known(keyNorm(c)); if (type) break; }
+    const chatIn = n.chat || d.chat;
+    const chat = chatIn && typeof chatIn === 'object' ? JSON.parse(JSON.stringify(chatIn)) : {};
+    const say = strList(d.messages || d.mensagens || d.message || d.mensagem || d.botMessage || d.content || n.messages || n.message);
+    if (!chat.say && say.length) chat.say = say;
+    const opts = strList(d.options || d.opcoes || d.buttons || d.botoes || d.quickReplies || n.options || n.buttons);
+    const varName = firstText([d, n], ['variable', 'var', 'variavel', 'saveAs', 'salvarEm']);
+    if (!chat.ask && (varName || opts.length || d.inputType)) chat.ask = { var: varName || undefined, kind: opts.length ? 'option' : (d.inputType || 'text') };
+    if (opts.length) optionsOf[id] = opts;
+    if (!type) {
+      const t = textNorm(label);
+      for (const r of LABEL_RULES) if (r[0].test(t)) { type = r[1]; break; }
+      const rf = keyNorm(n.type);
+      if (!type && rf === 'input') type = 'trigger';
+      if (!type && rf === 'output') type = 'output';
+      if (!type) type = chat.ask ? 'question' : (chat.say ? 'message' : 'agent');
+      inferred++;
+    }
+    if (!T[type]) type = 'agent';
+    const fields = {};
+    const srcF = n.fields || d.fields || {};
+    Object.keys(srcF).forEach(function (k) {
+      if (k === 'sensitive') fields[k] = srcF[k] === true || srcF[k] === 'true';
+      else if (srcF[k] != null && looseValue(srcF[k])) fields[k] = looseValue(srcF[k]);
+    });
+    Object.keys(FIELD_KEYS).forEach(function (f) {
+      if (fields[f] != null) return;
+      for (const src of [d, n]) {
+        for (const k of Object.keys(src)) {
+          if (FIELD_KEYS[f].indexOf(keyNorm(k)) < 0) continue;
+          if (f === 'sensitive') { if (src[k] === true || src[k] === 'true') fields.sensitive = true; }
+          else if (looseValue(src[k])) fields[f] = looseValue(src[k]);
+        }
+        if (fields[f] != null) break;
+      }
+    });
+    const out = { id: id, type: type, label: label || T[type].label, fields: fields };
+    if (Object.keys(chat).length) out.chat = chat;
+    const st = cleanStyle(n.style) || cleanStyle(d.style) || cleanStyle({ color: d.color });
+    if (st) out.style = st;
+    const icon = n.icon || d.icon;
+    if (typeof icon === 'string' && /^[a-z0-9-]{1,40}$/.test(icon)) out.icon = icon;
+    const img = n.iconImage || d.iconImage;
+    if (typeof img === 'string' && img.length < 150000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(img)) out.iconImage = img;
+    return out;
+  });
+  const edges = (obj.edges || obj.links || obj.connections || []).map(function (e) {
+    e = e || {};
+    const ed = e.data && typeof e.data === 'object' ? e.data : {};
+    const o = {
+      from: String(e.from != null ? e.from : e.source),
+      to: String(e.to != null ? e.to : e.target),
+      label: firstText([e, ed], ['label', 'condition', 'condicao', 'text', 'texto']),
+    };
+    const reply = firstText([e, ed], ['reply', 'option', 'opcao', 'button', 'botao']);
+    if (reply) o.reply = reply;
+    const when = firstText([e, ed], ['when', 'quando']);
+    if (when) o.when = when;
+    const st = cleanStyle(e.style) || cleanStyle(ed.style);
+    if (st) o.style = st;
+    return o;
+  }).filter(function (e) { return seen[e.from] && seen[e.to] && e.from !== e.to; });
+  // opções declaradas no bloco viram botões nas conexões que saem dele
+  Object.keys(optionsOf).forEach(function (id) {
+    const opts = optionsOf[id], outs = edges.filter(function (e) { return e.from === id && !e.reply; });
+    outs.forEach(function (e, i) {
+      const m = opts.find(function (o) { return textNorm(o) === textNorm(e.label); });
+      if (m) e.reply = m; else if (outs.length === opts.length) e.reply = opts[i];
+    });
+  });
+  const meta = {};
+  const ctx = [obj.context, obj.contexto, obj.briefing, obj.description, obj.descricao, obj.prompt].find(v => typeof v === 'string' && v.trim());
+  if (ctx) meta.context = ctx.trim();
+  if (typeof obj.channel === 'string') meta.channel = obj.channel;
+  if (obj.bot && typeof obj.bot === 'object') meta.bot = obj.bot;
+  if (Array.isArray(obj.variables)) meta.variables = obj.variables;
+  return { name: obj.name ? String(obj.name) : (obj.title ? String(obj.title) : ''), nodes: nodes, edges: edges, meta: meta, report: { total: nodes.length, inferred: inferred } };
+}
+
+
+function normalize(raw) {
+  const spec = parseImport(raw, TYPES);
+  const meta = spec.meta || {};
+  const nodes = spec.nodes.map(n => ({ id: n.id, type: n.type, label: n.label, fields: n.fields || {}, chat: n.chat || {}, style: n.style || {} }));
+  const edges = spec.edges.map((e, i) => ({ i, from: e.from, to: e.to, label: e.label || '', reply: e.reply || '', when: strip(e.when).replace(/[^a-z]/g, '') || whenFromLabel(e.label) }));
+  return { name: spec.name || 'Fluxo sem nome', context: meta.context ? String(meta.context).slice(0, 4000) : '', channel: meta.channel ? String(meta.channel) : '', bot: meta.bot || {}, variables: Array.isArray(meta.variables) ? meta.variables : [], nodes, edges };
+}
+function load(raw) {
+  F = normalize(raw);
+  byId = {}; outs = {};
+  F.nodes.forEach(n => { byId[n.id] = n; outs[n.id] = []; });
+  F.edges.forEach(e => outs[e.from].push(e));
+  $('fname').textContent = F.name;
+  document.title = F.name + ' · Protótipo';
+  const bot = String(F.bot.name || 'Assistente');
+  $('av').textContent = bot.charAt(0).toUpperCase();
+  $('botName').textContent = bot;
+  $('botSub').textContent = (F.channel ? F.channel + ' · ' : '') + 'protótipo navegável';
+  buildMap();
+  $('app').hidden = false; $('loader').hidden = true;
+  start();
+}
+
+// ---------------------------------------------------------------- motor da conversa
+function start() {
+  token++;
+  st = { cur: null, vars: {}, tries: {}, log: [], visited: [] };
+  hist = []; walked = new Set();
+  const first = F.nodes.find(n => n.type === 'trigger') || F.nodes.find(n => !F.edges.some(e => e.to === n.id)) || F.nodes[0];
+  renderLog();
+  if (!F.nodes.some(n => arr(n.chat.say).length || n.chat.ask)) pushLog({ k: 'note', text: useAI() ? 'Este fluxo ainda não tem falas escritas: a IA escreve as falas e as respostas dos agentes a partir do nome e do objetivo de cada bloco. Perguntas viram campos ou botões, e as respostas ficam nas variáveis.' : 'Este fluxo ainda não tem falas escritas: o protótipo sugere as perguntas pelo nome de cada bloco, transforma as saídas rotuladas em botões e guarda as respostas nas variáveis. Para falas reais, preencha a seção Conversa dos blocos.' });
+  enter(first.id);
+}
+function fill(s) { return String(s).replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (m, k) => st.vars[k] != null && st.vars[k] !== '' ? st.vars[k] : '[' + k + ']'); }
+function who(n) {
+  const a = strip(n.chat.as);
+  if (a === 'user' || a === 'usuario' || n.type === 'trigger') return 'user';
+  if (a === 'atendente' || a === 'agent' || a === 'humano' || n.type === 'human') return 'agent';
+  return 'bot';
+}
+async function speak(list, w, my, node) {
+  for (const s of list) {
+    if (w === 'user') { await sleep(250); }
+    else { showTyping(); await sleep(Math.min(1300, 380 + String(s).length * 14)); hideTyping(); }
+    if (my !== token) return false;
+    pushLog({ k: w, text: fill(s), node });
+  }
+  return true;
+}
+async function enter(id, edge) {
+  const my = ++token;
+  if (edge) walked.add(edge.i);
+  const n = byId[id], c = n.chat;
+  st.cur = id; st.visited.push(id);
+  waiting = { mode: 'busy' }; renderComposer(); renderSide(); tellParent(n);
+  if (n.type === 'trigger') pushLog({ k: 'sys', text: 'Início · ' + n.label, node: id });
+  else if (n.type === 'human') pushLog({ k: 'sys', text: 'Conversa transferida · ' + n.label, node: id });
+  else if (BACKSTAGE.includes(n.type) && !arr(c.say).length) pushLog({ k: 'sys', bs: true, text: TYPES[n.type].label + ' · ' + n.label + (n.fields.service ? ' (' + n.fields.service + ')' : ''), node: id });
+  if (!(await speak(arr(c.say), who(n), my, id))) return;
+  if (!arr(c.say).length) {
+    const g = suggestLine(n);
+    if (g) {
+      showTyping();
+      const ai = useAI() ? await llmLine(n, g) : null;
+      if (!ai) await sleep(450);
+      hideTyping();
+      if (my !== token) return;
+      pushLog(ai ? { k: g.who, text: ai, node: id, ai: true } : { k: g.who, text: g.text, node: id, sug: g.sug, ghost: g.ghost });
+    } else if (n.type === 'agent' || n.type === 'llm') {
+      if (!(await agentReply(n, my))) return;
+    }
+  }
+  for (const m of arr(c.media)) {
+    showTyping(); await sleep(500); hideTyping();
+    if (my !== token) return;
+    pushLog({ k: 'media', kind: String(m.kind || 'arquivo'), title: fill(m.title || ''), caption: fill(m.caption || ''), node: id });
+  }
+  decide(n);
+}
+const VERB = /^(capturar|captura|solicitar|solicita|pedir|pede|coletar|coleta|perguntar|pergunta|obter|informar|receber|digitar|validar|verificar|confirmar|confirma|escolher|escolha|selecionar)\s+/i;
+const cap = t => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+function inferAsk(n) {
+  const raw = n.label.replace(/\(.*?\)/g, '').split(/\s*[\/|]\s*/).pop().trim();
+  const obj = raw.replace(VERB, '').replace(/^(o|a|os|as|do|da|de|seu|sua)\s+/i, '').trim() || raw;
+  const t = strip(obj);
+  const kind = /telefone|celular|whats|fone/.test(t) ? 'phone' : /e-?mail/.test(t) ? 'email' : /\bcpf\b/.test(t) ? 'cpf' : /nascimento|\bdata\b/.test(t) ? 'date' : /\bnome\b/.test(t) ? 'name' : /idade|numero|quantidade|valor|\bcep\b/.test(t) ? 'number' : 'text';
+  const slug = t.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'resposta';
+  const v = { name: 'nome', phone: 'telefone', email: 'email', cpf: 'cpf' }[kind] || slug;
+  return { kind, var: v, obj, confirm: /^confirm/i.test(n.label.trim()) };
+}
+const QTXT = { name: 'Como posso te chamar?', phone: 'Qual é o seu telefone com DDD?', email: 'Qual é o seu e-mail?', cpf: 'Qual é o seu CPF?', date: 'Qual é a data? (dd/mm/aaaa)', number: 'Qual é o número?' };
+async function llmLine(n, g) {
+  const a = n.type === 'question' ? inferAsk(n) : null;
+  const opts = outs[n.id].filter(e => !SPECIAL.includes(e.when)).map(e => e.reply || e.label).filter(Boolean);
+  const t = await askLLM([
+    'Você escreve as falas de um protótipo de conversa' + (F.channel ? ' no ' + F.channel : '') + '. O bot se chama "' + (F.bot.name || 'Assistente') + '"' + (F.bot.persona ? ' (' + F.bot.persona + ')' : '') + '.',
+    'Fluxo: ' + F.name + '. Bloco atual: "' + n.label + '" (' + TYPES[n.type].label + ').',
+    F.context ? 'Contexto do projeto (siga marca, público e regras daqui): ' + F.context.slice(0, 2500) : '',
+    n.fields.objective ? 'Objetivo do bloco: ' + n.fields.objective : '',
+    a ? (a.confirm ? 'O bot confirma um dado já coletado.' : 'O bot pergunta e coleta: ' + a.obj + '.') : '',
+    a && opts.length >= 2 ? 'A pessoa vai responder tocando num destes botões: ' + opts.join(' / ') + '. Não liste os botões na fala.' : '',
+    n.type === 'human' ? 'Quem fala é um atendente humano que acabou de assumir a conversa.' : '',
+    'Variáveis já coletadas: ' + varsText(),
+    'Conversa até agora:', transcript(10) || '(ainda sem mensagens)',
+    'Escreva só a próxima fala, em português do Brasil, natural e curta (até 2 frases), sem aspas, sem markdown e sem prefixo.',
+  ].filter(Boolean).join('\n'));
+  return t ? String(t).trim().replace(/^["“]|["”]$/g, '') : null;
+}
+function suggestLine(n) {
+  const o = n.fields.objective ? String(n.fields.objective) : '';
+  if (n.type === 'question') {
+    const a = inferAsk(n), labeled = outs[n.id].filter(e => !SPECIAL.includes(e.when) && (e.label || e.reply)).length >= 2;
+    let q;
+    if (a.confirm) q = st.vars[a.var] != null ? 'Só confirmando: ' + a.obj.toLowerCase() + ' é “' + st.vars[a.var] + '”, certo?' : 'Pode confirmar ' + a.obj.toLowerCase() + '?';
+    else if (labeled || (n.chat.ask && ['option', 'yesno'].includes(kindOf(n.chat.ask)))) q = cap(a.obj) + '?';
+    else q = QTXT[n.chat.ask ? kindOf(n.chat.ask) : a.kind] || 'Pode me informar ' + a.obj.toLowerCase() + '?';
+    return { who: 'bot', text: q, sug: true };
+  }
+  const base = n.label.replace(/\(.*?\)/g, '').trim(), b = strip(base);
+  if (n.type === 'message') return { who: 'bot', text: /boas[- ]?vindas|saudac|^ola|^oi\b/.test(b) ? 'Olá! Que bom ter você por aqui.' : o || base, sug: true };
+  if (n.type === 'output') return { who: 'bot', text: /encerr|fim|finaliz|despedida/.test(b) ? 'Obrigado pelo contato! Se precisar, é só chamar.' : o || base, sug: true };
+  if (n.type === 'human') return { who: 'agent', text: o || 'Oi! Vou continuar seu atendimento por aqui.', sug: true };
+  return null;
+}
+
+// ---------------------------------------------------------------- IA: a ferramenta que embute o protótipo pode emprestar um modelo
+let LLM = false, llmSeq = 0;
+const llmWait = {};
+const useAI = () => LLM && $('bAI').checked;
+function askLLM(prompt) {
+  if (!useAI() || window.parent === window) return Promise.resolve(null);
+  const id = ++llmSeq;
+  return new Promise(res => {
+    llmWait[id] = res;
+    try { window.parent.postMessage({ type: 'flowdrawai:llm', id, prompt }, '*'); } catch (e) { delete llmWait[id]; res(null); }
+    setTimeout(() => { if (llmWait[id]) { delete llmWait[id]; res(null); } }, 45000);
+  });
+}
+function transcript(max) {
+  return st.log.filter(it => ['user', 'bot', 'agent'].includes(it.k)).slice(-(max || 14)).map(it => (it.k === 'user' ? 'Pessoa: ' : it.k === 'agent' ? 'Atendente: ' : 'Bot: ') + it.text).join('\n');
+}
+function varsText() { const k = Object.keys(st.vars); return k.length ? k.map(x => x + ' = ' + st.vars[x]).join('; ') : 'nenhuma'; }
+async function agentReply(n, my) {
+  if (!useAI()) { pushLog({ k: 'bot', ghost: true, text: 'Resposta de “' + n.label + '”' + (n.fields.objective ? ': ' + n.fields.objective : ''), node: n.id }); return true; }
+  showTyping();
+  const bot = F.bot.name || 'Assistente';
+  const text = await askLLM([
+    'Você está simulando o bot "' + bot + '"' + (F.bot.persona ? ' (' + F.bot.persona + ')' : '') + ' num protótipo de conversa' + (F.channel ? ' no ' + F.channel : '') + '.',
+    'Bloco atual: ' + n.label + ' (' + TYPES[n.type].label + ').',
+    F.context ? 'Contexto do projeto (siga marca, público e regras daqui): ' + F.context.slice(0, 2500) : '',
+    n.fields.objective ? 'Objetivo do bloco: ' + n.fields.objective : '',
+    n.fields.prompt ? 'Instruções do bloco: ' + n.fields.prompt : '',
+    n.fields.tools ? 'Ferramentas que o agente tem: ' + n.fields.tools : '',
+    'Variáveis já coletadas: ' + varsText(),
+    'Conversa até agora:', transcript() || '(ainda sem mensagens)',
+    'Responda como o bot, em português do Brasil, em até 3 frases curtas, sem markdown e sem prefixo. Se precisar de um dado que não tem, use um valor plausível e marque com (exemplo).',
+  ].filter(Boolean).join('\n'));
+  hideTyping();
+  if (my !== token) return false;
+  pushLog(text ? { k: 'bot', text: String(text).trim(), node: n.id, ai: true } : { k: 'bot', ghost: true, text: 'Resposta de “' + n.label + '”' + (n.fields.objective ? ': ' + n.fields.objective : ''), node: n.id });
+  return true;
+}
+async function agentSubmit(raw) {
+  const v = String(raw || '').trim();
+  if (!v || waiting.mode !== 'agent') return;
+  const n = waiting.node;
+  snap();
+  waiting = { mode: 'busy' }; renderComposer();
+  pushLog({ k: 'user', text: v, node: n.id });
+  const a = n.chat.ask;
+  if (a && a.var && st.vars[a.var] == null) { st.vars[a.var] = v; renderSide(); }
+  const my = ++token;
+  const after = arr(n.chat.after);
+  if (!useAI() && after.length && !st.tries['a:' + n.id]) { st.tries['a:' + n.id] = 1; if (!(await speak(after, 'bot', my, n.id))) return; }
+  else if (!(await agentReply(n, my))) return;
+  decide(n, true);
+}
+async function autoRoute(n, list) {
+  const my = token;
+  $('composer').querySelector('.chint').innerHTML = '<b>A IA está decidindo</b> em “' + esc(n.label) + '”… você também pode escolher:';
+  const t = await askLLM([
+    'Num protótipo de conversa, o bloco de decisão "' + n.label + '"' + (n.fields.objective ? ' (' + n.fields.objective + ')' : '') + ' precisa escolher um caminho.',
+    'Caminhos:', list.map((e, i) => (i + 1) + '. ' + (e.label || byId[e.to].label) + ' → ' + byId[e.to].label).join('\n'),
+    F.context ? 'Contexto do projeto: ' + F.context.slice(0, 1500) : '',
+    'Variáveis: ' + varsText(), 'Conversa:', transcript() || '(sem mensagens)',
+    'Responda só com o número do caminho mais provável.',
+  ].join('\n'));
+  if (my !== token || waiting.mode !== 'choice' || waiting.node !== n) return;
+  const k = parseInt(String(t || '').match(/\d+/), 10);
+  if (!(k >= 1 && k <= list.length)) { $('composer').querySelector('.chint').innerHTML = '<b>Decisão do sistema</b> em “' + esc(n.label) + '”. Escolha o caminho para simular:'; return; }
+  const e = list[k - 1];
+  snap();
+  pushLog({ k: 'sys', text: 'IA decidiu em “' + n.label + '”: ' + (e.label || byId[e.to].label), node: n.id });
+  enter(e.to, e);
+}
+function decide(n, noAuto) {
+  const c = n.chat, es = outs[n.id];
+  let ask = c.ask, pickVar = ask && ask.var;
+  const normal = es.filter(e => !SPECIAL.includes(e.when));
+  const replies = es.filter(e => e.reply);
+  const timeout = es.find(e => e.when === 'timeout');
+  if (!ask && n.type === 'trigger' && !arr(c.say).length && st.visited.length === 1) ask = { var: 'primeira_mensagem', placeholder: 'Escreva como a pessoa puxa a conversa', skip: true };
+  if (!ask && n.type === 'question') {
+    const a = inferAsk(n), labeled = normal.filter(e => e.label);
+    if (replies.length || labeled.length >= 2) { ask = { kind: 'option' }; pickVar = a.confirm ? '' : a.var; }
+    else ask = { var: a.var, kind: a.kind, placeholder: a.kind === 'text' ? cap(a.obj) : '' };
+  }
+  const kind = ask ? kindOf(ask) : '';
+  if (n.type === 'agent' && !['option', 'yesno'].includes(kind)) { waiting = { mode: 'agent', node: n, edges: normal, timeout }; return renderComposer(); }
+  if (ask && !['option', 'yesno', 'none'].includes(kind)) waiting = { mode: 'text', node: n, ask, kind, timeout };
+  else if (replies.length) waiting = { mode: 'options', node: n, edges: replies, timeout, pickVar };
+  else if (ask && kind !== 'none' && normal.length) waiting = { mode: 'options', node: n, edges: normal.map(e => Object.assign({}, e, { reply: cap(e.label || byId[e.to].label) })), timeout, pickVar };
+  else if (!normal.length) return finish(n);
+  else if (normal.length === 1) {
+    waiting = { mode: 'busy' };
+    const my = token;
+    setTimeout(() => { if (my === token) enter(normal[0].to, normal[0]); }, FAST ? 0 : 380);
+  } else {
+    waiting = { mode: 'choice', node: n, edges: normal };
+    renderComposer();
+    if (!noAuto && useAI() && (n.type === 'router' || n.type === 'guardrail' || n.type === 'llm')) autoRoute(n, normal);
+    return;
+  }
+  renderComposer();
+}
+function finish(n) {
+  waiting = { mode: 'end', node: n };
+  pushLog({ k: 'end', text: n.type === 'output' ? 'Fim da conversa · ' + n.label : '“' + n.label + '” não tem saída: o fluxo para aqui', node: n.id });
+  renderComposer();
+}
+function route(n, list) {
+  if (!list.length) return finish(n);
+  if (list.length === 1) return enter(list[0].to, list[0]);
+  waiting = { mode: 'choice', node: n, edges: list }; renderComposer();
+}
+function snap() {
+  hist.push({ cur: st.cur, vars: Object.assign({}, st.vars), tries: Object.assign({}, st.tries), log: st.log.slice(), visited: st.visited.slice(), walked: Array.from(walked) });
+  $('bBack').disabled = false;
+}
+function back() {
+  if (!hist.length) return;
+  token++; hideTyping();
+  const s = hist.pop();
+  st = { cur: s.cur, vars: s.vars, tries: s.tries, log: s.log, visited: s.visited };
+  walked = new Set(s.walked);
+  $('bBack').disabled = !hist.length;
+  renderLog(); renderSide(); decide(byId[st.cur], true);
+}
+function jump(id) {
+  if (!byId[id] || id === st.cur && waiting.mode !== 'end') return;
+  snap(); token++; hideTyping();
+  pushLog({ k: 'sys', text: 'Você pulou para “' + byId[id].label + '”', node: id });
+  enter(id);
+}
+async function submitText(raw) {
+  const v = String(raw || '').trim();
+  if (!v || waiting.mode !== 'text') return;
+  const n = waiting.node, ask = waiting.ask, kind = waiting.kind, es = outs[n.id];
+  snap();
+  waiting = { mode: 'busy' }; renderComposer();
+  pushLog({ k: 'user', text: v, node: n.id });
+  const r = check(ask, kind, v), my = ++token;
+  if (r.ok) {
+    if (ask.var) st.vars[ask.var] = r.value;
+    renderSide();
+    if (!(await speak(arr(n.chat.after), 'bot', my, n.id))) return;
+    const valid = es.filter(e => e.when === 'valido');
+    return route(n, valid.length ? valid : es.filter(e => !SPECIAL.includes(e.when)));
+  }
+  st.tries[n.id] = (st.tries[n.id] || 0) + 1;
+  const max = Number(ask.retries) || 2;
+  const inval = es.find(e => e.when === 'invalido'), out = es.find(e => e.when === 'esgotou');
+  if (inval) { pushLog({ k: 'sys', text: 'Resposta inválida', node: n.id }); return enter(inval.to, inval); }
+  if (out && st.tries[n.id] >= max) { pushLog({ k: 'sys', text: 'Tentativas esgotadas (' + max + ')', node: n.id }); return enter(out.to, out); }
+  if (!(await speak([ask.error || ERR[kind] || 'Não entendi. Pode tentar de novo?'], 'bot', my, n.id))) return;
+  decide(n);
+}
+async function pickOption(e) {
+  if (waiting.mode !== 'options') return;
+  const n = waiting.node, w0 = waiting;
+  snap();
+  waiting = { mode: 'busy' }; renderComposer();
+  pushLog({ k: 'user', text: e.reply, node: n.id });
+  const pv = w0.pickVar != null ? w0.pickVar : n.chat.ask && n.chat.ask.var;
+  if (pv) { st.vars[pv] = e.reply; renderSide(); }
+  const my = ++token;
+  if (!(await speak(arr(n.chat.after), 'bot', my, n.id))) return;
+  enter(e.to, e);
+}
+function pickChoice(e) {
+  if (waiting.mode !== 'choice' && waiting.mode !== 'agent') return;
+  snap();
+  pushLog({ k: 'sys', text: 'Decisão em “' + byId[e.from].label + '”: ' + (e.label || byId[e.to].label), node: e.from });
+  enter(e.to, e);
+}
+function pickTimeout() {
+  const e = waiting.timeout; if (!e) return;
+  snap();
+  pushLog({ k: 'sys', text: 'Sem resposta' + (e.label ? ': ' + e.label : ''), node: e.from });
+  enter(e.to, e);
+}
+
+// ---------------------------------------------------------------- validação das respostas
+function cpfOk(d) {
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  for (let t = 9; t < 11; t++) {
+    let s = 0;
+    for (let i = 0; i < t; i++) s += +d[i] * (t + 1 - i);
+    if (((s * 10) % 11) % 10 !== +d[t]) return false;
+  }
+  return true;
+}
+const pad = x => String(x).padStart(2, '0');
+function check(ask, kind, v) {
+  if (ask.pattern) { try { if (!new RegExp(ask.pattern, 'i').test(v)) return { ok: false }; } catch (e) { /* padrão inválido: ignora */ } }
+  const d = v.replace(/\D/g, '');
+  if (kind === 'phone') { const x = d.length > 11 && d.startsWith('55') ? d.slice(2) : d; return x.length === 10 || x.length === 11 ? { ok: true, value: '(' + x.slice(0, 2) + ') ' + x.slice(2, -4) + '-' + x.slice(-4) } : { ok: false }; }
+  if (kind === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? { ok: true, value: v.toLowerCase() } : { ok: false };
+  if (kind === 'cpf') return cpfOk(d) ? { ok: true, value: d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') } : { ok: false };
+  if (kind === 'number') { const x = Number(v.replace(/\./g, '').replace(',', '.')); return /\d/.test(v) && isFinite(x) ? { ok: true, value: String(x).replace('.', ',') } : { ok: false }; }
+  if (kind === 'date') {
+    const m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+    if (!m) return { ok: false };
+    const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], dt = new Date(y, m[2] - 1, +m[1]);
+    return dt.getMonth() === m[2] - 1 && dt.getDate() === +m[1] ? { ok: true, value: pad(m[1]) + '/' + pad(m[2]) + '/' + y } : { ok: false };
+  }
+  if (kind === 'name') {
+    const x = v.replace(/\s+/g, ' ').trim();
+    if (!/^[A-Za-zÀ-ÿ' -]{2,60}$/.test(x) || !/[A-Za-zÀ-ÿ]{2}/.test(x)) return { ok: false };
+    const small = ['da', 'de', 'do', 'das', 'dos', 'e'];
+    return { ok: true, value: x.split(' ').map((w, i) => i && small.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') };
+  }
+  return { ok: true, value: v };
+}
+
+// ---------------------------------------------------------------- conversa na tela
+function pushLog(it) { st.log.push(it); const el = itemEl(it); $('log').appendChild(el); scrollLog(); }
+function scrollLog() { const l = $('log'); l.scrollTop = l.scrollHeight; }
+function itemEl(it) {
+  const d = document.createElement('div');
+  const n = byId[it.node];
+  d.dataset.node = it.node || '';
+  if (it.k === 'note') { d.className = 'note'; d.textContent = it.text; return d; }
+  if (it.k === 'sys' || it.k === 'end') {
+    d.className = 'sys' + (it.k === 'end' ? ' end' : '');
+    if (n) { const dot = document.createElement('span'); dot.className = 'd'; dot.style.setProperty('--c', colorOf(n).stroke); d.appendChild(dot); }
+    d.appendChild(document.createTextNode(it.text));
+    if (it.bs) { d.dataset.bs = '1'; d.hidden = !backstage; }
+  } else if (it.k === 'media') {
+    d.className = 'msg media';
+    d.innerHTML = '<div class="mk">' + esc(it.kind) + '</div><div class="mt"><b></b><small></small></div>';
+    d.querySelector('b').textContent = it.title; d.querySelector('small').textContent = it.caption;
+  } else {
+    d.className = 'msg ' + it.k + (it.ghost ? ' draft' : '');
+    if (it.k === 'agent') { const i = document.createElement('i'); i.textContent = (n && n.chat.name) || 'Atendente'; d.appendChild(i); }
+    if (it.sug || it.ai) { const g = document.createElement('small'); g.className = 'sg'; g.textContent = it.ai ? 'gerado por IA' : 'texto sugerido pelo nome do bloco'; d.appendChild(g); }
+    d.appendChild(document.createTextNode(it.text));
+  }
+  d.title = n ? (it.ghost ? 'Sem fala escrita: mostrando o objetivo de “' + n.label + '”' : 'Bloco: ' + n.label) : '';
+  return d;
+}
+function renderLog() { const l = $('log'); l.innerHTML = ''; st.log.forEach(it => l.appendChild(itemEl(it))); scrollLog(); }
+let typingEl = null;
+function showTyping() { hideTyping(); typingEl = document.createElement('div'); typingEl.className = 'typing'; typingEl.innerHTML = '<i></i><i></i><i></i>'; $('log').appendChild(typingEl); scrollLog(); }
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+$('log').addEventListener('click', ev => { const el = ev.target.closest('[data-node]'); if (el && el.dataset.node) { focusMap(el.dataset.node); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); } });
+
+function renderComposer() {
+  const c = $('composer'), w = waiting;
+  const to = w.timeout ? '<button class="ghost" data-timeout>Simular: a pessoa não respondeu' + (w.timeout.label ? ' (' + esc(w.timeout.label) + ')' : '') + '</button>' : '';
+  if (w.mode === 'text') {
+    const type = w.kind === 'email' ? 'email' : w.kind === 'phone' ? 'tel' : 'text';
+    const im = w.kind === 'phone' || w.kind === 'number' || w.kind === 'cpf' ? ' inputmode="numeric"' : '';
+    c.innerHTML = '<p class="chint">Resposta esperada: <b>' + esc(KIND[w.kind] || w.kind) + '</b>' + (w.ask.var ? ' · guarda em {{' + esc(w.ask.var) + '}}' : '') + '</p>' +
+      '<form class="cform" id="cform"><input id="cin" type="' + type + '"' + im + ' autocomplete="off" placeholder="' + esc(w.ask.placeholder || 'Escreva sua resposta') + '" aria-label="Sua resposta"><button class="btn dark" type="submit">Enviar</button></form>' + to +
+      (w.ask.skip ? '<button class="ghost" data-skip>Seguir sem mensagem</button>' : '');
+    const f = $('cform');
+    f.onsubmit = ev => { ev.preventDefault(); submitText($('cin').value); };
+    setTimeout(() => { const i = $('cin'); if (i) i.focus({ preventScroll: true }); }, 0);
+  } else if (w.mode === 'agent') {
+    c.innerHTML = '<p class="chint">Converse com <b>' + esc(w.node.label) + '</b>' + (useAI() ? ' (respostas com IA)' : '') + '. Quando quiser, siga por um caminho:</p>' +
+      '<form class="cform" id="cform"><input id="cin" type="text" autocomplete="off" placeholder="Escreva sua mensagem" aria-label="Sua mensagem"><button class="btn dark" type="submit">Enviar</button></form>' +
+      (w.edges.length ? '<div class="row" style="margin-top:8px">' + w.edges.map((e, i) => { const t = byId[e.to]; return '<button class="choice" data-ch="' + i + '"><span class="cd" style="--c:' + colorOf(t).stroke + '"></span><span>' + esc(e.label || 'Seguir') + ' <small>→ ' + esc(t.label) + '</small></span></button>'; }).join('') + '</div>' : '') + to;
+    $('cform').onsubmit = ev => { ev.preventDefault(); agentSubmit($('cin').value); };
+    setTimeout(() => { const i = $('cin'); if (i) i.focus({ preventScroll: true }); }, 0);
+  } else if (w.mode === 'options') {
+    c.innerHTML = '<p class="chint">Toque numa opção' + (w.node.chat.ask && w.node.chat.ask.var ? ' · guarda em {{' + esc(w.node.chat.ask.var) + '}}' : '') + '</p><div class="row">' +
+      w.edges.map((e, i) => '<button class="reply" data-opt="' + i + '">' + esc(e.reply) + '</button>').join('') + '</div>' + to;
+  } else if (w.mode === 'choice') {
+    c.innerHTML = '<p class="chint"><b>Decisão do sistema</b> em “' + esc(w.node.label) + '”. Escolha o caminho para simular:</p><div class="row">' +
+      w.edges.map((e, i) => { const t = byId[e.to]; return '<button class="choice" data-ch="' + i + '"><span class="cd" style="--c:' + colorOf(t).stroke + '"></span><span>' + esc(e.label || t.label) + (e.label ? ' <small>→ ' + esc(t.label) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
+  } else if (w.mode === 'end') {
+    c.innerHTML = '<p class="chint"><b>Fim do caminho.</b> Volte uma resposta para testar outro ramo ou reinicie.</p><div class="row"><button class="btn" data-back' + (hist.length ? '' : ' disabled') + '>Voltar</button><button class="btn dark" data-restart>Reiniciar conversa</button></div>';
+  } else {
+    c.innerHTML = '<p class="chint">…</p><div class="cform"><input disabled placeholder="Aguardando o bot" aria-label="Aguardando"><button class="btn dark" disabled>Enviar</button></div>';
+  }
+}
+$('composer').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.opt != null) pickOption(waiting.edges[+b.dataset.opt]);
+  else if (b.dataset.ch != null) pickChoice(waiting.edges[+b.dataset.ch]);
+  else if (b.hasAttribute('data-timeout')) pickTimeout();
+  else if (b.hasAttribute('data-skip') && waiting.mode === 'text') { const n = waiting.node; snap(); route(n, outs[n.id].filter(e => !SPECIAL.includes(e.when))); }
+  else if (b.hasAttribute('data-back')) back();
+  else if (b.hasAttribute('data-restart')) start();
+});
+
+// ---------------------------------------------------------------- mapa do fluxo
+function computeLayers(ids, edges, pinned) {
+  const out = {}, indeg = {};
+  ids.forEach(id => { out[id] = []; indeg[id] = 0; });
+  edges.forEach(e => { if (out[e.from] && out[e.to] && e.from !== e.to) { out[e.from].push(e.to); indeg[e.to]++; } });
+  const state = {}, back = {};
+  function dfs(u) { state[u] = 1; out[u].forEach(v => { if (state[v] === 1) back[u + '>' + v] = true; else if (!state[v]) dfs(v); }); state[u] = 2; }
+  (pinned || []).forEach(id => { if (!state[id]) dfs(id); });
+  ids.filter(id => indeg[id] === 0).forEach(id => { if (!state[id]) dfs(id); });
+  ids.forEach(id => { if (!state[id]) dfs(id); });
+  const dag = {}, deg = {}, preds = {};
+  ids.forEach(id => { dag[id] = []; deg[id] = 0; preds[id] = []; });
+  ids.forEach(u => out[u].forEach(v => { if (!back[u + '>' + v]) { dag[u].push(v); deg[v]++; preds[v].push(u); } }));
+  const layer = {};
+  ids.forEach(id => { layer[id] = 0; });
+  const q = ids.filter(id => deg[id] === 0), d2 = Object.assign({}, deg);
+  while (q.length) { const u = q.shift(); dag[u].forEach(v => { layer[v] = Math.max(layer[v], layer[u] + 1); if (--d2[v] === 0) q.push(v); }); }
+  const pin = {};
+  (pinned || []).forEach(id => { pin[id] = true; });
+  ids.filter(id => deg[id] === 0).forEach(id => { if (pin[id] || !dag[id].length) return; layer[id] = Math.max(0, Math.min.apply(null, dag[id].map(v => layer[v])) - 1); });
+  const raw = [];
+  ids.forEach(id => { (raw[layer[id]] = raw[layer[id]] || []).push(id); });
+  const cols = raw.filter(Boolean), p = {};
+  cols.forEach((col, ci) => {
+    if (ci > 0) {
+      const bary = {};
+      col.forEach(id => { const ps = preds[id].filter(x => p[x] !== undefined); bary[id] = ps.length ? ps.reduce((s, x) => s + p[x], 0) / ps.length : 999; });
+      col.sort((a, b) => bary[a] - bary[b]);
+    }
+    col.forEach((id, i) => { p[id] = i; });
+  });
+  return cols;
+}
+const NW = 184, NH = 54, CW = 250, RH = 88, PAD = 26, TOP = 58;
+function roundPath(pts, r) {
+  const p = pts.filter((q, i) => !i || Math.abs(q.x - pts[i - 1].x) + Math.abs(q.y - pts[i - 1].y) > 0.5);
+  let d = 'M' + p[0].x + ' ' + p[0].y;
+  for (let i = 1; i < p.length - 1; i++) {
+    const a = p[i - 1], b = p[i], c = p[i + 1];
+    const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y), rr = Math.min(r, l1 / 2, l2 / 2);
+    const p1 = { x: b.x + (a.x - b.x) / l1 * rr, y: b.y + (a.y - b.y) / l1 * rr }, p2 = { x: b.x + (c.x - b.x) / l2 * rr, y: b.y + (c.y - b.y) / l2 * rr };
+    d += ' L' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ' Q' + b.x + ' ' + b.y + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+  }
+  const z = p[p.length - 1];
+  return d + ' L' + z.x + ' ' + z.y;
+}
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+const shapeOf = n => n.style.shape || TYPES[n.type].shape;
+function buildMap() {
+  const cols = computeLayers(F.nodes.map(n => n.id), F.edges, F.nodes.filter(n => n.type === 'trigger').map(n => n.id));
+  const rows = Math.max.apply(null, cols.map(c => c.length));
+  pos = {};
+  cols.forEach((c, ci) => { const off = Math.floor((rows - c.length) / 2); c.forEach((id, ri) => { pos[id] = { x: PAD + 14 + ci * CW, y: TOP + (ri + off) * RH, col: ci }; }); });
+  const W = PAD * 2 + 28 + (cols.length - 1) * CW + NW, H = TOP + (rows - 1) * RH + NH + PAD + 30;
+  const gapX = (CW - NW) / 2, gapY = (RH - NH) / 2;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" id="map" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Mapa do fluxo">';
+  s += '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--slate)"/></marker></defs>';
+  F.edges.forEach(e => {
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b || e.from === e.to) return;
+    const S = { x: a.x + NW, y: a.y + NH / 2 };
+    const E = { x: b.x - 2, y: b.y + NH / 2 };
+    const off = (e.i % 4) * 5 - 7;
+    const xOut = a.x + NW + gapX + off, xIn = b.x - gapX + off;
+    let pts;
+    if (b.col === a.col + 1) pts = [S, { x: xOut, y: S.y }, { x: xOut, y: E.y }, E];
+    else {
+      let laneY;
+      if (b.col > a.col) { const k = Math.round(((S.y + E.y) / 2 - TOP + gapY) / RH); laneY = TOP - gapY + Math.max(0, Math.min(rows, k)) * RH + off; }
+      else laneY = TOP - gapY - 16 + off;
+      pts = [S, { x: xOut, y: S.y }, { x: xOut, y: laneY }, { x: xIn, y: laneY }, { x: xIn, y: E.y }, E];
+    }
+    s += '<path class="me" data-i="' + e.i + '" d="' + roundPath(pts, 9) + '" marker-end="url(#ah)"' + (SPECIAL.includes(e.when) ? ' stroke-dasharray="5 4"' : '') + '><title>' + esc(byId[e.from].label + ' → ' + byId[e.to].label + (e.label ? ' · ' + e.label : '') + (e.reply ? ' · botão “' + e.reply + '”' : '')) + '</title></path>';
+  });
+  F.nodes.forEach(n => {
+    const p = pos[n.id], c = colorOf(n), t = TYPES[n.type];
+    const tintCss = '--tint:' + c.fill + ';--tint:light-dark(' + c.fill + ',color-mix(in srgb,' + c.stroke + ' 22%,#161b21))';
+    s += '<g class="mn" data-id="' + esc(n.id) + '" tabindex="0" role="button" aria-label="' + esc(t.label + ': ' + n.label) + '" style="' + tintCss + ';stroke:' + c.stroke + '">' +
+      '<rect class="sh" x="' + p.x + '" y="' + p.y + '" width="' + NW + '" height="' + NH + '" rx="12"/>' +
+      '<circle cx="' + (p.x + 15) + '" cy="' + (p.y + 17) + '" r="4.5" style="fill:' + c.stroke + ';stroke:none"/>' +
+      '<text class="tl" x="' + (p.x + 26) + '" y="' + (p.y + 21) + '" style="fill:' + c.stroke + ';stroke:none">' + esc(cut(n.style.badge || t.label, 22)) + '</text>' +
+      '<text class="lb" x="' + (p.x + 12) + '" y="' + (p.y + 40) + '" style="stroke:none">' + esc(cut(n.label, 23)) + '</text>' +
+      '<title>' + esc(n.label) + '</title></g>';
+  });
+  s += '</svg>';
+  $('mapwrap').innerHTML = s;
+  mapW = W; mapH = H; applyZoom();
+  const used = Object.keys(TYPES).filter(k => F.nodes.some(n => n.type === k));
+  $('legend').innerHTML = used.map(k => '<span><span class="cd" style="--c:' + TYPES[k].color + '"></span>' + esc(TYPES[k].label) + '</span>').join('');
+}
+let zoomMode = 'auto', zoom = 1, mapW = 0, mapH = 0;
+function applyZoom() {
+  const w = $('mapwrap'), svg = $('map'); if (!svg) return;
+  zoom = zoomMode === 'real' ? 1 : Math.max(0.82, Math.min(1.1, (w.clientWidth - 8) / mapW));
+  svg.setAttribute('width', Math.round(mapW * zoom)); svg.setAttribute('height', Math.round(mapH * zoom));
+  w.style.height = Math.round(mapH * zoom + 10) + 'px';
+  $('bFit').textContent = zoomMode === 'real' ? 'Ajustar à área' : 'Tamanho real';
+}
+function focusMap(id) {
+  const p = pos[id], w = $('mapwrap'); if (!p) return;
+  w.scrollTo({ left: Math.max(0, (p.x + NW / 2) * zoom - w.clientWidth / 2), top: Math.max(0, (p.y + NH / 2) * zoom - w.clientHeight / 2), behavior: FAST ? 'auto' : 'smooth' });
+}
+try { new ResizeObserver(() => { if (F) { applyZoom(); if (st) focusMap(st.cur); } }).observe(document.getElementById('mapwrap')); } catch (e) { /* sem ResizeObserver */ }
+$('mapwrap').addEventListener('click', ev => { const g = ev.target.closest('.mn'); if (g) jump(g.dataset.id); });
+$('mapwrap').addEventListener('keydown', ev => { const g = ev.target.closest('.mn'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); jump(g.dataset.id); } });
+$('bFit').onclick = () => { zoomMode = zoomMode === 'real' ? 'auto' : 'real'; applyZoom(); focusMap(st.cur); };
+
+// ---------------------------------------------------------------- painel lateral
+function renderSide() {
+  const seen = new Set(st.visited);
+  document.querySelectorAll('#map .mn').forEach(g => { const id = g.dataset.id; g.classList.toggle('cur', id === st.cur); g.classList.toggle('idle', !seen.has(id)); g.classList.toggle('seen', seen.has(id)); });
+  document.querySelectorAll('#map .me').forEach(p => p.classList.toggle('walk', walked.has(+p.dataset.i)));
+  focusMap(st.cur);
+  const n = byId[st.cur], t = TYPES[n.type], c = colorOf(n), ask = n.chat.ask;
+  const outsTxt = outs[n.id].map(e => (e.reply ? '“' + e.reply + '”' : e.label || (e.when ? e.when : 'segue')) + ' → ' + byId[e.to].label);
+  $('now').innerHTML = '<span class="badge" style="--c:' + c.stroke + '"><span class="cd" style="--c:' + c.stroke + '"></span>' + esc(t.label) + '</span>' +
+    '<h3>' + esc(n.label) + '</h3>' + (n.fields.objective ? '<p>' + esc(n.fields.objective) + '</p>' : '') +
+    '<dl class="kv">' + (n.fields.service ? '<dt>Serviço</dt><dd>' + esc(n.fields.service) + '</dd>' : '') +
+    (ask ? '<dt>Captura</dt><dd>' + esc(KIND[kindOf(ask)] || kindOf(ask)) + (ask.var ? ' → {{' + esc(ask.var) + '}}' : '') + '</dd>' : '') +
+    (n.fields.sensitive ? '<dt>Atenção</dt><dd style="color:var(--warn)">Ação sensível</dd>' : '') +
+    (outsTxt.length ? '<dt>Saídas</dt><dd>' + outsTxt.map(esc).join('<br>') + '</dd>' : '<dt>Saídas</dt><dd class="pend">nenhuma (fim)</dd>') + '</dl>';
+  const names = F.variables.map(v => String(v.name || v)).filter(Boolean);
+  Object.keys(st.vars).forEach(k => { if (!names.includes(k)) names.push(k); });
+  $('vars').innerHTML = names.length ? names.map(k => '<dt>{{' + esc(k) + '}}</dt>' + (st.vars[k] != null ? '<dd>' + esc(st.vars[k]) + '</dd>' : '<dd class="pend">ainda não respondida</dd>')).join('') : '<dd class="pend">Nenhuma variável neste fluxo.</dd>';
+  $('vars2').innerHTML = $('vars').innerHTML;
+  $('vsum').textContent = 'Variáveis (' + Object.keys(st.vars).length + ' de ' + names.length + ')';
+  const vis = st.visited.slice(-40);
+  $('path').innerHTML = vis.map((id, i) => '<li' + (i === vis.length - 1 ? ' class="cur"' : '') + '>' + esc(byId[id].label) + '</li>').join('');
+  const pth = $('path'); pth.scrollTop = pth.scrollHeight;
+}
+
+// ---------------------------------------------------------------- integração com a ferramenta que embute o protótipo
+function tellParent(n) {
+  if (window.parent === window) return;
+  try { window.parent.postMessage({ type: 'flowdrawai:step', nodeId: n.id, label: n.label, vars: Object.assign({}, st.vars) }, '*'); } catch (e) { /* sem acesso ao parent */ }
+}
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (typeof d.type === 'string' && d.type.indexOf('drawaiflow:') === 0) d.type = 'flowdrawai:' + d.type.slice(11); // nome antigo do protocolo
+  try {
+    if (d.type === 'flowdrawai:llm-result' && llmWait[d.id]) { const r = llmWait[d.id]; delete llmWait[d.id]; r(typeof d.text === 'string' ? d.text : null); return; }
+    if (d.type === 'flowdrawai:load' && d.flow) { if (d.llm) { LLM = true; $('aiTog').hidden = false; } document.body.classList.toggle('chatonly', d.layout === 'chat'); load(d.flow); }
+    else if (d.type === 'flowdrawai:restart' && F) start();
+    else if (d.type === 'flowdrawai:goto' && F && d.nodeId) jump(String(d.nodeId));
+  } catch (e) { openLoader(e.message); }
+});
+
+// ---------------------------------------------------------------- abrir arquivo, colar ou arrastar
+function openLoader(msg) { $('loader').hidden = false; $('err').textContent = msg || ''; $('bCancel').hidden = !F; }
+function tryLoad(text) { try { load(text); $('paste').value = ''; } catch (e) { openLoader(e.message); } }
+function readFile(file) {
+  if (!file) return;
+  if (file.size > 5e6) return openLoader('Arquivo grande demais (máximo 5 MB).');
+  const r = new FileReader();
+  r.onload = () => tryLoad(String(r.result));
+  r.onerror = () => openLoader('Não consegui ler esse arquivo.');
+  r.readAsText(file);
+}
+$('file').onchange = ev => { readFile(ev.target.files[0]); ev.target.value = ''; };
+$('bOpen').onclick = () => tryLoad($('paste').value);
+$('bCancel').onclick = () => { $('loader').hidden = true; };
+$('bLoad').onclick = () => openLoader('');
+$('bRestart').onclick = () => { if (F) start(); };
+$('bBack').onclick = back;
+$('bAI').onchange = () => { if (F && st && st.cur) renderComposer(); };
+$('bBs').onchange = ev => { backstage = ev.target.checked; document.querySelectorAll('#log [data-bs]').forEach(el => { el.hidden = !backstage; }); };
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+document.addEventListener('dragleave', ev => { if (!ev.relatedTarget) drop.classList.remove('over'); });
+document.addEventListener('drop', ev => { ev.preventDefault(); drop.classList.remove('over'); const f = ev.dataTransfer && ev.dataTransfer.files[0]; if (f) readFile(f); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && F) $('loader').hidden = true; });
+
+const embedded = $('flow').textContent.trim();
+if (embedded && embedded.charAt(0) === '{') tryLoad(embedded); else openLoader('');
+if (window.parent !== window) { document.body.classList.add('embedded'); try { window.parent.postMessage({ type: 'flowdrawai:ready' }, '*'); } catch (e) { /* sem parent */ } }
+}
+</script>
+</body>
+</html>
