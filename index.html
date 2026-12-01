@@ -208,6 +208,16 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .modal{background:var(--bg);border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgb(0 0 0/.3)}
 .modal h3{margin:0 0 6px;font-size:22px;line-height:1.15}
 .ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.mdrop{border:1.5px dashed var(--slate);border-radius:12px;padding:16px;text-align:center;color:var(--slate);font-size:14px;margin:12px 0 10px}
+.mdrop.over{border-color:var(--info);color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.mdrop small{display:block;margin-top:6px;font-size:12.5px}
+.mitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13.5px}
+.mitem img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:none}
+.mitem .mk{flex:none;width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--soft);color:var(--slate)}
+.mitem div{flex:1;min-width:0}.mitem b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mitem small{color:var(--slate)}
+.mitem button{border:none;background:none;color:var(--slate);font-size:18px;width:32px;height:32px;border-radius:8px}
+.mitem button:hover{background:var(--soft);color:var(--danger)}
+.btn.improve svg{width:15px;height:15px}
 .ex button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:13px;min-height:34px}
 .flist button.it{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;min-height:44px}
 .flist button.it:hover{background:var(--soft)}
@@ -1003,6 +1013,171 @@ function validateChat(flow) {
 }
 
 
+// ==MATERIAL== melhorar ou recriar o fluxo a partir de PDF, imagens e texto
+let mat = [], matMode = 'improve', matBusy = false, imgLimit = null;
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsP = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = () => { const L = window.pdfjsLib; if (!L) return rej(new Error('leitor de PDF')); L.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(L); };
+    sc.onerror = () => { pdfjsP = null; rej(new Error('Não consegui carregar o leitor de PDF. Cole o texto do PDF no campo de texto.')); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsP;
+}
+function canvasBlob(c, q) { return new Promise(r => c.toBlob(b => r(b), 'image/jpeg', q || 0.85)); }
+async function shrinkImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Formato de imagem não suportado')); i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { blob: await canvasBlob(c, 0.85), thumb: c.toDataURL('image/jpeg', 0.5) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readPdf(file) {
+  const L = await loadPdfJs();
+  const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  let text = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 40) && text.length < 60000; i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    text += '\n[página ' + i + ']\n' + tc.items.map(it => it.str).join(' ');
+  }
+  const imgs = [];
+  if (text.replace(/\[página \d+\]|\s/g, '').length < 200) { // PDF escaneado: manda as primeiras páginas como imagem
+    for (let i = 1; i <= Math.min(doc.numPages, 3); i++) {
+      const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.6 });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      imgs.push(await canvasBlob(c, 0.8));
+    }
+  }
+  return { text: text.trim().slice(0, 60000), pages: doc.numPages, imgs };
+}
+async function addMaterial(files) {
+  for (const f of Array.from(files || [])) {
+    if (f.size > 10e6) { matMsg(f.name + ' passa de 10 MB.'); continue; }
+    const name = f.name || 'arquivo', ext = name.toLowerCase().split('.').pop();
+    const item = { id: uid('m'), name, size: f.size, kind: '', status: 'Lendo…' };
+    mat.push(item); renderMat();
+    try {
+      if (/^image\//.test(f.type)) { const r = await shrinkImage(f); Object.assign(item, { kind: 'imagem', blob: r.blob, thumb: r.thumb, status: 'Imagem' }); }
+      else if (f.type === 'application/pdf' || ext === 'pdf') {
+        const r = await readPdf(f);
+        Object.assign(item, { kind: 'pdf', text: r.text, imgs: r.imgs, status: r.pages + (r.pages === 1 ? ' página' : ' páginas') + (r.imgs.length ? ' · escaneado, vai como imagem' : ' · ' + r.text.length.toLocaleString('pt-BR') + ' caracteres') });
+      } else if (/^text\//.test(f.type) || /^(txt|md|csv|json|html?)$/.test(ext)) {
+        const t = (await f.text()).slice(0, 60000);
+        Object.assign(item, { kind: 'texto', text: t, status: t.length.toLocaleString('pt-BR') + ' caracteres' });
+      } else { mat = mat.filter(m => m !== item); matMsg('Formato não suportado: ' + name + '. Use PDF, imagem ou texto.'); }
+    } catch (e) { mat = mat.filter(m => m !== item); matMsg(name + ': ' + (e && e.message ? e.message : 'não consegui ler')); }
+    renderMat();
+  }
+}
+function matMsg(t) { const m = $('matMsg'); if (m) m.textContent = t; }
+function renderMat() {
+  const l = $('matList'); if (!l) return;
+  l.innerHTML = mat.map(m => '<div class="mitem">' + (m.thumb ? '<img alt="" src="' + esc(m.thumb) + '">' : '<span class="mk">' + esc((m.kind || '…').toUpperCase().slice(0, 5)) + '</span>') +
+    '<div><b>' + esc(m.name) + '</b><small>' + esc(m.status) + '</small></div><button title="Remover" aria-label="Remover ' + esc(m.name) + '" data-rm="' + esc(m.id) + '">×</button></div>').join('');
+}
+function openImprove() {
+  if (!SAMPLE) {
+    modal('<h3>Melhorar com material</h3><p class="muted">Ler PDFs e imagens e refazer o fluxo usa a IA do Claude, que só existe com o FlowDrawAI aberto no Claude.</p><div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Fechar</button>' + (IN_CLAUDE ? '' : '<a class="btn sm claude" href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" data-claude>Abrir no Claude</a>') + '</div>');
+    return;
+  }
+  mat = []; matMode = flow.nodes.length ? 'improve' : 'recreate';
+  const seg = flow.nodes.length ? '<div class="seg" id="matSeg" style="margin:12px 0 0"><button data-mode="improve" class="on">Melhorar o fluxo atual</button><button data-mode="recreate">Recriar do zero</button></div>' : '';
+  modal('<h3>' + (flow.nodes.length ? 'Melhorar o fluxo com material' : 'Criar o fluxo a partir de material') + '</h3>' +
+    '<p class="muted">Envie um PDF (briefing, roteiro, política), imagens (prints de conversa, rascunho no papel, foto de quadro) ou texto. A IA lê tudo junto com o contexto do fluxo' + (flow.nodes.length ? ' e devolve o fluxo revisado: falas, perguntas, botões, campos e blocos que faltam.' : ' e desenha o fluxo completo.') + '</p>' + seg +
+    '<div class="mdrop" id="matDrop">Arraste os arquivos aqui ou <label class="btn sm" style="display:inline-flex">Escolher arquivos<input type="file" id="matFiles" multiple accept=".pdf,.txt,.md,.csv,.json,image/png,image/jpeg,image/webp" hidden></label><small>PDF, PNG, JPG, WEBP ou texto · até 10 MB por arquivo</small></div>' +
+    '<div id="matList"></div>' +
+    '<label class="f"><span>Texto ou instruções (opcional)</span><textarea id="matText" placeholder="Cole um roteiro, regras ou diga o que mudar. Ex.: incluir opt-in LGPD antes do cadastro e oferecer o cupom BF30 no fim."></textarea></label>' +
+    '<p class="muted" id="matMsg" aria-live="polite"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Cancelar</button><button class="btn sm dark" id="matGo">' + (flow.nodes.length ? 'Melhorar fluxo' : 'Criar fluxo') + '</button></div>');
+  const drop = $('matDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', ev => { ev.preventDefault(); drop.classList.remove('over'); addMaterial(ev.dataTransfer.files); });
+  $('matFiles').onchange = ev => { addMaterial(ev.target.files); ev.target.value = ''; };
+  if (sampleLimitsP) sampleLimitsP.then(l => { imgLimit = l; });
+}
+let sampleLimitsP = null;
+async function runImprove() {
+  if (matBusy) return;
+  const extra = $('matText').value.trim();
+  if (mat.some(m => m.status === 'Lendo…')) return matMsg('Espere terminar de ler os arquivos.');
+  if (!mat.length && !extra) return matMsg('Envie um arquivo ou escreva um texto.');
+  const lim = imgLimit || (sampleLimitsP ? await sampleLimitsP : null);
+  const allowImg = !!(lim && lim.images);
+  let images = [];
+  mat.forEach(m => { if (m.blob) images.push(m.blob); (m.imgs || []).forEach(b => images.push(b)); });
+  const maxImg = typeof (lim && lim.images) === 'number' ? lim.images : (lim && lim.maxImages) || 8;
+  if (images.length && !allowImg) return matMsg('Esta sessão não aceita imagens. Remova as imagens ou cole o texto.');
+  if (images.length > maxImg) { images = images.slice(0, maxImg); }
+  const texts = mat.filter(m => m.text).map(m => '### ' + m.name + '\n' + m.text).join('\n\n').slice(0, 90000);
+  const imgNames = mat.filter(m => m.blob || (m.imgs && m.imgs.length)).map(m => m.name);
+  const improve = matMode === 'improve' && flow.nodes.length;
+  const base = aiPrompt(TYPES, FIELDS).split('\n');
+  const rules = base.slice(0, base.indexOf('Descrição do fluxo:')).join('\n');
+  const prompt = [
+    rules.replace('Transforme a descrição abaixo', improve ? 'Melhore o fluxo existente abaixo usando o material enviado e devolva o fluxo completo' : 'Crie um fluxo a partir do material enviado'),
+    '- Em cada node, inclua "icon" com a chave mais adequada desta lista: ' + Object.keys(ICONLIB).join(', ') + '.',
+    '- Em blocos trigger, message, question, human e output, preencha "chat" com falas reais no tom do material: "say" (até 3 mensagens curtas), "ask" (var, kind, error, retries) nas perguntas, e o texto dos botões em "reply" nas conexões.',
+    '- Use só o que o material sustenta. O que você assumir vai como premissa no "context".',
+    '- Inclua no topo "context": o briefing atualizado (contexto anterior + o que o material acrescenta), em até 1.500 caracteres.',
+    improve ? '- Mantenha o "id" dos blocos que continuarem existindo. Pode adicionar, remover, renomear e reconectar blocos.' : '',
+    '- Seja conciso nos campos para o JSON não ficar longo demais.',
+    '- Responda apenas com o JSON, sem comentários.',
+    '',
+    'Contexto atual do fluxo: ' + ((flow.meta && flow.meta.context) || '(vazio)'),
+    improve ? 'Fluxo atual (JSON):\n' + toExportJSON(flow) : 'Nome sugerido: ' + flow.name,
+    texts ? 'Material em texto:\n' + texts : '',
+    imgNames.length ? 'Também vão ' + images.length + ' imagem(ns) anexada(s), de: ' + imgNames.join(', ') + '. Leia o que estiver nelas (conversas, fluxos desenhados, regras).' : '',
+    extra ? 'Instruções da pessoa: ' + extra : '',
+  ].filter(Boolean).join('\n');
+  matBusy = true; $('matGo').disabled = true; matMsg('Lendo o material e desenhando o fluxo…');
+  try {
+    const opts = { modelTier: 'default', cache: false, onText: x => matMsg('Desenhando o fluxo… ' + Math.round(x.text.length / 100) * 100 + ' caracteres') };
+    if (images.length) opts.images = images;
+    const r = await SAMPLE(prompt, opts);
+    if (r.truncated) throw new Error('A resposta ficou longa demais e veio cortada. Tente com menos material ou peça um fluxo mais enxuto.');
+    const spec = parseImport(r.text, TYPES);
+    const names = mat.map(m => m.name).join(', ');
+    const from = (improve ? 'Atualizado' : 'Criado') + ' com material em ' + new Date().toLocaleDateString('pt-BR') + (names ? ' (' + names + ')' : '');
+    const ctx = (spec.meta && spec.meta.context) || [(flow.meta && flow.meta.context) || '', extra].filter(Boolean).join('\n\n');
+    closeModal();
+    if (improve) {
+      pushHist();
+      const old = {};
+      flow.nodes.forEach(n => { old[n.id] = n; });
+      const map = {};
+      const nodes = spec.nodes.map(sn => {
+        const keep = old[sn.id], id = keep ? keep.id : uid('n'); map[sn.id] = id;
+        const o = { id, type: TYPES[sn.type] ? sn.type : 'agent', label: sn.label, fields: sn.fields || {}, x: keep ? keep.x : 0, y: keep ? keep.y : 0, linear: keep ? keep.linear : null };
+        if (sn.chat) o.chat = sn.chat; if (sn.style) o.style = sn.style;
+        const ic = sn.icon || (keep && keep.icon); if (ic && ICONLIB[ic]) o.icon = ic;
+        if (keep && keep.iconImage) o.iconImage = keep.iconImage;
+        return o;
+      });
+      const edges = spec.edges.filter(e => map[e.from] && map[e.to]).map(e => { const o = { id: uid('e'), from: map[e.from], to: map[e.to], label: e.label || '' }; if (e.reply) o.reply = e.reply; if (e.when) o.when = e.when; return o; });
+      const added = nodes.filter(n => !old[n.id]).length, removed = flow.nodes.filter(n => !nodes.some(x => x.id === n.id)).length;
+      flow.nodes = nodes; flow.edges = edges;
+      flow.meta = Object.assign({}, flow.meta, spec.meta, { context: ctx, contextFrom: from });
+      flow.layoutPending = true; sel = { kind: null }; multi = new Set();
+      changed(); requestAnimationFrame(() => fit(0.6));
+      toast('Fluxo melhorado: ' + nodes.length + ' blocos (' + added + ' novos, ' + removed + ' removidos). Ctrl+Z desfaz.');
+    } else {
+      const nf = specToFlow(spec, spec.name || flow.name);
+      nf.meta = Object.assign({}, spec.meta, { context: ctx, contextFrom: from });
+      switchTo(nf, 'Fluxo criado a partir do material: ' + spec.nodes.length + ' blocos');
+    }
+  } catch (e) {
+    matMsg(e && e.code === 'rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco e tente de novo.' : e && e.code === 'not_granted' ? 'A IA não foi permitida nesta página.' : 'Não deu certo: ' + (e && e.message ? e.message : 'tente de novo com menos material.'));
+  } finally { matBusy = false; const g = $('matGo'); if (g) g.disabled = false; }
+}
 function aiPrompt(T, F) {
   const types = Object.keys(T).map(function (k) { return '- ' + k + ': ' + T[k].label + '. ' + T[k].hint; }).join('\n');
   const fields = F.map(function (f) { return '- ' + f.key + ': ' + f.label + (f.checkbox ? ' (true/false)' : ''); }).join('\n');
@@ -1536,6 +1711,7 @@ function flowForm() {
     '<div class="chips" style="margin-bottom:16px">' + counts.map(x => '<span class="chip">' + esc(TYPES[x[0]].label) + ' ' + x[1] + '</span>').join('') + '</div>' +
     '<label class="f"><span>Contexto do fluxo</span><textarea data-k="fctx" class="ctx" placeholder="O pedido ou briefing que originou o fluxo: objetivo, marca e tom, público, canal, regras de negócio, o que não pode acontecer…">' + esc((flow.meta && flow.meta.context) || '') + '</textarea></label>' +
     '<p class="muted" style="margin:-4px 0 16px;font-size:13px">' + ((flow.meta && flow.meta.contextFrom) ? esc(flow.meta.contextFrom) + '. ' : '') + 'A IA do teste de conversa segue este texto, e ele vai para o Markdown e para o Linear.</p>' +
+    '<div class="row" style="margin:-6px 0 16px"><button class="btn sm dark improve" data-act="improve"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg>' + (flow.nodes.length ? 'Melhorar com material' : 'Criar a partir de material') + '</button></div>' +
     '<details class="more"><summary>Como usar</summary><p class="muted" style="margin-top:8px">Cada bloco ganha um ícone pelo nome e pelo serviço; troque ou envie o seu nas Propriedades do bloco. O botão de grade no canto alterna para a visão por ícones. Clique num bloco para documentar com as lentes de Produto, Design, Dados e Engenharia. Arraste do círculo à direita de um bloco até outro para conectar; clique numa seta para dar um rótulo à condição. Os ícones à direita abrem Revisar (riscos de desenho), Exportar (especificação para o time e importação), Linear e Testar conversa.</p>' +
     '</details><details class="more"><summary>Atalhos do canvas</summary>' + SHORTCUTS.replace('<h4>Atalhos do canvas</h4>', '') + '</details>' +
     '<div class="row" style="margin-top:14px"><button class="btn sm" data-act="layout">Organizar</button><button class="btn sm" data-act="fit">Ajustar à tela</button></div>';
@@ -1656,6 +1832,7 @@ pb.addEventListener('click', async ev => {
   if (a === 'del') removeSel();
   else if (a === 'mdup') { if (copySel(true)) pasteSel(); }
   else if (a === 'mchain') chainSel();
+  else if (a === 'improve') openImprove();
   else if (a === 'layout') autoLayout(true);
   else if (a === 'fit') fit();
   else if (a === 'flip') { pushHist(); const e = edgeById(sel.id); const t = e.from; e.from = e.to; e.to = t; changed(); }
@@ -1836,6 +2013,9 @@ $('modal').addEventListener('click', async ev => {
     try { await DB.collection('data/users/' + UID).doc(d.dataset.delflow).delete(); closeModal(); openFlow({ id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null }); toast('Fluxo excluído'); } catch (e) { toast('Não foi possível excluir agora'); }
     return;
   }
+  const rm = ev.target.closest('[data-rm]'); if (rm) { mat = mat.filter(m => m.id !== rm.dataset.rm); renderMat(); return; }
+  const md = ev.target.closest('#matSeg [data-mode]'); if (md) { matMode = md.dataset.mode; document.querySelectorAll('#matSeg [data-mode]').forEach(b => b.classList.toggle('on', b === md)); $('matGo').textContent = matMode === 'improve' ? 'Melhorar fluxo' : 'Recriar fluxo'; return; }
+  if (ev.target.closest('#matGo')) { runImprove(); return; }
   const st = ev.target.closest('[data-start]'); if (st) { startNew(st.dataset.start); return; }
   const ex = ev.target.closest('[data-ex]'); if (ex) { $('aiIn').value = ex.dataset.ex; return; }
   if (ev.target.closest('#aiGo')) generate();
@@ -2013,7 +2193,7 @@ renderCanvas(); renderPanel();
 requestAnimationFrame(() => fit(0.7));
 new ResizeObserver(() => { if (!drag) applyView(); }).observe(stage);
 
-use('sample').then(s => { if (s) { SAMPLE = s; $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
+use('sample').then(s => { if (s) { SAMPLE = s; sampleLimitsP = typeof s.limits === 'function' ? Promise.resolve().then(() => s.limits()).catch(() => null) : Promise.resolve(null); if (tab === 'edit' && !sel.kind) renderPanel(); $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
 use('mcp').then(m => { if (m) { MCP = m; if (tab === 'export' || tab === 'linear') renderPanel(); } });
 Promise.all([use('db'), use('user')]).then(async ([db, user]) => {
   if (!db || !user) return;
