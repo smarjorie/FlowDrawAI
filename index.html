@@ -37,6 +37,10 @@ button{cursor:pointer}
 .btn:hover{background:var(--soft)}
 .btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.dark:hover{opacity:.9}
+.btn.claude{background:#D97757;border-color:#D97757;color:#fff;text-decoration:none}
+.btn.claude:hover{opacity:.92}
+.aihint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--slate);background:color-mix(in srgb,#D97757 10%,transparent)}
+.aihint a{color:#D97757;font-weight:700;white-space:nowrap}
 .btn.danger{color:var(--danger)}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
@@ -263,6 +267,7 @@ textarea.ctx{min-height:150px}
   <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="3" width="7" height="6" rx="2"/><rect x="14.5" y="15" width="7" height="6" rx="2"/><path d="M9.5 6h3a3 3 0 0 1 3 3v6"/></svg>FlowDrawAI</div>
   <span class="fname" id="fname"></span>
   <span class="status" id="status">Rascunho neste navegador</span>
+  <a class="btn sm claude" id="bClaude" href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" hidden title="Abre o FlowDrawAI no Claude, com IA e salvamento na sua conta"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg><span>Abrir no Claude</span></a>
   <button class="btn sm" id="bFlows"><span>Meus fluxos</span></button>
   <button class="btn sm" id="bNew" title="Criar um fluxo em branco, de um template, com IA ou por importação"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>Novo fluxo</span></button>
   <button class="btn sm" id="bProto" title="Navegar pelo fluxo como a pessoa usuária"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6.8 5l2.7 1.7-2.7 1.7z" fill="currentColor" stroke="none"/></svg><span>Testar conversa</span></button>
@@ -301,6 +306,7 @@ textarea.ctx{min-height:150px}
       </div>
       <div class="pbody" id="pbody"></div>
       <div class="testpane" id="testPane" hidden>
+        <p class="aihint" id="aiHint" hidden><span>Aqui a conversa roda sem IA.</span><a href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" data-claude>Testar com IA no Claude →</a></p>
         <p class="muted" id="protoMsg" hidden style="padding:10px 16px;margin:0">O protótipo não carregou aqui. Copie o JSON em Exportar, abra <a href="prototipo.html" target="_blank" rel="noopener">o protótipo em outra aba</a> e use Trocar fluxo.</p>
         <iframe id="protoFrame" title="Protótipo da conversa"></iframe>
       </div>
@@ -1752,7 +1758,19 @@ const DOCK_TITLES = { edit: 'Propriedades', review: 'Revisar', export: 'Exportar
 const isTesting = () => panelOpen && dockMode === 'test';
 function protoPost(m) { const fr = $('protoFrame'); try { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); } catch (e) { /* sem janela */ } }
 function sendProto() { protoPost({ type: 'flowdrawai:load', flow: JSON.parse(toExportJSON(flow)), llm: !!SAMPLE, layout: 'chat' }); }
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+if (!IN_CLAUDE) $('bClaude').hidden = false;
+function goClaude(ev) {
+  if (!flow || !flow.nodes.length) return;
+  const text = toExportJSON(flow);
+  try {
+    navigator.clipboard.writeText(text).then(() => toast('Fluxo copiado. No Claude, abra Exportar e importar e cole o JSON.'), () => toast('No Claude, abra Exportar e importar e cole o JSON deste fluxo (copie em Exportar).'));
+  } catch (e) { toast('No Claude, abra Exportar e importar e cole o JSON deste fluxo (copie em Exportar).'); }
+}
+$('bClaude').addEventListener('click', goClaude);
+document.addEventListener('click', ev => { if (ev.target.closest('[data-claude]')) goClaude(ev); });
 function syncDock() {
+  $('aiHint').hidden = IN_CLAUDE || !!SAMPLE;
   if (dockMode !== 'test') store.set('daf-panel', panelOpen);
   $('dock').classList.toggle('closed', !panelOpen);
   document.querySelectorAll('#rail [data-dock]').forEach(b => { const on = panelOpen && b.dataset.dock === dockMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
