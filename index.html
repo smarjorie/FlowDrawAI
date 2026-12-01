@@ -1312,7 +1312,7 @@ function zoom(f, cx, cy) {
 }
 function toWorld(ev) { const r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k }; }
 function centerOn(n) { const b = box(n); view.x = stage.clientWidth / 2 - (b.x + b.w / 2) * view.k; view.y = stage.clientHeight / 2 - (b.y + b.h / 2) * view.k; applyView(); }
-function select(kind, id) { sel = { kind, id }; multi = new Set(); if (kind) tab = 'edit'; if (kind === 'node' && isTesting() && protoReady) protoPost({ type: 'flowdrawai:goto', nodeId: id }); renderCanvas(); renderPanel(); }
+function select(kind, id) { sel = { kind, id }; multi = new Set(); if (kind) tab = 'edit'; if (kind && !panelOpen && !panelHint) { panelHint = true; toast('Dois cliques no bloco abrem as propriedades'); } if (kind === 'node' && isTesting() && protoReady) protoPost({ type: 'flowdrawai:goto', nodeId: id }); renderCanvas(); renderPanel(); }
 
 function addEdge(from, to, label) {
   if (from === to) return;
@@ -1346,7 +1346,7 @@ function removeSel() {
 }
 
 // interação com ponteiro
-let drag = null;
+let drag = null, lastTap = {};
 stage.addEventListener('pointerdown', ev => {
   if ((ev.button !== 0 && ev.button !== 1) || ev.target.closest('.tools, .empty, .selbar')) return;
   if (spaceDown || ev.button === 1) { ev.preventDefault(); drag = { mode: 'pan', vx: view.x, vy: view.y, sx: ev.clientX, sy: ev.clientY, moved: false }; stage.classList.add('panning'); stage.setPointerCapture(ev.pointerId); return; }
@@ -1396,7 +1396,13 @@ stage.addEventListener('pointerup', ev => {
     return;
   }
   if (d.mode === 'pan' && !d.moved) { if (connectFrom) { connectFrom = null; $('banner').classList.remove('show'); } select(null, null); }
-  else if (d.mode === 'node') { if (d.moved) { pushHist(d.snap); scheduleSave(); } else select('node', d.id); }
+  else if (d.mode === 'node') {
+    if (d.moved) { pushHist(d.snap); scheduleSave(); return; }
+    const now = Date.now(), twice = lastTap.id === d.id && now - lastTap.t < 400;
+    lastTap = twice ? {} : { id: d.id, t: now };
+    select('node', d.id);
+    if (twice) setDock('edit', true);
+  }
   else if (d.mode === 'link') {
     if (!d.moved) { connectFrom = d.id; $('banner').classList.add('show'); renderCanvas(); return; }
     const t = document.elementFromPoint(ev.clientX, ev.clientY), el = t && t.closest('.node');
@@ -1741,12 +1747,13 @@ const hasFiles = ev => ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTr
 stage.addEventListener('dragover', ev => { if (hasFiles(ev)) { ev.preventDefault(); stage.classList.add('dropping'); } });
 stage.addEventListener('dragleave', ev => { if (!stage.contains(ev.relatedTarget)) stage.classList.remove('dropping'); });
 stage.addEventListener('drop', ev => { if (!hasFiles(ev)) return; ev.preventDefault(); stage.classList.remove('dropping'); importFile(ev.dataTransfer.files[0]); });
-let protoReady = false, dockMode = 'edit', panelOpen = true, liveId = null;
+let protoReady = false, dockMode = 'edit', panelOpen = store.get('daf-panel') === true, liveId = null, panelHint = false;
 const DOCK_TITLES = { edit: 'Propriedades', review: 'Revisar', export: 'Exportar e importar', linear: 'Linear', test: 'Testar conversa' };
 const isTesting = () => panelOpen && dockMode === 'test';
 function protoPost(m) { const fr = $('protoFrame'); try { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); } catch (e) { /* sem janela */ } }
 function sendProto() { protoPost({ type: 'flowdrawai:load', flow: JSON.parse(toExportJSON(flow)), llm: !!SAMPLE, layout: 'chat' }); }
 function syncDock() {
+  if (dockMode !== 'test') store.set('daf-panel', panelOpen);
   $('dock').classList.toggle('closed', !panelOpen);
   document.querySelectorAll('#rail [data-dock]').forEach(b => { const on = panelOpen && b.dataset.dock === dockMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   const testing = isTesting();
@@ -1770,6 +1777,11 @@ function setDock(d, keepOpen) {
 function openProto() { setDock('test', true); }
 function closeProto() { if (isTesting()) setDock('edit', true); }
 $('bProto').onclick = () => setDock('test');
+stage.addEventListener('dblclick', ev => {
+  const el = ev.target.closest('.node'), lab = ev.target.closest('.elabel, .hit');
+  if (el) { select('node', el.dataset.id); setDock('edit', true); }
+  else if (lab) { select('edge', lab.dataset.eid); setDock('edit', true); }
+});
 $('rail').addEventListener('click', ev => { const b = ev.target.closest('[data-dock]'); if (b) setDock(b.dataset.dock); });
 $('bCollapse').onclick = () => { panelOpen = false; const t = dockMode === 'test'; syncDock(); if (t) { liveId = null; renderCanvas(); } };
 $('bReload').onclick = () => { if (protoReady) { sendProto(); toast('Fluxo recarregado no teste'); } };
@@ -1972,7 +1984,7 @@ function setPal(min) {
   $('bPal').title = t; $('bPal').setAttribute('aria-label', t); $('bPal').setAttribute('aria-expanded', min ? 'false' : 'true');
   store.set('daf-palmin', min);
 }
-setPal(store.get('daf-palmin') === true);
+setPal(store.get('daf-palmin') !== false); // padrão: só ícones
 $('bPal').onclick = () => setPal(!appEl.classList.contains('palmin'));
 $('palette').addEventListener('click', ev => { const b = ev.target.closest('[data-add]'); if (b) addNode(b.dataset.add); });
 const draft = store.get('daf-draft');
