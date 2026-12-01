@@ -1974,7 +1974,7 @@ $('bPal').onclick = () => setPal(!appEl.classList.contains('palmin'));
 $('palette').addEventListener('click', ev => { const b = ev.target.closest('[data-add]'); if (b) addNode(b.dataset.add); });
 const draft = store.get('daf-draft');
 if (draft && Array.isArray(draft.nodes) && draft.id) { flow = draft; $('sampleTag').hidden = true; }
-else { flow = specToFlow(TEMPLATES['support-agent'], TEMPLATES['support-agent'].name); isSample = true; }
+else { flow = { id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null, meta: {} }; $('sampleTag').hidden = true; }
 $('fname').textContent = flow.name;
 renderCanvas(); renderPanel();
 requestAnimationFrame(() => fit(0.7));
