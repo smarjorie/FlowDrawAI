@@ -76,7 +76,9 @@ button{cursor:pointer}
 .lane b{position:absolute;left:24px;top:20px;font-size:24px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
 .lgrip{position:absolute;left:0;right:0;bottom:-19px;height:36px;pointer-events:auto;cursor:row-resize;z-index:1}
 .lgrip::after{content:'';position:absolute;left:24px;top:16px;width:72px;height:4px;border-radius:4px;background:var(--slate);opacity:0;transition:opacity .15s}
-.lane:hover .lgrip::after{opacity:.35}.lgrip:hover::after,body.laning .lgrip::after{opacity:.9}
+.lgrip::before{content:'';position:absolute;left:0;right:0;top:17px;height:2px;border-radius:2px;background:#2563EB;opacity:0;transition:opacity .12s}
+.lane:hover .lgrip::after{opacity:.35}.lgrip:hover::after,body.laning .lgrip::after{opacity:.9;background:#2563EB}
+.lgrip:hover::before,body.laning .lgrip::before{opacity:.8}
 body.laning{cursor:row-resize;user-select:none}
 .lane small{position:absolute;left:24px;top:54px;font-size:17px;color:var(--slate);white-space:nowrap}
 .tools button.on{background:var(--ink);color:var(--bg)}
@@ -1748,19 +1750,36 @@ stage.addEventListener('pointerdown', ev => {
   ev.stopPropagation(); ev.preventDefault();
   const li = Number(gr.dataset.lane), bands = flow.meta.laneBands, now = Date.now();
   if (laneTap.li === li && now - laneTap.t < 450) { laneTap = { li: -1, t: 0 }; return laneAuto(li); }
-  laneTap = { li, t: now };
-  laneDrag = { li, y0: ev.clientY, moved: false, bands: bands.map(b => Object.assign({}, b)), pos: flow.nodes.map(n => [n, n.y]), groups: laneGroups(li) };
+  // parte das raias como estão desenhadas (já incluem blocos movidos à mão)
+  const shown = [...world.querySelectorAll('.lane')].map(el => ({ top: parseFloat(el.style.top), h: parseFloat(el.style.height) }));
+  const base = shown.length === bands.length ? shown : bands.map(b => Object.assign({}, b));
+  const nx = li + 1 < LANES.length ? li + 1 : -1;
+  laneDrag = { li, nx, y0: ev.clientY, moved: false, bands: base, pos: flow.nodes.map(n => [n, n.y]), groups: laneGroups(li), groupsN: nx >= 0 ? laneGroups(nx) : [] };
   laneDrag.min = laneNatural(laneDrag.groups);
+  laneDrag.minN = nx >= 0 ? laneNatural(laneDrag.groupsN) : 0;
   document.body.classList.add('laning');
 }, true);
 document.addEventListener('pointermove', ev => {
   if (!laneDrag) return;
   const d = laneDrag, b0 = d.bands[d.li];
   if (!d.moved) { if (Math.abs(ev.clientY - d.y0) < 3) return; d.moved = true; pushHist(); }
-  const h = Math.max(d.min, Math.round(b0.h + (ev.clientY - d.y0) / view.k)), delta = h - b0.h;
-  flow.meta.laneBands = d.bands.map((b, i) => i < d.li ? b : i === d.li ? { top: b.top, h } : { top: b.top + delta, h: b.h });
-  d.pos.forEach(p => { const li = laneOf(p[0].type); if (li > d.li) p[0].y = p[1] + delta; });
-  d.groups.forEach(g => spreadGroup(g, b0.top, h));
+  // como um divisor: a raia de cima cresce e a de baixo encolhe (até o mínimo dela); passando disso, empurra as demais
+  let dy = Math.round((ev.clientY - d.y0) / view.k);
+  dy = Math.max(dy, d.min - b0.h);
+  const h = b0.h + dy, bn = d.nx >= 0 ? d.bands[d.nx] : null;
+  let push = dy;
+  const nb = d.bands.map(b => Object.assign({}, b));
+  nb[d.li] = { top: b0.top, h };
+  if (bn) {
+    const shrink = dy > 0 ? Math.min(dy, Math.max(0, bn.h - d.minN)) : dy;
+    nb[d.nx] = { top: bn.top + dy, h: bn.h - shrink };
+    push = dy - shrink;
+    for (let i = d.nx + 1; i < nb.length; i++) nb[i] = { top: d.bands[i].top + push, h: d.bands[i].h };
+  }
+  flow.meta.laneBands = nb;
+  d.pos.forEach(p => { const li = laneOf(p[0].type); if (li > (bn ? d.nx : d.li)) p[0].y = p[1] + push; });
+  d.groups.forEach(g => spreadGroup(g, nb[d.li].top, nb[d.li].h));
+  if (bn) d.groupsN.forEach(g => spreadGroup(g, nb[d.nx].top, nb[d.nx].h));
   d.pos.forEach(p => { const el = world.querySelector('.node[data-id="' + p[0].id + '"]'); if (el) el.style.top = p[0].y + 'px'; });
   world.querySelectorAll('.lane').forEach((el, i) => { const b = flow.meta.laneBands[i]; if (b) { el.style.top = b.top + 'px'; el.style.height = b.h + 'px'; } });
   drawEdges();
@@ -1768,8 +1787,10 @@ document.addEventListener('pointermove', ev => {
 document.addEventListener('pointerup', () => {
   if (!laneDrag) return;
   const d = laneDrag; laneDrag = null; document.body.classList.remove('laning');
-  if (!d.moved) return;
-  flow.meta.laneMin = Object.assign({}, flow.meta.laneMin, { [d.li]: flow.meta.laneBands[d.li].h });
+  if (!d.moved) { laneTap = { li: d.li, t: Date.now() }; return; }
+  laneTap = { li: -1, t: 0 };
+  const lm = Object.assign({}, flow.meta.laneMin); lm[d.li] = flow.meta.laneBands[d.li].h; if (d.nx >= 0) lm[d.nx] = flow.meta.laneBands[d.nx].h;
+  flow.meta.laneMin = lm;
   changed();
 });
 stage.addEventListener('dblclick', ev => { if (ev.target.closest('.lgrip')) ev.stopPropagation(); }, true);
@@ -1779,7 +1800,7 @@ function drawLanes() {
   if (bands.length !== LANES.length) return '';
   flow.nodes.forEach(n => { const b = bands[laneOf(n.type)], q = box(n); if (q.y < b.top + 8) { b.h += b.top + 8 - q.y; b.top = q.y - 8; } if (q.y + q.h > b.top + b.h - 8) b.h = q.y + q.h + 8 - b.top; });
   const right = Math.max(LANE_LABEL + 600, ...flow.nodes.map(n => { const q = box(n); return q.x + q.w; })) + 60;
-  return bands.map((b, i) => '<div class="lane" style="top:' + b.top + 'px;width:' + right + 'px;height:' + b.h + 'px"><b>' + esc(LANES[i].name) + '</b><small>' + esc(LANES[i].sub) + '</small><span class="lgrip" data-lane="' + i + '" title="Arraste para mudar a altura da raia. Dois cliques voltam ao automático."></span></div>').join('');
+  return bands.map((b, i) => '<div class="lane" style="top:' + b.top + 'px;width:' + right + 'px;height:' + b.h + 'px"><b>' + esc(LANES[i].name) + '</b><small>' + esc(LANES[i].sub) + '</small><span class="lgrip" data-lane="' + i + '" title="Arraste para dividir o espaço entre esta raia e a de baixo. Dois cliques voltam ao automático."></span></div>').join('');
 }
 function setLanes(on) {
   flow.meta = flow.meta || {};
@@ -2325,13 +2346,24 @@ function setPW(w, save) {
 if (typeof store.get('daf-pw') === 'number') setPW(store.get('daf-pw'));
 (function () {
   const grip = $('pGrip');
-  let x0 = 0, w0 = 0;
+  let x0 = 0, w0 = 0, sw0 = 0, v0 = null;
   grip.addEventListener('pointerdown', ev => {
     ev.preventDefault(); grip.setPointerCapture(ev.pointerId);
     x0 = ev.clientX; w0 = $('panel').getBoundingClientRect().width;
+    sw0 = stage.clientWidth; v0 = Object.assign({}, view);
     document.body.classList.add('resizing');
   });
-  grip.addEventListener('pointermove', ev => { if (document.body.classList.contains('resizing')) setPW(w0 + (x0 - ev.clientX)); });
+  grip.addEventListener('pointermove', ev => {
+    if (!document.body.classList.contains('resizing')) return;
+    setPW(w0 + (x0 - ev.clientX));
+    // o fluxo acompanha: escala na mesma proporção da largura do canvas, mantendo o centro no lugar
+    const sw = stage.clientWidth, H = stage.clientHeight;
+    if (!sw0 || !v0 || !flow.nodes.length) return;
+    const k = Math.max(0.12, Math.min(2, v0.k * sw / sw0));
+    const cx = (sw0 / 2 - v0.x) / v0.k, cy = (H / 2 - v0.y) / v0.k;
+    view = { k, x: sw / 2 - cx * k, y: H / 2 - cy * k };
+    applyView();
+  });
   const end = () => { if (!document.body.classList.contains('resizing')) return; document.body.classList.remove('resizing'); setPW($('panel').getBoundingClientRect().width, true); };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
   grip.addEventListener('dblclick', () => { setPW(null, true); toast('Largura do painel voltou ao padrão'); });
