@@ -246,6 +246,9 @@ main,footer{position:relative;z-index:1}
 .gmsg[hidden]{display:none}
 @media (max-width:600px){.ghud{font-size:8px;top:6px}}
 section[id]{scroll-margin-top:80px}
+.pixwho{display:block;margin-top:14px;color:var(--slate);font-size:13.5px}
+@keyframes flashb{0%,100%{box-shadow:4px 4px 0 0 #07090F}30%,70%{box-shadow:0 0 0 4px var(--accent),4px 4px 0 4px #07090F}}
+.support.flash{animation:flashb 1.4s steps(4)}
 </style>
 </head>
 <body>
@@ -266,7 +269,7 @@ section[id]{scroll-margin-top:80px}
       <li><a href="#compartilhe">Compartilhe</a></li>
       <li><a href="#apoie">Apoie</a></li>
     </ul>
-    <a class="btn primary" href="/">Acessar o app</a>
+    <a class="btn primary" href="#apoie">Acessar o app</a>
   </div>
 </header>
 
@@ -278,7 +281,7 @@ section[id]{scroll-margin-top:80px}
       <h1 class="h-in">Antes de construir, <em>precisamos desenhar.</em></h1>
       <p class="lead h-in">O FlowDrawAI transforma contexto em arquitetura: modela MCPs, APIs, RAG e harness de agentes de ponta a ponta, com cada ponto de contato do usuário.</p>
       <div class="ctas h-in">
-        <a class="btn primary" href="/">Usar agora, de graça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn primary" href="#apoie">Usar agora, de graça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn ghost" href="#compartilhe">Compartilhar</a>
       </div>
       <div class="trust h-in"><span>100% gratuito</span><span>Sem cadastro</span><span>Exporta Markdown, Mermaid e JSON</span></div>
@@ -290,7 +293,7 @@ section[id]{scroll-margin-top:80px}
         <div class="hud"><span>1UP</span><span>MODELOS <b id="score">000</b></span><span>HI 999</span></div>
       </div>
       <div class="dialog" aria-live="polite"><b id="dname">HARUKITO</b><p id="dtext"></p><i class="more">▼</i></div>
-      <a class="start" href="/"><span class="blinkt">▶ PRESS START</span><small>acessar o FlowDrawAI de graça</small></a>
+      <a class="start" href="#apoie"><span class="blinkt">▶ PRESS START</span><small>acessar o FlowDrawAI de graça</small></a>
     </div>
   </div>
 </section>
@@ -445,7 +448,8 @@ section[id]{scroll-margin-top:80px}
         <span class="eyebrow">Quer ir além?</span>
         <h2>Um café de R$ 1,00</h2>
         <p class="lead">Se ele te poupou uma reunião e você quiser ajudar a mantê-lo no ar, aponte a câmera do celular para o QR Code ou copie o código Pix.</p>
-        <div class="pixrow"><button class="btn primary" id="pixCopy" type="button" disabled>Copiar código Pix</button><small id="pixWho">Pix · apoio voluntário</small></div>
+        <div class="pixrow"><button class="btn primary" id="pixCopy" type="button" disabled>Copiar código Pix</button><a class="btn ghost" href="/">Seguir para o app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <small class="pixwho" id="pixWho">Pix · apoio voluntário. O FlowDrawAI continua grátis com ou sem café.</small>
       </div>
     </div>
   </div>
@@ -455,7 +459,7 @@ section[id]{scroll-margin-top:80px}
   <div class="wrap">
     <h2 class="reveal">Seu próximo agente começa no desenho.</h2>
     <p class="lead reveal">Descreva o sistema e veja o modelo nascer, do usuário à operação.</p>
-    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="/">Usar agora, de graça</a><a class="btn ghost" href="#compartilhe">Compartilhar</a></div>
+    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="#apoie">Usar agora, de graça</a><a class="btn ghost" href="#compartilhe">Compartilhar</a></div>
   </div>
 </section>
 </main>
@@ -463,7 +467,7 @@ section[id]{scroll-margin-top:80px}
 <footer>
   <div class="wrap">
     <span>FlowDrawAI · modelagem visual de sistemas de IA</span>
-    <span><a href="/">Acessar o app</a><a href="#compartilhe">Compartilhe</a><a href="#apoie">Apoie</a></span>
+    <span><a href="#apoie">Acessar o app</a><a href="#compartilhe">Compartilhe</a><a href="#apoie">Apoie</a></span>
   </div>
 </footer>
 
@@ -483,7 +487,9 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   if (location.protocol.startsWith('http') && !/(^|\.)flowaidraw\.vercel\.app$/.test(location.hostname) && !/vercel\.app$/.test(location.hostname)) {
     document.querySelectorAll('a[href="/"]').forEach(a => { a.href = 'https://flowaidraw.vercel.app/'; a.target = '_blank'; a.rel = 'noopener'; });
   }
-    // topo fica sólido ao rolar
+    // CTAs levam ao café: destaca o bloco ao chegar
+  document.querySelectorAll('a[href="#apoie"]').forEach(a => a.addEventListener('click', () => { const b = document.querySelector('.support'); if (!b) return; b.classList.remove('flash'); setTimeout(() => b.classList.add('flash'), 650); setTimeout(() => b.classList.remove('flash'), 2200); }));
+  // topo fica sólido ao rolar
   const nav = $('nav');
   const onScroll = () => nav.classList.toggle('solid', scrollY > 20);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -859,7 +865,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     const code = brcode(PIX);
     const qr = qrcode(0, 'M'); qr.addData(code); qr.make();
     $('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-    $('pixWho').textContent = 'Pix para ' + PIX.name;
+    $('pixWho').textContent = 'Pix para ' + PIX.name + '. O FlowDrawAI continua grátis com ou sem café.';
     const b = $('pixCopy'); b.disabled = false;
     b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Código copiado'; setTimeout(() => b.textContent = 'Copiar código Pix', 2200); } catch (e) { prompt('Copie o código Pix:', code); } };
   }
