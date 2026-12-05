@@ -341,9 +341,14 @@ section[id]{scroll-margin-top:80px}
 .lead{max-width:none}
 .hero .lead{max-width:640px}
 .final .lead{max-width:720px}
-.mnode{width:19%;min-width:0}
+.mnode{min-width:0}.mnode span{overflow-wrap:break-word;min-width:0}
 .mcanvas.narrow{min-height:470px}
-.mcanvas.narrow .mnode{width:40%}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgb(255 122 26/.7)}70%{box-shadow:0 0 0 12px rgb(255 122 26/0)}100%{box-shadow:0 0 0 0 rgb(255 122 26/0)}}
+.mpb .mbtn.act{animation:ring 1.4s ease-out infinite;position:relative}
+.mhint{display:inline-flex;align-items:center;gap:6px;font:400 9px 'Press Start 2P',monospace;color:var(--accent2);animation:soft 1.2s steps(1) infinite}
+.mhint::before{content:'◀';font-size:9px}
+.mnode.hint{animation:ring 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.mpb .mbtn.act,.mnode.hint,.mhint{animation:none}}
 </style>
 </head>
 <body>
@@ -467,7 +472,7 @@ section[id]{scroll-margin-top:80px}
   <div class="wrap">
     <span class="eyebrow reveal">Por dentro</span>
     <h2 class="reveal">Feito para quem vai construir de verdade.</h2>
-    <p class="lead reveal">Clique nos recursos e use o FlowDrawAI aqui mesmo: o fluxo à esquerda, o ambiente de teste à direita.</p>
+    <p class="lead reveal">Clique nos recursos e use o FlowDrawAI aqui mesmo: o fluxo à esquerda, o ambiente de teste à direita. 👇</p>
     <div class="feats" role="tablist" aria-label="Recursos do FlowDrawAI">
       <button class="feat reveal on" role="tab" data-mode="test" aria-selected="true"><b>Testar fluxo</b><small>O processo etapa por etapa, com as decisões viradas em botões.</small></button>
       <button class="feat reveal" role="tab" data-mode="chat" aria-selected="false"><b>Protótipo de conversa</b><small>Fluxos conversacionais viram uma conversa navegável.</small></button>
@@ -992,18 +997,26 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     const by = id => N.find(n => n.id === id), el = {}, svg = $('mEdges');
     N.forEach(n => {
       const b = document.createElement('button'); b.className = 'mnode'; b.style.setProperty('--c', n.c); b.style.left = n.x + '%'; b.style.top = n.y + '%';
-      b.innerHTML = '<i></i><span>' + n.label + '<small>' + n.type + '</small></span>'; b.dataset.id = n.id;
+      b.innerHTML = '<i></i><span>' + n.label.replace(/_/g, '_<wbr>') + '<small>' + n.type + '</small></span>'; b.dataset.id = n.id;
       b.addEventListener('click', () => nodeClick(n.id)); cvs.appendChild(b); el[n.id] = b;
     });
     // posições: em telas largas, duas linhas; em telas estreitas, zigue-zague em quatro linhas
     const WIDE = { ask: [12, 24], agent: [37, 24], mcp: [62, 24], tool: [87, 24], ok: [87, 72], upd: [55, 72], out: [23, 72] };
     const NARROW = { ask: [27, 11], agent: [73, 11], mcp: [73, 36], tool: [27, 36], ok: [27, 61], upd: [73, 61], out: [73, 86] };
     let narrow = null;
+    const GRID_W = { ask: [0, 0], agent: [1, 0], mcp: [2, 0], tool: [3, 0], ok: [3, 1], upd: [2, 1], out: [1, 1] };
+    const GRID_N = { ask: [0, 0], agent: [1, 0], mcp: [1, 1], tool: [0, 1], ok: [0, 2], upd: [1, 2], out: [1, 3] };
+    let lastW = 0;
     function place() {
-      const nw = cvs.clientWidth < 520; if (nw === narrow) return; narrow = nw;
-      cvs.classList.toggle('narrow', nw);
-      N.forEach(n => { const [x, y] = (nw ? NARROW : WIDE)[n.id]; el[n.id].style.left = x + '%'; el[n.id].style.top = y + '%'; });
+      const W = cvs.clientWidth, H = cvs.clientHeight; if (W === lastW) return; lastW = W;
+      narrow = W < 520; cvs.classList.toggle('narrow', narrow);
+      const cols = narrow ? 2 : 4, rows = narrow ? 4 : 2, gap = narrow ? 18 : 24, pad = 16;
+      const nw = Math.floor((W - pad * 2 - gap * (cols - 1)) / cols);
+      const rowY = r => narrow ? 56 + r * ((H - 112) / (rows - 1)) : (r === 0 ? H * .26 : H * .70);
+      N.forEach(n => { const [c, r] = (narrow ? GRID_N : GRID_W)[n.id]; const b = el[n.id]; b.style.width = nw + 'px'; b.style.left = (pad + c * (nw + gap) + nw / 2) + 'px'; b.style.top = rowY(r) + 'px'; b.style.minHeight = ''; });
+      const hMax = Math.max(...N.map(n => el[n.id].offsetHeight)); N.forEach(n => { el[n.id].style.minHeight = hMax + 'px'; }); // todos da mesma altura: linhas e rótulos alinhados
     }
+    let jsonTouched = false;
     let mode = 'test', sel = 'agent', walked = new Set(), now = null, flags = {};
     function edges() {
       place();
@@ -1019,13 +1032,13 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
         else { x1 = ax + A.width / 2; y1 = ay + A.height; x2 = bx + B.width / 2; y2 = byy + B.height; const yy = Math.max(y1, y2) + 34; d = 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + yy + ', ' + x2 + ' ' + yy + ', ' + x2 + ' ' + y2; }
         const key = a + '>' + b, cls = 'medge' + (walked.has(key) ? ' walk' : '') + (now === key ? ' now' : '');
         h += '<path class="' + cls + '" d="' + d + '"/>';
-        if (lab && !(narrow && lab === 'confirmado')) { const mx = (x1 + x2) / 2, my = lab === 'só consulta' ? Math.max(y1, y2) + 36 : (y1 + y2) / 2 - 8; h += '<text class="mlabel" x="' + mx + '" y="' + my + '" text-anchor="middle">' + lab + '</text>'; }
+        if (lab && !(narrow && lab === 'confirmado')) { const mx = (x1 + x2) / 2, my = lab === 'só consulta' ? Math.max(y1, y2) + 36 : Math.min(ay, byy) - 7; h += '<text class="mlabel" x="' + mx + '" y="' + my + '" text-anchor="middle">' + lab + '</text>'; }
       });
       svg.innerHTML = h;
     }
     function paint() {
       N.forEach(n => {
-        const b = el[n.id]; b.classList.toggle('sel', mode === 'json' && sel === n.id); b.classList.toggle('live', mode === 'test' && tst.cur === n.id);
+        const b = el[n.id]; b.classList.toggle('sel', mode === 'json' && sel === n.id); b.classList.toggle('hint', mode === 'json' && sel !== n.id && !jsonTouched); b.classList.toggle('live', mode === 'test' && tst.cur === n.id);
         b.classList.toggle('dim', mode === 'test' && tst.on && !tst.seen.has(n.id) && tst.cur !== n.id);
         let f = b.querySelector('.flag'); const v = mode === 'review' ? flags[n.id] : null;
         if (v) { if (!f) { f = document.createElement('em'); b.appendChild(f); } f.className = 'flag ' + v; f.textContent = v === 'ok' ? '✓' : '!'; } else if (f) f.remove();
@@ -1048,9 +1061,9 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       title.textContent = 'Testar fluxo';
       const n = tst.cur && by(tst.cur);
       let h = tst.on ? '' : '<p>Um pedido percorre o fluxo, bloco a bloco. Nas decisões, você escolhe o caminho.</p>';
-      h += '<div class="row"><button class="mbtn pri" data-a="play"' + (tst.on && !tst.done && !choice ? ' disabled' : '') + '>' + (tst.on ? '↺ Recomeçar' : '▶ Reproduzir') + '</button></div>';
+      h += '<div class="row" style="align-items:center"><button class="mbtn pri' + (!tst.on || tst.done ? ' act' : '') + '" data-a="play"' + (tst.on && !tst.done && !choice ? ' disabled' : '') + '>' + (tst.on ? '↺ Recomeçar' : '▶ Reproduzir') + '</button>' + (!tst.on ? '<span class="mhint">clique para testar</span>' : '') + '</div>';
       if (n) h += '<div class="mstep" style="--c:' + n.c + '"><small>' + n.type + '</small><b>' + n.label + '</b><span>' + n.step + '</span></div>';
-      if (choice) h += '<p style="margin-top:10px;color:var(--ink)"><b>Qual caminho seguir?</b></p><div class="row"><button class="mbtn pri" data-a="c1">confirmado</button><button class="mbtn" data-a="c2">só consulta</button></div>';
+      if (choice) h += '<p style="margin-top:10px;color:var(--ink)"><b>Sua vez: qual caminho seguir?</b></p><div class="row"><button class="mbtn pri act" data-a="c1">confirmado</button><button class="mbtn act" data-a="c2">só consulta</button></div>';
       if (tst.done) h += '<p style="color:#4ADE80">Fim do caminho · ' + tst.log.length + ' blocos percorridos.</p>';
       if (tst.log.length) h += '<ul class="mtl">' + tst.log.map(id => '<li>' + by(id).label + '</li>').join('') + '</ul>';
       panel.innerHTML = h;
@@ -1062,7 +1075,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       title.textContent = 'Protótipo de conversa';
       const shown = CHAT.slice(0, chatI), next = CHAT[chatI];
       let h = '<div class="mchat">' + shown.map(([w, t]) => '<div class="m ' + w + '">' + esc2(t) + '</div>').join('') + '</div>';
-      if (next && next[0] === 'usr') h += '<div class="row" style="justify-content:flex-end"><button class="mbtn pri" data-a="say">' + esc2(next[1]) + '</button></div>';
+      if (next && next[0] === 'usr') h += '<div class="row" style="justify-content:flex-end;align-items:center"><span class="mhint">responda</span><button class="mbtn pri act" data-a="say">' + esc2(next[1]) + '</button></div>';
       else if (!next) h += '<div class="row"><button class="mbtn" data-a="chatreset">↺ Recomeçar</button></div>';
       panel.innerHTML = h;
     }
@@ -1075,11 +1088,11 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       const left = ISS.filter(i => !fixed.has(i.id)).length;
       let h = '<p>' + (left ? left + (left === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' no desenho.' : 'Nenhum risco. Pronto para o time. 🎉') + '</p>';
       h += ISS.map(i => '<div class="missue' + (fixed.has(i.id) ? ' done' : '') + '"><span class="d" style="background:' + (fixed.has(i.id) ? '#4ADE80' : i.c) + '"></span><span>' + esc2(i.t) + '</span></div>').join('');
-      h += '<div class="row">' + (left ? '<button class="mbtn pri" data-a="fix">Corrigir próximo</button>' : '<button class="mbtn" data-a="unfix">↺ Recomeçar</button>') + '</div>';
+      h += '<div class="row">' + (left ? '<button class="mbtn pri act" data-a="fix">Corrigir próximo</button>' : '<button class="mbtn" data-a="unfix">↺ Recomeçar</button>') + '</div>';
       panel.innerHTML = h; paint();
     }
     // --- JSON
-    function renderJson() { title.textContent = 'Modelo portátil em JSON'; panel.innerHTML = '<p>Clique em qualquer bloco do fluxo.</p><pre class="mcode">' + jsonHtml(by(sel).json) + '</pre>'; paint(); }
+    function renderJson() { title.textContent = 'Modelo portátil em JSON'; panel.innerHTML = '<p><span class="mhint">clique em qualquer bloco do fluxo</span></p><pre class="mcode">' + jsonHtml(by(sel).json) + '</pre>'; paint(); }
     // --- exporta
     let fmt = 'md';
     const OUT = {
@@ -1094,10 +1107,10 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     // --- importa
     function renderImport() {
       title.textContent = 'Importa de qualquer lugar';
-      panel.innerHTML = '<div class="mdrop">Arraste um .json de React Flow, do Figma ou gerado por outra IA.</div><p>O importador entende chaves em português, rótulos e conexões, e organiza tudo em raias.</p><div class="row"><button class="mbtn pri" data-a="imp">Simular importação</button></div>';
+      panel.innerHTML = '<div class="mdrop">Arraste um .json de React Flow, do Figma ou gerado por outra IA.</div><p>O importador entende chaves em português, rótulos e conexões, e organiza tudo em raias.</p><div class="row"><button class="mbtn pri act" data-a="imp">Simular importação</button></div>';
     }
     function render() { ({ test: () => renderTest(tst.cur === 'ok' && !tst.done && tst.on && !tst.t), chat: renderChat, review: renderReview, json: renderJson, export: renderExport, import: renderImport })[mode](); paint(); }
-    function nodeClick(id) { if (mode !== 'json') { setMode('json'); } sel = id; renderJson(); }
+    function nodeClick(id) { if (mode !== 'json') { setMode('json'); } else jsonTouched = true; sel = id; renderJson(); }
     function setMode(m) {
       mode = m; if (m !== 'test') { tstReset(); }
       document.querySelectorAll('.feat').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -1118,6 +1131,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       else if (a === 'imp') { N.forEach((n, k) => { el[n.id].style.opacity = 0; setTimeout(() => { el[n.id].style.opacity = 1; }, 250 + k * 160); }); b.disabled = true; setTimeout(() => { b.disabled = false; panel.querySelector('p').textContent = '7 blocos e 7 conexões importados. Tipos reconhecidos pelos nomes.'; }, 250 + N.length * 160); }
     });
     addEventListener('resize', edges);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; edges(); }); // as fontes mudam a altura dos blocos
     new ResizeObserver(edges).observe(cvs);
     render();
   })();
