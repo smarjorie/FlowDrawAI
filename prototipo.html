@@ -204,9 +204,19 @@ const TYPES = {
   guardrail: { label: 'Guardrail / Avaliação', color: '#DC2626', shape: 'hexagon' },
   data:      { label: 'Dados / Integração',   color: '#475569', shape: 'cylinder' },
   output:    { label: 'Saída',                color: '#16A34A', shape: 'document' },
+  ui:           { label: 'Interface / Tela',      color: '#0284C7', shape: 'rounded' },
+  skill:        { label: 'Skill / Instruções',    color: '#9333EA', shape: 'document' },
+  mcp_server:   { label: 'Servidor MCP',          color: '#4338CA', shape: 'rect' },
+  mcp_tool:     { label: 'Tool de MCP',           color: '#6366F1', shape: 'rect' },
+  mcp_resource: { label: 'Resource / Prompt MCP', color: '#7C83F5', shape: 'document' },
+  api:          { label: 'Endpoint de API',       color: '#1D4ED8', shape: 'rect' },
+  webhook:      { label: 'Webhook / Evento',      color: '#0369A1', shape: 'rect' },
+  ingest:       { label: 'Ingestão (RAG)',        color: '#0E7490', shape: 'cylinder' },
+  retriever:    { label: 'Busca (RAG)',           color: '#155E75', shape: 'rounded' },
+  observability:{ label: 'Observabilidade',       color: '#57534E', shape: 'rect' },
 };
-const ALIAS = { gatilho: 'trigger', mensagem: 'message', pergunta: 'question', captura: 'question', agente: 'agent', chamadallm: 'llm', ferramenta: 'tool', acao: 'tool', api: 'tool', rag: 'knowledge', conhecimento: 'knowledge', memoria: 'memory', roteador: 'router', decisao: 'router', humano: 'human', avaliacao: 'guardrail', dados: 'data', integracao: 'data', saida: 'output', fim: 'output' };
-const BACKSTAGE = ['agent', 'llm', 'tool', 'knowledge', 'memory', 'router', 'guardrail', 'data'];
+const ALIAS = { gatilho: 'trigger', mensagem: 'message', pergunta: 'question', captura: 'question', agente: 'agent', chamadallm: 'llm', ferramenta: 'tool', acao: 'tool', api: 'api', endpoint: 'api', webhook: 'webhook', mcp: 'mcp_server', skill: 'skill', tela: 'ui', interface: 'ui', ingestao: 'ingest', busca: 'retriever', observabilidade: 'observability', rag: 'knowledge', conhecimento: 'knowledge', memoria: 'memory', roteador: 'router', decisao: 'router', humano: 'human', avaliacao: 'guardrail', dados: 'data', integracao: 'data', saida: 'output', fim: 'output' };
+const BACKSTAGE = ['agent', 'llm', 'tool', 'knowledge', 'memory', 'router', 'guardrail', 'data', 'skill', 'mcp_server', 'mcp_tool', 'mcp_resource', 'api', 'webhook', 'ingest', 'retriever', 'observability'];
 const SPECIAL = ['invalido', 'esgotou', 'timeout'];
 const KIND = { option: 'botões', yesno: 'sim ou não', text: 'texto livre', name: 'nome', phone: 'telefone com DDD', email: 'e-mail', cpf: 'CPF', number: 'número', date: 'data (dd/mm/aaaa)', file: 'arquivo' };
 const ERR = { name: 'Pode me dizer seu nome?', phone: 'Esse número parece incompleto. Pode enviar com DDD?', email: 'Esse e-mail parece incompleto. Pode conferir?', cpf: 'Esse CPF não parece válido. Pode conferir?', number: 'Pode responder só com números?', date: 'Pode enviar a data no formato dd/mm/aaaa?' };
@@ -259,8 +269,15 @@ const TYPE_ALIASES = {
   avaliacao: 'guardrail', eval: 'guardrail', validacao: 'guardrail', moderacao: 'guardrail',
   dados: 'data', integracao: 'data', integration: 'data', database: 'data', banco: 'data', crm: 'data',
   saida: 'output', end: 'output', fim: 'output', encerramento: 'output', finish: 'output',
+  mcp: 'mcp_server', mcpserver: 'mcp_server', servidormcp: 'mcp_server', server: 'mcp_server', mcptool: 'mcp_tool', toolmcp: 'mcp_tool', mcpresource: 'mcp_resource', resource: 'mcp_resource', mcpprompt: 'mcp_resource',
+  api: 'api', endpoint: 'api', rest: 'api', webhook: 'webhook', evento: 'webhook', event: 'webhook', fila: 'webhook', queue: 'webhook',
+  ingest: 'ingest', ingestion: 'ingest', ingestao: 'ingest', chunking: 'ingest', embeddings: 'ingest', retriever: 'retriever', retrieval: 'retriever', busca: 'retriever', search: 'retriever', reranker: 'retriever',
+  skill: 'skill', skills: 'skill', ui: 'ui', interface: 'ui', tela: 'ui', screen: 'ui', widget: 'ui', observability: 'observability', observabilidade: 'observability', tracing: 'observability', monitoring: 'observability',
 };
 const LABEL_RULES = [
+  [/servidor mcp|\bmcp server\b|^mcp\b/, 'mcp_server'], [/^(tool|ferramenta) (do |de )?mcp/, 'mcp_tool'], [/^(get|post|put|patch|delete) \/|\bendpoint\b/, 'api'],
+  [/^ingest|chunk|embedding/, 'ingest'], [/^(busca|retriev|rerank)/, 'retriever'], [/observab|tracing|telemetria|monitora/, 'observability'],
+  [/^(tela|interface|widget|painel)\b/, 'ui'], [/^skill/, 'skill'],
   [/^(inicio|start|gatilho)\b|mensagem (do|da|recebida)|^recebe|^chega|^lead (manda|envia)|webhook/, 'trigger'],
   [/^(fim|encerr|finaliz|end\b|tchau|despedida)/, 'output'],
   [/^(captur|pergunt|solicit|ped(e|ir)|colet|confirm|escolh|selecion|qual |informe|digite|obter)/, 'question'],
@@ -534,6 +551,7 @@ function suggestLine(n) {
     return { who: 'bot', text: q, sug: true };
   }
   const base = n.label.replace(/\(.*?\)/g, '').trim(), b = strip(base);
+  if (n.type === 'ui') return { who: 'bot', text: o || base, sug: true };
   if (n.type === 'message') return { who: 'bot', text: /boas[- ]?vindas|saudac|^ola|^oi\b/.test(b) ? 'Olá! Que bom ter você por aqui.' : o || base, sug: true };
   if (n.type === 'output') return { who: 'bot', text: /encerr|fim|finaliz|despedida/.test(b) ? 'Obrigado pelo contato! Se precisar, é só chamar.' : o || base, sug: true };
   if (n.type === 'human') return { who: 'agent', text: o || 'Oi! Vou continuar seu atendimento por aqui.', sug: true };
@@ -635,7 +653,7 @@ function decide(n, noAuto) {
   } else {
     waiting = { mode: 'choice', node: n, edges: normal };
     renderComposer();
-    if (!noAuto && useAI() && (n.type === 'router' || n.type === 'guardrail' || n.type === 'llm')) autoRoute(n, normal);
+    if (!noAuto && useAI() && (n.type === 'router' || n.type === 'guardrail' || n.type === 'llm' || n.type === 'retriever')) autoRoute(n, normal);
     return;
   }
   renderComposer();
