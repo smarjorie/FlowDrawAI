@@ -7,7 +7,10 @@
 <meta name="description" content="FlowDrawAI é gratuito: modele MCPs, APIs, RAG e harness de agentes de ponta a ponta, com IA. Use, leve para o seu time e passe adiante.">
 <meta property="og:title" content="FlowDrawAI · Antes de construir, precisamos desenhar">
 <meta property="og:description" content="Gratuito para a comunidade: modelagem visual de MCPs, APIs, RAG e harness de agentes, com IA.">
-<meta property="og:image" content="/og.jpg">
+<meta property="og:image" content="https://flowdrawai.com/og.jpg">
+<meta property="og:url" content="https://flowdrawai.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://flowdrawai.com/">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -508,7 +511,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   const $ = id => document.getElementById(id);
 
     // fora do site (prévia no Claude ou arquivo local), o app abre no site publicado
-  const SITE = 'https://flowaidraw.vercel.app';
+  const SITE = 'https://flowdrawai.com';
   const outside = location.protocol === 'file:' || /claude/.test(location.hostname);
   if (outside) document.querySelectorAll('a[href="/app/"]').forEach(a => { a.href = SITE + '/app/'; a.target = '_blank'; a.rel = 'noopener'; });
     // CTAs levam ao café: destaca o bloco ao chegar
