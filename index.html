@@ -362,9 +362,9 @@ section[id]{scroll-margin-top:80px}
       FlowDrawAI
     </a>
     <ul>
+      <li><a href="#tecnico">Por dentro</a></li>
       <li><a href="#como">Como funciona</a></li>
       <li><a href="#casos">Exemplos de uso</a></li>
-      <li><a href="#tecnico">Por dentro</a></li>
       <li><a href="#compartilhe">Compartilhe</a></li>
       <li><a href="#apoie">Apoie</a></li>
     </ul>
@@ -400,7 +400,30 @@ section[id]{scroll-margin-top:80px}
   </div>
 </section>
 
-<section id="como">
+<section id="tecnico">
+  <div class="wrap">
+    <span class="eyebrow reveal">Por dentro</span>
+    <h2 class="reveal">Feito para quem vai construir de verdade.</h2>
+    <p class="lead reveal">Clique nos recursos e use o FlowDrawAI aqui mesmo: o fluxo à esquerda, o ambiente de teste à direita. 👇</p>
+    <div class="feats" role="tablist" aria-label="Recursos do FlowDrawAI">
+      <button class="feat reveal on" role="tab" data-mode="test" aria-selected="true"><b>Testar fluxo</b><small>O processo etapa por etapa, com as decisões viradas em botões.</small></button>
+      <button class="feat reveal" role="tab" data-mode="chat" aria-selected="false"><b>Protótipo de conversa</b><small>Fluxos conversacionais viram uma conversa navegável.</small></button>
+      <button class="feat reveal" role="tab" data-mode="review" aria-selected="false"><b>Revisão de arquitetura</b><small>MCP sem autenticação, tool sem contrato, falta de evals.</small></button>
+      <button class="feat reveal" role="tab" data-mode="json" aria-selected="false"><b>Modelo portátil em JSON</b><small>Clique num bloco e veja o formato, legível por qualquer IA.</small></button>
+      <button class="feat reveal" role="tab" data-mode="export" aria-selected="false"><b>Exporta para o time</b><small>Markdown por papel, Mermaid por raia, JSON e Linear.</small></button>
+      <button class="feat reveal" role="tab" data-mode="import" aria-selected="false"><b>Importa de qualquer lugar</b><small>React Flow, JSON de outras IAs, plugin do Figma.</small></button>
+    </div>
+    <div class="mini reveal" id="mini">
+      <div class="mbar"><i></i><i></i><i></i><span>FlowDrawAI · Servidor MCP de CRM</span></div>
+      <div class="mbody">
+        <div class="mcanvas" id="mCanvas"><svg id="mEdges" aria-hidden="true"></svg></div>
+        <div class="mpanel"><div class="mphd" id="mTitle">Testar fluxo</div><div class="mpb" id="mPanel" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como" style="padding-top:40px">
   <div class="wrap">
     <span class="eyebrow reveal">Como funciona</span>
     <h2 class="reveal">Do briefing ao modelo em minutos.</h2>
@@ -464,29 +487,6 @@ section[id]{scroll-margin-top:80px}
       <div class="card reveal"><h3>FDE e solutions</h3><p>As integrações MCP e API do cliente, com autenticação, limites e riscos à vista.</p><span class="tag">→ servidor MCP</span></div>
       <div class="card reveal"><h3>Design builder</h3><p>Pontos de contato, estados e uma conversa navegável para testar a experiência.</p><span class="tag">→ protótipo de conversa</span></div>
       <div class="card reveal"><h3>Liderança</h3><p>O mapa do sistema, os riscos e as métricas, sem precisar ler código.</p><span class="tag">→ revisão e métricas</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="tecnico" style="padding-top:40px">
-  <div class="wrap">
-    <span class="eyebrow reveal">Por dentro</span>
-    <h2 class="reveal">Feito para quem vai construir de verdade.</h2>
-    <p class="lead reveal">Clique nos recursos e use o FlowDrawAI aqui mesmo: o fluxo à esquerda, o ambiente de teste à direita. 👇</p>
-    <div class="feats" role="tablist" aria-label="Recursos do FlowDrawAI">
-      <button class="feat reveal on" role="tab" data-mode="test" aria-selected="true"><b>Testar fluxo</b><small>O processo etapa por etapa, com as decisões viradas em botões.</small></button>
-      <button class="feat reveal" role="tab" data-mode="chat" aria-selected="false"><b>Protótipo de conversa</b><small>Fluxos conversacionais viram uma conversa navegável.</small></button>
-      <button class="feat reveal" role="tab" data-mode="review" aria-selected="false"><b>Revisão de arquitetura</b><small>MCP sem autenticação, tool sem contrato, falta de evals.</small></button>
-      <button class="feat reveal" role="tab" data-mode="json" aria-selected="false"><b>Modelo portátil em JSON</b><small>Clique num bloco e veja o formato, legível por qualquer IA.</small></button>
-      <button class="feat reveal" role="tab" data-mode="export" aria-selected="false"><b>Exporta para o time</b><small>Markdown por papel, Mermaid por raia, JSON e Linear.</small></button>
-      <button class="feat reveal" role="tab" data-mode="import" aria-selected="false"><b>Importa de qualquer lugar</b><small>React Flow, JSON de outras IAs, plugin do Figma.</small></button>
-    </div>
-    <div class="mini reveal" id="mini">
-      <div class="mbar"><i></i><i></i><i></i><span>FlowDrawAI · Servidor MCP de CRM</span></div>
-      <div class="mbody">
-        <div class="mcanvas" id="mCanvas"><svg id="mEdges" aria-hidden="true"></svg></div>
-        <div class="mpanel"><div class="mphd" id="mTitle">Testar fluxo</div><div class="mpb" id="mPanel" aria-live="polite"></div></div>
-      </div>
     </div>
   </div>
 </section>
