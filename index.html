@@ -45,7 +45,7 @@ button{cursor:pointer}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn svg{width:16px;height:16px}
-.app{--palw:196px;display:grid;grid-template-columns:var(--palw) minmax(0,1fr) auto;height:calc(100vh - 59px);min-height:560px}
+.app{--palw:236px;display:grid;grid-template-columns:var(--palw) minmax(0,1fr) auto;height:calc(100vh - 59px);min-height:560px}
 .pal{border-right:1px solid var(--line);padding:14px 12px;overflow:auto}
 .pal h4,.panel h4{font-size:13px;font-weight:600;color:var(--slate);margin:4px 0 10px}
 .palitems{display:flex;flex-direction:column;gap:4px}
@@ -55,10 +55,22 @@ button{cursor:pointer}
 .ti{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .ti svg{width:16px;height:16px}
 .palhint{font-size:13px;color:var(--slate);margin-top:14px;line-height:1.45}
-.pg{font-size:11.5px;font-weight:600;color:var(--slate);margin:12px 8px 4px}
-.pg:first-child{margin-top:2px}
-.palmin .pg{height:1px;margin:6px 6px;background:var(--line);font-size:0;overflow:hidden}
-.palmin .pg:first-child{display:none}
+.pg{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 8px;margin-top:2px;border:1px solid transparent;border-radius:10px;background:none;text-align:left;font-size:13.5px;font-weight:600;color:var(--ink)}
+.pg:hover{background:var(--soft)}
+.pg .pgn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .pgc{font-size:12px;font-weight:500;color:var(--slate)}
+.pg .chev{flex:none;width:14px;height:14px;color:var(--slate);transition:transform .15s}
+.pg[aria-expanded=true] .chev{transform:rotate(90deg)}
+.pgi{display:none;flex-direction:column;gap:2px;margin:2px 0 8px 10px;padding-left:8px;border-left:1px solid var(--line)}
+.pgi.open{display:flex}
+.palmin .pg{justify-content:center;padding:4px;min-height:44px}
+.palmin .pg .pgn,.palmin .pg .pgc,.palmin .pg .chev{display:none}
+.palmin .pg .ti{width:32px;height:32px}
+.palmin .pg.on{background:var(--soft);border-color:var(--line)}
+.palmin .pgi{display:none}
+.palfly{position:fixed;z-index:60;width:240px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgb(16 20 24/.18);padding:8px}
+.palfly h5{font-size:12.5px;font-weight:600;color:var(--slate);margin:4px 8px 6px}
+.palfly .pi{min-height:42px}
 .lane{position:absolute;left:0;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--soft) 60%,transparent);pointer-events:none}
 .lane:nth-child(even){background:color-mix(in srgb,var(--soft) 25%,transparent)}
 .lane b{position:absolute;left:24px;top:20px;font-size:24px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
@@ -270,6 +282,8 @@ textarea.ctx{min-height:150px}
   .pal{grid-column:1/-1;border-right:none;border-bottom:1px solid var(--line);padding:8px 12px}
   .palhd{display:none}
   .pg{display:none}
+  .pgi,.palmin .pgi{display:contents}
+  .palfly{display:none}
   .app.palmin{--palw:auto}
   .palmin .pi span:not(.ti){display:inline}
   .palmin .pi{padding:4px 8px}
@@ -386,7 +400,7 @@ const TYPES = {
 // Grupos da paleta e raias do modelo (camadas do usuário à operação)
 const PAL_GROUPS = [
   ['Pessoas e canais', ['trigger', 'ui', 'message', 'question', 'human', 'output']],
-  ['Agentes e harness', ['agent', 'llm', 'skill', 'memory', 'router', 'guardrail']],
+  ['Agentes', ['agent', 'llm', 'skill', 'memory', 'router', 'guardrail']],
   ['MCP e APIs', ['mcp_server', 'mcp_tool', 'mcp_resource', 'api', 'webhook', 'tool']],
   ['Dados e RAG', ['knowledge', 'ingest', 'retriever', 'data']],
   ['Operação', ['observability']],
@@ -2433,17 +2447,60 @@ async function linearSync(btn) {
 }
 
 // ---------------------------------------------------------------- início
-$('palette').innerHTML = PAL_GROUPS.map(g => '<h5 class="pg">' + esc(g[0]) + '</h5>' + g[1].map(k => '<button class="pi" data-add="' + k + '" title="' + esc(TYPES[k].label + ': ' + TYPES[k].hint) + '" aria-label="Adicionar ' + esc(TYPES[k].label) + '">' + icon(k) + '<span>' + esc(TYPES[k].label) + '</span></button>').join('')).join('');
+// Paleta: grupos que abrem ao clicar (sanfona com nomes; menu ao lado quando só ícones)
+const PAL_REP = ['human', 'agent', 'mcp_server', 'knowledge', 'observability'];
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+const palItem = k => '<button class="pi" data-add="' + k + '" title="' + esc(TYPES[k].label + ': ' + TYPES[k].hint) + '" aria-label="Adicionar ' + esc(TYPES[k].label) + '">' + icon(k) + '<span>' + esc(TYPES[k].label) + '</span></button>';
+let palOpen = store.get('daf-palgrp');
+if (typeof palOpen !== 'number') palOpen = 0;
+let flyGrp = -1;
+function renderPalette() {
+  $('palette').innerHTML = PAL_GROUPS.map((g, i) => {
+    const open = palOpen === i;
+    return '<button class="pg' + (flyGrp === i ? ' on' : '') + '" data-grp="' + i + '" aria-expanded="' + open + '" title="' + esc(g[0]) + '">' + icon(PAL_REP[i]) + '<span class="pgn">' + esc(g[0]) + '</span><span class="pgc">' + g[1].length + '</span>' + CHEV + '</button>' +
+      '<div class="pgi' + (open ? ' open' : '') + '">' + g[1].map(palItem).join('') + '</div>';
+  }).join('');
+}
+function closeFly() { const f = $('palfly'); if (f) f.remove(); if (flyGrp >= 0) { flyGrp = -1; renderPalette(); } }
+function openFly(i, btn) {
+  const was = flyGrp; closeFly(); if (was === i) return;
+  flyGrp = i; renderPalette();
+  const f = document.createElement('div'); f.id = 'palfly'; f.className = 'palfly'; f.setAttribute('role', 'menu');
+  f.innerHTML = '<h5>' + esc(PAL_GROUPS[i][0]) + '</h5>' + PAL_GROUPS[i][1].map(palItem).join('');
+  document.body.appendChild(f);
+  const r = $('palette').querySelector('[data-grp="' + i + '"]').getBoundingClientRect(), pr = document.querySelector('.pal').getBoundingClientRect();
+  f.style.left = (pr.right + 8) + 'px';
+  f.style.top = Math.max(12, Math.min(r.top - 6, innerHeight - f.offsetHeight - 12)) + 'px';
+  const first = f.querySelector('.pi'); if (first) first.focus();
+}
+document.addEventListener('click', ev => {
+  const f = $('palfly'); if (!f) return;
+  const b = ev.target.closest('#palfly [data-add]'); if (b) { closeFly(); addNode(b.dataset.add); return; }
+  if (!f.contains(ev.target) && !ev.target.closest('[data-grp]')) closeFly();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('palfly')) { closeFly(); } });
+addEventListener('resize', () => { if ($('palfly')) closeFly(); });
+renderPalette();
 const appEl = document.querySelector('.app');
 function setPal(min) {
   appEl.classList.toggle('palmin', min);
   const t = min ? 'Mostrar os nomes dos blocos' : 'Recolher os blocos';
   $('bPal').title = t; $('bPal').setAttribute('aria-label', t); $('bPal').setAttribute('aria-expanded', min ? 'false' : 'true');
   store.set('daf-palmin', min);
+  if (!min) closeFly();
 }
 setPal(store.get('daf-palmin') !== false); // padrão: só ícones
 $('bPal').onclick = () => setPal(!appEl.classList.contains('palmin'));
-$('palette').addEventListener('click', ev => { const b = ev.target.closest('[data-add]'); if (b) addNode(b.dataset.add); });
+$('palette').addEventListener('click', ev => {
+  const g = ev.target.closest('[data-grp]');
+  if (g) {
+    const i = Number(g.dataset.grp);
+    if (appEl.classList.contains('palmin')) return openFly(i, g);
+    palOpen = palOpen === i ? -1 : i; store.set('daf-palgrp', palOpen); renderPalette();
+    return;
+  }
+  const b = ev.target.closest('[data-add]'); if (b) addNode(b.dataset.add);
+});
 const draft = store.get('daf-draft');
 if (draft && Array.isArray(draft.nodes) && draft.id) { flow = draft; $('sampleTag').hidden = true; }
 else { flow = { id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null, meta: {} }; $('sampleTag').hidden = true; }
