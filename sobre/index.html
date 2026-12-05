@@ -268,7 +268,7 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
 
     <div class="arcade h-in">
       <div class="screen">
-        <canvas id="scene" width="200" height="124" aria-label="Cena em pixel art: a maga da IA com o cajado de fogo e o gatinho cavaleiro Harukito"></canvas>
+        <canvas id="scene" width="200" height="124" aria-label="Cena em pixel art: a AI PM com o cajado de fogo da IA e o gatinho cavaleiro Harukito"></canvas>
         <div class="hud"><span>1UP</span><span>MODELOS <b id="score">000</b></span><span>HI 999</span></div>
       </div>
       <div class="dialog" aria-live="polite"><b id="dname">HARUKITO</b><p id="dtext"></p><i class="more">▼</i></div>
@@ -582,7 +582,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     ScrollTrigger.create({ trigger: box, start: 'top 75%', end: 'bottom 10%', onToggle: s => s.isActive ? walk.play() : walk.pause() });
   }
 
-  // ------------------------------------------------------------------ cena de jogo: a maga da IA e o Harukito
+  // ------------------------------------------------------------------ cena de jogo: a AI PM e o Harukito
   (function () {
     const cv = $('scene'), ctx = cv.getContext('2d'), W = 200, H = 124;
     ctx.imageSmoothingEnabled = false;
@@ -622,7 +622,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       sky();
       const SEQ = [0, 1, 2, 1], f = Math.floor(tick / 2) % 4;
       const bm = [0, 1, 1, 1][f];
-      const mx = 34, my = 92 - 75, kx = 96, ky = 92 - 76 - (hop > 0 ? Math.round(Math.sin((8 - hop) / 8 * Math.PI) * 8) : 0);
+      const mx = 30, my = 92 - 75, kx = 106, ky = 92 - 55 - (hop > 0 ? Math.round(Math.sin((8 - hop) / 8 * Math.PI) * 8) : 0);
       const blinkM = tick % 40 === 39, blinkK = tick % 34 === 20;
       if (loaded === 2) {
         ctx.drawImage(sheets.m, (blinkM ? 3 : SEQ[f]) * 84, 0, 84, 84, mx, my, 84, 84);
@@ -633,22 +633,22 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       if (tick % 3 === 0) sparks.push({ x: mx + 18 + Math.round(rnd() * 6 - 3), y: my + 2 + bm, life: 14 + Math.floor(rnd() * 8), c: rnd() > .5 ? '#38E1FF' : '#FFB070' });
       sparks = sparks.filter(p => p.life-- > 0);
       sparks.forEach(p => { p.y -= 1; if (tick % 2) p.x += rnd() > .5 ? 1 : -1; R(p.x, p.y, 1, 1, p.life > 4 ? p.c : '#8E94C8'); });
-      if (hop > 0) { hop--; R(kx + 40, ky - 4, 2, 5, '#FFF3C4'); R(kx + 40, ky + 2, 2, 2, '#FFF3C4'); }
+      if (hop > 0) { hop--; R(kx + 30, ky - 2, 2, 5, '#FFF3C4'); R(kx + 30, ky + 4, 2, 2, '#FFF3C4'); }
     }
     let n = 0; ['k', 'm'].forEach(k => { sheets[k].onload = () => { loaded++; draw(); }; });
     sheets.k.src = 'mascote.png'; sheets.m.src = 'maga.png';
     draw();
     if (!reduce) setInterval(() => { tick++; draw(); }, 110);
     // clicar no Harukito faz ele pular
-    cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; if (x > 100 && hop === 0) { hop = 8; say(['HARUKITO', 'Miau! Bora modelar?']); } });
+    cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; if (x > 108 && hop === 0) { hop = 8; say(['HARUKITO', 'Miau! Bora modelar?']); } });
     // diálogo de RPG com efeito de digitação
     const LINES = [
       ['HARUKITO', 'MCP sem autenticação? Aqui não passa.'],
-      ['MAGA DA IA', 'Descreva o sistema. O fogo da IA desenha a arquitetura.'],
+      ['AI PM', 'Descreva o sistema. O fogo da IA desenha a arquitetura.'],
       ['HARUKITO', 'Cadê o caminho de "nada encontrado" do RAG?'],
-      ['MAGA DA IA', 'Seis raias, do usuário à operação. Tudo à vista.'],
+      ['AI PM', 'Seis raias, do usuário à operação. Tudo à vista.'],
       ['HARUKITO', 'Ação sensível só com aprovação!'],
-      ['MAGA DA IA', 'É grátis. Chame o seu time para a party.'],
+      ['AI PM', 'É grátis. Chame o seu time para a party.'],
     ];
     const dn = $('dname'), dt = $('dtext'), sc = $('score'); let li = 0, typing = null;
     function say(line) {
