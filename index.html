@@ -188,6 +188,42 @@ details.picker summary{cursor:pointer;font-weight:600;font-size:14px;min-height:
 .testpane iframe{flex:1;border:0;width:100%;background:var(--bg)}
 .node.live{border-color:#2563EB;box-shadow:0 0 0 3px #2563EB,0 0 0 10px rgb(37 99 235/.22),0 10px 26px rgb(16 20 24/.16)}
 .node.compact.live{border-color:#2563EB}
+.walking .node:not(.walked):not(.live){opacity:.32}
+.walking .elabel{opacity:.35}.walking .elabel.walk{opacity:1;border-color:#2563EB;color:#2563EB}
+.edge.walk{stroke:#2563EB;stroke-width:2.6}
+.walking .edge:not(.walk){opacity:.35}
+.edge.now{stroke-dasharray:9 7;animation:wdash .7s linear infinite}
+@keyframes wdash{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.edge.now{animation:none}}
+.tmode{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.tmode button{flex:1;border:0;background:none;border-radius:9px;min-height:34px;font-weight:600;font-size:13.5px;color:var(--slate)}
+.tmode button.on{background:var(--ink);color:var(--bg)}
+.testpane .tmode{margin:10px 16px 0}
+.wctl{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.wctl .btn{flex:1;justify-content:center}
+.wprog{font-size:13px;margin:6px 0 4px}
+.wbar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin-bottom:12px}.wbar i{display:block;height:100%;background:#2563EB;transition:width .3s}
+.wcard{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:14px;margin:4px 0 12px;background:var(--card)}
+.wlane{font-size:12px;font-weight:600;color:var(--slate);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.wcard .ph{margin:0}
+.wwhat{font-size:14.5px;line-height:1.5;margin:12px 0}
+.wvia{font-size:13px;color:var(--slate);margin:0 0 10px}
+.wdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:10px 0 0}
+.wdl dt{color:var(--slate);font-weight:500}.wdl dd{margin:0;overflow-wrap:anywhere}
+.wctx{font-size:13.5px;margin:10px 0 0}
+.wctx .chip{margin:2px 4px 0 0}
+.wchoice{border:1.5px solid #2563EB;border-radius:14px;padding:12px;margin:0 0 12px}
+.wchoice b{display:block;font-size:14px;margin-bottom:4px}
+.wchoice .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:6px;padding:8px 12px;text-align:left;white-space:normal;height:auto;min-height:44px}
+.wchoice .btn b{font-size:13.5px;margin:0}.wchoice .btn small{font-size:13px;color:var(--slate);font-weight:500}
+.wdone{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:var(--soft)}
+.wdone b{display:block;font-size:14px}.wdone p{font-size:13.5px;margin:6px 0}
+.wtl{list-style:none;padding:0;margin:6px 0 0}
+.wtl button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 6px;border-radius:8px;text-align:left;font-size:13.5px;min-height:34px}
+.wtl button:hover{background:var(--soft)}
+.wtl .n{width:18px;flex:none;font-size:12px;color:var(--slate);text-align:right}
+.wtl .ti{width:22px;height:22px}.wtl .ti svg{width:13px;height:13px}
+.wtl li.cur button{background:var(--soft);font-weight:600}
 .tabs{display:none}
 .tab{border:none;background:none;padding:14px 10px 12px;font-weight:600;font-size:14px;color:var(--slate);border-bottom:2px solid transparent;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .tab.on{color:var(--ink);border-bottom-color:var(--ink)}
@@ -313,7 +349,7 @@ textarea.ctx{min-height:150px}
   <a class="btn sm claude" id="bClaude" href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" hidden title="Abre o FlowDrawAI no Claude, com IA e salvamento na sua conta"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg><span>Abrir no Claude</span></a>
   <button class="btn sm" id="bFlows"><span>Meus fluxos</span></button>
   <button class="btn sm" id="bNew" title="Criar um fluxo em branco, de um template, com IA ou por importação"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>Novo fluxo</span></button>
-  <button class="btn sm" id="bProto" title="Navegar pelo fluxo como a pessoa usuária"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6.8 5l2.7 1.7-2.7 1.7z" fill="currentColor" stroke="none"/></svg><span>Testar conversa</span></button>
+  <button class="btn sm" id="bProto" title="Navegar pelo fluxo como a pessoa usuária"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6.8 5l2.7 1.7-2.7 1.7z" fill="currentColor" stroke="none"/></svg><span>Testar</span></button>
   <button class="btn sm dark" id="bAI" hidden><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg><span>Modelar com IA</span></button>
 </div>
 <div class="menu" id="tplMenu"></div>
@@ -350,6 +386,7 @@ textarea.ctx{min-height:150px}
       </div>
       <div class="pbody" id="pbody"></div>
       <div class="testpane" id="testPane" hidden>
+        <div class="tmode" role="group" aria-label="Modo de teste"><button data-tmode="walk">Fluxo</button><button data-tmode="test" class="on">Conversa</button></div>
         <p class="aihint" id="aiHint" hidden><span>Aqui a conversa roda sem IA.</span><a href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" data-claude>Testar com IA no Claude →</a></p>
         <p class="muted" id="protoMsg" hidden style="padding:10px 16px;margin:0">O protótipo não carregou aqui. Copie o JSON em Exportar, abra <a href="prototipo.html" target="_blank" rel="noopener">o protótipo em outra aba</a> e use Trocar fluxo.</p>
         <iframe id="protoFrame" title="Protótipo da conversa"></iframe>
@@ -361,6 +398,7 @@ textarea.ctx{min-height:150px}
       <button data-dock="export" title="Exportar e importar" aria-label="Exportar e importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button>
       <button data-dock="linear" title="Linear" aria-label="Linear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg></button>
       <span class="sep"></span>
+      <button data-dock="walk" class="test" title="Testar fluxo (percorrer o processo)" aria-label="Testar fluxo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6" r="2.2"/><circle cx="18.5" cy="18" r="2.2"/><path d="M7.7 6H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h7.3"/></svg></button>
       <button data-dock="test" class="test" title="Testar conversa" aria-label="Testar conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M10.2 7.8l4 2.4-4 2.4z" fill="currentColor"/></svg></button>
     </nav>
   </aside>
@@ -1591,7 +1629,7 @@ function renderCanvas() {
     if (n.linear && n.linear.identifier) chips.push('<span class="chip lin">' + esc(n.linear.identifier) + '</span>');
     const w = worst[n.id];
     const dot = w ? '<span class="idot sev ' + w + '" title="' + esc(SEV[w].label) + ' na revisão"></span>' : '';
-    const cls = 'node t-' + n.type + (mode === 'compact' ? ' compact' : '') + (isSel(n.id) ? ' sel' : '') + (liveId === n.id && isTesting() ? ' live' : '') + (connectFrom === n.id ? ' from' : '');
+    const cls = 'node t-' + n.type + (mode === 'compact' ? ' compact' : '') + (isSel(n.id) ? ' sel' : '') + (liveId === n.id && (isTesting() || isWalking()) ? ' live' : '') + (isWalking() && W && W.visited.has(n.id) ? ' walked' : '') + (connectFrom === n.id ? ' from' : '');
     const open = '<div class="' + cls + '" data-id="' + esc(n.id) + '" style="left:' + n.x + 'px;top:' + n.y + 'px;--c:' + t.color + '" title="' + esc(t.label) + '">';
     const ports = '<span class="port in"></span><span class="port out" title="Arraste até outro bloco para conectar"></span></div>';
     if (mode === 'compact') {
@@ -1607,6 +1645,7 @@ function renderCanvas() {
       ports;
   });
   world.innerHTML = html;
+  world.classList.toggle('walking', isWalking() && !!W && W.steps.length > 0);
   world.querySelectorAll('.node').forEach(el => { sizes[el.dataset.id] = { w: el.offsetWidth, h: el.offsetHeight }; });
   if (lanesOn() && !flow.layoutPending) world.insertAdjacentHTML('afterbegin', drawLanes());
   const lz = $('zLanes'); if (lz) lz.classList.toggle('on', lanesOn());
@@ -1631,11 +1670,11 @@ function drawEdges(tmp) {
     const a = nodeById(e.from), b = nodeById(e.to);
     if (!a || !b) return;
     const g = geom(box(a), box(b));
-    const on = sel.kind === 'edge' && sel.id === e.id;
-    d += '<path class="edge' + (on ? ' sel' : '') + '" d="' + g.d + '" marker-end="url(#' + (on ? 'ars' : 'ar') + ')"/><path class="hit" data-eid="' + esc(e.id) + '" d="' + g.d + '" stroke="transparent" stroke-width="14" fill="none"/>';
+    const on = sel.kind === 'edge' && sel.id === e.id, wk = isWalking() && W && W.edges.has(e.id), now = wk && W.lastEdges.indexOf(e.id) >= 0;
+    d += '<path class="edge' + (on ? ' sel' : '') + (wk ? ' walk' : '') + (now ? ' now' : '') + '" d="' + g.d + '" marker-end="url(#' + (on || wk ? 'ars' : 'ar') + ')"/><path class="hit" data-eid="' + esc(e.id) + '" d="' + g.d + '" stroke="transparent" stroke-width="14" fill="none"/>';
     if (e.label || e.reply) {
       const l = document.createElement('div');
-      l.className = 'elabel' + (on ? ' sel' : ''); l.dataset.eid = e.id; l.textContent = e.label || '“' + e.reply + '”';
+      l.className = 'elabel' + (on ? ' sel' : '') + (wk ? ' walk' : ''); l.dataset.eid = e.id; l.textContent = e.label || '“' + e.reply + '”';
       l.style.left = g.mx + 'px'; l.style.top = g.my + 'px';
       world.appendChild(l);
     }
@@ -1721,7 +1760,7 @@ function zoom(f, cx, cy) {
 }
 function toWorld(ev) { const r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k }; }
 function centerOn(n) { const b = box(n); view.x = stage.clientWidth / 2 - (b.x + b.w / 2) * view.k; view.y = stage.clientHeight / 2 - (b.y + b.h / 2) * view.k; applyView(); }
-function select(kind, id) { sel = { kind, id }; multi = new Set(); if (kind) tab = 'edit'; if (kind && !panelOpen && !panelHint) { panelHint = true; toast('Dois cliques no bloco abrem as propriedades'); } if (kind === 'node' && isTesting() && protoReady) protoPost({ type: 'flowdrawai:goto', nodeId: id }); renderCanvas(); renderPanel(); }
+function select(kind, id) { sel = { kind, id }; multi = new Set(); if (kind && !isWalking()) tab = 'edit'; if (kind && !panelOpen && !panelHint) { panelHint = true; toast('Dois cliques no bloco abrem as propriedades'); } if (kind === 'node' && isTesting() && protoReady) protoPost({ type: 'flowdrawai:goto', nodeId: id }); renderCanvas(); renderPanel(); }
 
 function addEdge(from, to, label) {
   if (from === to) return;
@@ -1902,6 +1941,7 @@ function renderPanel() {
   if (tab === 'edit') b.innerHTML = sel.kind === 'multi' ? multiForm() : sel.kind === 'node' ? nodeForm(nodeById(sel.id)) : sel.kind === 'edge' ? edgeForm(edgeById(sel.id)) : flowForm();
   else if (tab === 'review') b.innerHTML = reviewView();
   else if (tab === 'export') { b.innerHTML = exportView(); fillExport(); }
+  else if (tab === 'walk') b.innerHTML = walkView();
   else b.innerHTML = linearView();
   const pk = b.querySelector('details.picker'); if (pk) pk.addEventListener('toggle', () => { pickerOpen = pk.open; });
 }
@@ -2086,7 +2126,7 @@ async function copy(text) {
 }
 
 // ---------------------------------------------------------------- fluxos, modais, templates
-function openFlow(f) { flow = f; sel = { kind: null }; hist.length = 0; future.length = 0; tab = 'edit'; changed(); requestAnimationFrame(() => fit(0.7)); }
+function openFlow(f) { const wk = isWalking(); if (wk) { walkStop(); W = null; } flow = f; sel = { kind: null }; hist.length = 0; future.length = 0; tab = wk ? 'walk' : 'edit'; changed(); requestAnimationFrame(() => { fit(0.7); if (wk && isWalking()) walkShow(false); }); }
 function modal(html) { $('modal').innerHTML = html; $('overlay').classList.add('show'); }
 function closeModal() { $('overlay').classList.remove('show'); }
 $('overlay').addEventListener('click', ev => { if (ev.target.id === 'overlay' || ev.target.closest('[data-close]')) closeModal(); });
@@ -2163,8 +2203,9 @@ stage.addEventListener('dragover', ev => { if (hasFiles(ev)) { ev.preventDefault
 stage.addEventListener('dragleave', ev => { if (!stage.contains(ev.relatedTarget)) stage.classList.remove('dropping'); });
 stage.addEventListener('drop', ev => { if (!hasFiles(ev)) return; ev.preventDefault(); stage.classList.remove('dropping'); importFile(ev.dataTransfer.files[0]); });
 let protoReady = false, dockMode = 'edit', panelOpen = store.get('daf-panel') === true, liveId = null, panelHint = false;
-const DOCK_TITLES = { edit: 'Propriedades', review: 'Revisar', export: 'Exportar e importar', linear: 'Linear', test: 'Testar conversa' };
+const DOCK_TITLES = { edit: 'Propriedades', review: 'Revisar', export: 'Exportar e importar', linear: 'Linear', test: 'Testar conversa', walk: 'Testar fluxo' };
 const isTesting = () => panelOpen && dockMode === 'test';
+const isWalking = () => panelOpen && dockMode === 'walk';
 function protoPost(m) { const fr = $('protoFrame'); try { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); } catch (e) { /* sem janela */ } }
 function sendProto() { protoPost({ type: 'flowdrawai:load', flow: JSON.parse(toExportJSON(flow)), llm: !!SAMPLE, layout: 'chat' }); }
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
@@ -2189,7 +2230,7 @@ function syncDock() {
   $('panel').classList.toggle('wide', testing);
 }
 function setDock(d, keepOpen) {
-  const wasTesting = isTesting();
+  const wasTesting = isTesting(), wasWalking = isWalking();
   if (d === dockMode && panelOpen && !keepOpen) panelOpen = false;
   else { panelOpen = true; dockMode = d; }
   if (d !== 'test' && panelOpen) tab = d;
@@ -2199,18 +2240,155 @@ function setDock(d, keepOpen) {
     const fr = $('protoFrame');
     if (!fr.getAttribute('src')) { protoReady = false; fr.setAttribute('src', 'prototipo.html'); setTimeout(() => { if (!protoReady) $('protoMsg').hidden = false; }, 5000); }
     else if (!wasTesting && protoReady) sendProto();
-  } else { if (wasTesting) { liveId = null; renderCanvas(); } if (panelOpen) renderPanel(); }
+  } else {
+    if ((wasTesting || wasWalking) && !isWalking()) { walkStop(); liveId = null; renderCanvas(); }
+    if (isWalking()) { store.set('daf-testmode', 'walk'); walkShow(true); }
+    else if (panelOpen) renderPanel();
+  }
+  if (isTesting()) store.set('daf-testmode', 'test');
 }
 function openProto() { setDock('test', true); }
 function closeProto() { if (isTesting()) setDock('edit', true); }
-$('bProto').onclick = () => setDock('test');
+// ---------------------------------------------------------------- testar fluxo: percorre o processo etapa por etapa
+const CTX_TYPES = ['skill', 'memory', 'knowledge', 'data', 'mcp_resource'];
+const SIDE_TYPES = ['observability'];
+const DECIDE_TYPES = ['router', 'guardrail', 'retriever', 'human', 'question'];
+const FANOUT_TYPES = ['mcp_server', 'agent', 'trigger'];
+let W = null, walkT = null;
+function walkReset(startId, keepChoices) {
+  walkStop();
+  const start = startId && nodeById(startId) ? startId : ((flow.nodes.find(n => n.type === 'trigger') || flow.nodes.find(n => !flow.edges.some(e => e.to === n.id)) || flow.nodes[0] || {}).id);
+  const ch = keepChoices && W ? W.choices : [];
+  W = { flowId: flow.id, start, steps: [], queue: start ? [{ id: start, via: null }] : [], visited: new Set(), edges: new Set(), lastEdges: [], pending: null, choices: ch, ci: 0, done: !start };
+}
+function walkEnter(item) {
+  const n = nodeById(item.id); if (!n) return;
+  W.visited.add(n.id);
+  W.lastEdges = [];
+  if (item.via) { W.edges.add(item.via); W.lastEdges.push(item.via); }
+  const inc = flow.edges.filter(e => e.to === n.id), out = flow.edges.filter(e => e.from === n.id && nodeById(e.to));
+  const ctx = inc.filter(e => !W.visited.has(e.from) && CTX_TYPES.includes((nodeById(e.from) || {}).type)).map(e => { W.visited.add(e.from); W.edges.add(e.id); W.lastEdges.push(e.id); return e.from; });
+  const side = out.filter(e => SIDE_TYPES.includes(nodeById(e.to).type));
+  side.forEach(e => { W.visited.add(e.to); W.edges.add(e.id); W.lastEdges.push(e.id); });
+  const main = out.filter(e => side.indexOf(e) < 0);
+  W.steps.push({ id: n.id, via: item.via, ctx, side: side.map(e => e.to) });
+  const labeled = main.length > 1 && main.every(e => oneLine(e.label) || e.reply || e.when);
+  if (main.length > 1 && (DECIDE_TYPES.includes(n.type) || (labeled && !FANOUT_TYPES.includes(n.type)))) { W.pending = { id: n.id, edges: main.map(e => e.id) }; return; }
+  main.forEach(e => { if (!W.visited.has(e.to) && !W.queue.some(q => q.id === e.to)) W.queue.push({ id: e.to, via: e.id }); });
+}
+function walkNext() {
+  if (!W || W.pending || W.steps.length > 300) return false;
+  const item = W.queue.shift();
+  if (!item) { W.done = true; return false; }
+  walkEnter(item);
+  W.done = !W.queue.length && !W.pending;
+  return true;
+}
+function walkApply(c) {
+  if (c.indexOf('start:') === 0) { const id = c.slice(6); if (nodeById(id)) { W.queue.push({ id, via: null }); W.done = false; } return; }
+  const e = edgeById(c); if (!W.pending || !e) return;
+  W.pending = null; W.queue.unshift({ id: e.to, via: e.id }); W.done = false;
+}
+function walkRecord(c) { W.choices = W.choices.slice(0, W.ci); W.choices.push(c); W.ci++; walkApply(c); walkNext(); walkShow(); }
+function walkReplay(count) {
+  walkReset(W.start, true);
+  let guard = 0;
+  while (W.steps.length < count && guard++ < 600) {
+    if (W.pending || !W.queue.length) { const c = W.choices[W.ci]; if (!c) break; W.ci++; walkApply(c); if (W.pending) break; continue; }
+    walkNext();
+  }
+}
+function walkStop() { clearInterval(walkT); walkT = null; }
+function walkTick() { walkT = setInterval(() => { if (!walkNext()) walkStop(); walkShow(); }, 1700); }
+function walkPlay() {
+  if (walkT || (W.auto && W.pending)) { walkStop(); W.auto = false; return walkShow(false); }
+  if (W.done && !W.pending) walkReset(W.start);
+  W.auto = true;
+  if (W.pending) return walkShow(false);
+  walkTick();
+  if (!walkNext()) walkStop();
+  walkShow();
+}
+function walkShow(center) {
+  if (!W || W.flowId !== flow.id) { if (!flow.nodes.length) return renderPanel(); walkReset(); }
+  if (!W.steps.length && W.queue.length) walkNext();
+  const cur = W.steps[W.steps.length - 1];
+  liveId = cur ? cur.id : null;
+  renderCanvas(); if (isWalking()) renderPanel();
+  if (cur && center !== false && nodeById(cur.id)) ensureVisible(nodeById(cur.id));
+}
+const WFIELDS = [['service', 'Serviço'], ['endpoint', 'Método e rota'], ['auth', 'Autenticação'], ['model', 'Modelo'], ['tools', 'Ferramentas'], ['data', 'Dados'], ['chunking', 'Chunking'], ['errors', 'Se falhar'], ['evals', 'Evals'], ['ux', 'O que a pessoa vê'], ['risks', 'Riscos'], ['kpi', 'Métrica']];
+function walkView() {
+  const seg = '<div class="tmode" role="group" aria-label="Modo de teste"><button data-tmode="walk" class="on">Fluxo</button><button data-tmode="test">Conversa</button></div>';
+  if (!flow.nodes.length) return seg + '<p class="muted">Adicione blocos ou abra um template para percorrer o processo.</p>';
+  if (!W || W.flowId !== flow.id || W.steps.some(s => !nodeById(s.id))) { walkReset(); walkNext(); }
+  const trig = flow.nodes.filter(n => n.type === 'trigger');
+  const cur = W.steps[W.steps.length - 1], n = cur && nodeById(cur.id);
+  const nm = id => { const x = nodeById(id); return x ? x.label : '?'; };
+  let h = seg;
+  if (trig.length > 1) h += '<label class="f"><span>Começar por</span><select data-wstart>' + trig.map(t => '<option value="' + esc(t.id) + '"' + (t.id === W.start ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></label>';
+  const canNext = !W.pending && W.queue.length > 0;
+  h += '<div class="wctl"><button class="btn sm" data-w="back"' + (W.steps.length > 1 ? '' : ' disabled') + '>Voltar</button>' +
+    '<button class="btn sm dark" data-w="play">' + (walkT || (W.auto && W.pending) ? 'Pausar' : W.done && !W.pending ? 'Repetir' : 'Reproduzir') + '</button>' +
+    '<button class="btn sm" data-w="next"' + (canNext ? '' : ' disabled') + '>Próximo</button>' +
+    '<button class="iconbtn" data-w="reset" title="Recomeçar" aria-label="Recomeçar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button></div>';
+  const lanesSeen = [...new Set(W.steps.map(s => LANES[laneOf((nodeById(s.id) || {}).type)].name))];
+  h += '<p class="muted wprog">Etapa ' + W.steps.length + ' · ' + W.visited.size + ' de ' + flow.nodes.length + ' blocos · ' + lanesSeen.length + (lanesSeen.length === 1 ? ' raia' : ' raias') + '</p><div class="wbar"><i style="width:' + Math.round(100 * W.visited.size / flow.nodes.length) + '%"></i></div>';
+  if (n) {
+    const t = TYPES[n.type], f = n.fields || {}, via = cur.via && edgeById(cur.via);
+    h += '<div class="wcard" style="--c:' + t.color + '"><div class="wlane">' + esc(LANES[laneOf(n.type)].name) + ' · ' + esc(LANES[laneOf(n.type)].sub) + '</div>' +
+      '<div class="ph">' + icon(n.type) + '<div><b>' + esc(n.label) + '</b><small>' + esc(t.label) + '</small></div></div>' +
+      '<p class="wwhat">' + esc(f.objective || t.hint) + '</p>' +
+      (via && (via.label || via.reply) ? '<p class="wvia">Chegou por: “' + esc(via.label || via.reply) + '”</p>' : '') +
+      (filled(f.inputs) || filled(f.outputs) ? '<p class="wvia"><b style="color:var(--ink)">Entra</b> ' + esc(oneLine(f.inputs) || '?') + ' → <b style="color:var(--ink)">sai</b> ' + esc(oneLine(f.outputs) || '?') + '</p>' : '');
+    const rows = WFIELDS.filter(x => filled(f[x[0]]));
+    if (rows.length) h += '<dl class="wdl">' + rows.map(x => '<dt>' + x[1] + '</dt><dd>' + esc(oneLine(f[x[0]])) + '</dd>').join('') + '</dl>';
+    if (f.sensitive) h += '<p class="wctx"><span class="chip warn">Ação sensível: só roda depois de aprovação</span></p>';
+    if (cur.ctx.length) h += '<p class="wctx">Carrega: ' + cur.ctx.map(id => '<span class="chip">' + esc(nm(id)) + '</span>').join('') + '</p>';
+    if (cur.side.length) h += '<p class="wctx">Registra em: ' + cur.side.map(id => '<span class="chip">' + esc(nm(id)) + '</span>').join('') + '</p>';
+    h += '</div>';
+  }
+  if (W.pending) {
+    h += '<div class="wchoice"><b>Qual caminho seguir a partir de “' + esc(nm(W.pending.id)) + '”?</b>' + W.pending.edges.map(id => { const e = edgeById(id); const lab = e.label || e.reply || ({ valido: 'resposta válida', invalido: 'resposta inválida', esgotou: 'tentativas esgotadas', timeout: 'sem resposta' })[e.when] || ''; return '<button class="btn sm" data-wchoose="' + esc(id) + '">' + (lab ? '<b>' + esc(lab) + '</b>' : '') + '<small>→ ' + esc(nm(e.to)) + '</small></button>'; }).join('') + '</div>';
+  } else if (W.done) {
+    const left = flow.nodes.filter(x => !W.visited.has(x.id)), otherT = left.filter(x => x.type === 'trigger');
+    h += '<div class="wdone"><b>Fim deste caminho' + (n ? ' em “' + esc(n.label) + '”' : '') + '</b><p>Passou por ' + W.visited.size + ' blocos em ' + lanesSeen.length + (lanesSeen.length === 1 ? ' raia' : ' raias') + '.' + (W.choices.length ? ' Volte a uma decisão na linha do tempo para ver outro cenário.' : '') + '</p>' +
+      (otherT.length ? '<p>' + otherT.map(x => '<button class="btn sm" data-wadd="' + esc(x.id) + '">Percorrer também: ' + esc(x.label) + '</button>').join(' ') + '</p>' : '') +
+      (left.length ? '<p class="muted">Fora deste caminho: ' + left.slice(0, 12).map(x => '<button class="linkbtn" data-wfocus="' + esc(x.id) + '">' + esc(x.label) + '</button>').join(', ') + (left.length > 12 ? '…' : '') + '</p>' : '<p class="muted">Todos os blocos do fluxo foram percorridos.</p>') + '</div>';
+  }
+  h += '<h4 style="margin-top:4px">Linha do tempo</h4><ol class="wtl">' + W.steps.map((st, i) => { const x = nodeById(st.id); return x ? '<li class="' + (i === W.steps.length - 1 ? 'cur' : '') + '"><button data-wgo="' + i + '" title="Voltar para esta etapa"><span class="n">' + (i + 1) + '</span>' + icon(x.type) + '<span>' + esc(x.label) + '</span></button></li>' : ''; }).join('') + '</ol>';
+  return h;
+}
+pb.addEventListener('click', ev => {
+  if (!isWalking() || !W) return;
+  const w = ev.target.closest('[data-w]'), ch = ev.target.closest('[data-wchoose]'), go = ev.target.closest('[data-wgo]'), add = ev.target.closest('[data-wadd]'), fo = ev.target.closest('[data-wfocus]');
+  if (w) {
+    const a = w.dataset.w;
+    if (a === 'next') { walkStop(); W.auto = false; walkNext(); walkShow(); }
+    else if (a === 'play') walkPlay();
+    else if (a === 'back') { walkStop(); walkReplay(Math.max(1, W.steps.length - 1)); walkShow(); }
+    else if (a === 'reset') { walkReset(W.start); walkShow(); }
+  } else if (ch) { walkStop(); const auto = W.auto; walkRecord(ch.dataset.wchoose); if (auto && !W.done && !W.pending) { W.auto = true; walkTick(); walkShow(false); } }
+  else if (go) { walkStop(); walkReplay(Number(go.dataset.wgo) + 1); walkShow(); }
+  else if (add) { walkStop(); walkRecord('start:' + add.dataset.wadd); }
+  else if (fo) { const x = nodeById(fo.dataset.wfocus); if (x) centerOn(x); }
+});
+pb.addEventListener('change', ev => { if (ev.target.matches('[data-wstart]')) { walkReset(ev.target.value); walkShow(); } });
+const ARCH_TYPES = ['agent', 'llm', 'tool', 'mcp_server', 'mcp_tool', 'api', 'webhook', 'retriever', 'ingest', 'skill'];
+function testMode() {
+  const m = store.get('daf-testmode'); if (m === 'walk' || m === 'test') return m;
+  const conv = flow.nodes.some(n => n.type === 'question' || n.type === 'message'), arch = flow.nodes.filter(n => ARCH_TYPES.includes(n.type)).length;
+  return conv && arch < 3 ? 'test' : 'walk';
+}
+$('bProto').onclick = () => setDock(isTesting() || isWalking() ? (isWalking() ? 'walk' : 'test') : testMode());
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-tmode]'); if (t) setDock(t.dataset.tmode, true); });
 stage.addEventListener('dblclick', ev => {
   const el = ev.target.closest('.node'), lab = ev.target.closest('.elabel, .hit');
   if (el) { select('node', el.dataset.id); setDock('edit', true); }
   else if (lab) { select('edge', lab.dataset.eid); setDock('edit', true); }
 });
 $('rail').addEventListener('click', ev => { const b = ev.target.closest('[data-dock]'); if (b) setDock(b.dataset.dock); });
-$('bCollapse').onclick = () => { panelOpen = false; const t = dockMode === 'test'; syncDock(); if (t) { liveId = null; renderCanvas(); } };
+$('bCollapse').onclick = () => { panelOpen = false; const t = dockMode === 'test' || dockMode === 'walk'; walkStop(); syncDock(); if (t) { liveId = null; renderCanvas(); } };
 $('bReload').onclick = () => { if (protoReady) { sendProto(); toast('Fluxo recarregado no teste'); } };
 function ensureVisible(n) {
   const b = box(n), r = stage.getBoundingClientRect(), sx = b.x * view.k + view.x, sy = b.y * view.k + view.y;
