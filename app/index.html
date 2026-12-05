@@ -46,6 +46,14 @@ button{cursor:pointer}
 .btn.support{color:light-dark(#C2410C,#FFB070);border-color:light-dark(#FDBA74,#5A3A1E);background:light-dark(#FFF7ED,#1E1710);text-decoration:none}
 .btn.support:hover{border-color:light-dark(#F97316,#FF7A1A)}
 .btn.support svg{width:15px;height:15px}
+.pixm h3{margin:0 0 6px}
+.pixbox{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;margin-top:14px}
+.pixqr{width:200px;height:200px;display:grid;place-items:center;background:#fff;border-radius:12px;padding:10px;text-align:center}
+.pixqr svg{width:100%;height:100%}
+.pixqr .soon{display:grid;place-items:center;width:100%;height:100%;border:2px dashed #C9CED6;border-radius:8px;color:#5B6573;font-weight:600;font-size:13px;padding:14px}
+.pixside{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pixval{font-size:24px}
+@media (max-width:520px){.pixbox{grid-template-columns:1fr;justify-items:center}.pixside{align-items:center}}
 .btn:disabled{opacity:.45;cursor:default}
 .btn svg{width:16px;height:16px}
 .app{--palw:236px;display:grid;grid-template-columns:var(--palw) minmax(0,1fr) auto;height:calc(100vh - 59px);min-height:560px}
@@ -1665,8 +1673,9 @@ function renderCanvas() {
   world.innerHTML = html;
   world.classList.toggle('walking', isWalking() && !!W && W.steps.length > 0);
   world.querySelectorAll('.node').forEach(el => { sizes[el.dataset.id] = { w: el.offsetWidth, h: el.offsetHeight }; });
+  if (lanesOn() && !flow.nodes.length) { delete flow.meta.lanes; delete flow.meta.laneBands; delete flow.meta.laneMin; } // canvas vazio: as raias saem junto com o último bloco
   if (lanesOn() && !flow.layoutPending) world.insertAdjacentHTML('afterbegin', drawLanes());
-  const lz = $('zLanes'); if (lz) lz.classList.toggle('on', lanesOn());
+  const lz = $('zLanes'); if (lz) { const on = lanesOn(); lz.classList.toggle('on', on); lz.setAttribute('aria-pressed', on); lz.title = on ? 'Ocultar raias (os blocos ficam onde estão)' : 'Mostrar raias: organiza do usuário à operação'; lz.setAttribute('aria-label', on ? 'Ocultar raias' : 'Mostrar raias'); }
   if (flow.layoutPending) { delete flow.layoutPending; autoLayout(false); return renderCanvas(); }
   drawEdges();
   applyView();
@@ -1808,12 +1817,13 @@ function drawLanes() {
 }
 function setLanes(on) {
   flow.meta = flow.meta || {};
+  if (on && !flow.nodes.length) { toast('Adicione blocos primeiro: as raias organizam o que está no canvas'); return; }
   pushHist();
   flow.meta.lanes = on;
-  if (on) laneLayout(); else delete flow.meta.laneBands;
-  if (!on) autoLayout(false);
-  changed(); fit(0.45);
-  toast(on ? 'Modelo organizado em raias, do usuário à operação' : 'Raias desligadas');
+  if (on) { laneLayout(); changed(); fit(0.45); toast('Raias à mostra: do usuário à operação'); return; }
+  delete flow.meta.laneBands; delete flow.meta.laneMin; // ocultar não mexe nos blocos: nada pula de lugar
+  changed();
+  toast('Raias ocultas. Os blocos ficaram onde estavam; Ctrl+Z desfaz');
 }
 function autoLayout(record) {
   if (lanesOn()) { if (record) pushHist(); laneLayout(); if (record) { changed(); fit(0.45); } return; }
@@ -2299,7 +2309,30 @@ function protoPost(m) { const fr = $('protoFrame'); try { if (fr.contentWindow) 
 function sendProto() { protoPost({ type: 'flowdrawai:load', flow: JSON.parse(toExportJSON(flow)), llm: !!SAMPLE, layout: 'chat' }); }
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 if (!IN_CLAUDE) $('bClaude').hidden = false;
-if (IN_CLAUDE || location.protocol === 'file:' || /claude/.test(location.hostname)) { const sp = $('bSupport'); sp.href = 'https://flowdrawai.com/#apoie'; sp.target = '_blank'; sp.rel = 'noopener'; }
+// ---------------------------------------------------------------- apoiar: modal com o QR Code do Pix
+const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' }; // preencha para ligar o QR Code (o mesmo da LP)
+function pixCode(p) {
+  const f = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const clean = (t, n) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').toUpperCase().slice(0, n);
+  const body = f('00', '01') + f('26', f('00', 'br.gov.bcb.pix') + f('01', p.key.trim())) + f('52', '0000') + f('53', '986') + f('54', p.amount) + f('58', 'BR') + f('59', clean(p.name, 25)) + f('60', clean(p.city, 15)) + f('62', f('05', clean(p.txid, 25).replace(/ /g, '') || '***')) + '6304';
+  let c = 0xFFFF; for (let i = 0; i < body.length; i++) { c ^= body.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return body + c.toString(16).toUpperCase().padStart(4, '0');
+}
+let qrLib = null;
+const loadQr = () => qrLib || (qrLib = new Promise((ok, bad) => { if (window.qrcode) return ok(window.qrcode); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(window.qrcode); sc.onerror = bad; document.head.appendChild(sc); }));
+function openSupport() {
+  const ready = PIX.key && PIX.name && PIX.city;
+  modal('<div class="pixm"><h3>Um café de R$ 1,00 ☕</h3><p class="muted">O FlowDrawAI é gratuito e continua assim. Se ele te poupou uma reunião e você quiser ajudar a mantê-lo no ar, aponte a câmera do celular para o QR Code ou copie o código Pix.</p>' +
+    '<div class="pixbox"><div class="pixqr" id="pixQr">' + (ready ? '<span class="muted">gerando…</span>' : '<span class="soon">QR Code do Pix em breve</span>') + '</div>' +
+    '<div class="pixside"><b class="pixval">R$ 1,00</b><small class="muted">' + (ready ? 'Pix para ' + esc(PIX.name) : 'Pix · apoio voluntário') + '</small>' +
+    '<button class="btn sm dark" id="pixCopyApp"' + (ready ? '' : ' disabled') + '>Copiar código Pix</button></div></div>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn sm" data-close>Continuar usando, grátis</button></div></div>');
+  if (!ready) return;
+  const code = pixCode(PIX);
+  loadQr().then(q => { const qr = q(0, 'M'); qr.addData(code); qr.make(); const box = $('pixQr'); if (box) box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }).catch(() => { const box = $('pixQr'); if (box) box.innerHTML = '<span class="muted">Não deu para gerar o QR aqui. Use o código Pix.</span>'; });
+  $('pixCopyApp').onclick = async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(code); b.textContent = 'Código copiado ✓'; } catch (e) { prompt('Copie o código Pix:', code); } setTimeout(() => { b.textContent = 'Copiar código Pix'; }, 2200); };
+}
+$('bSupport').addEventListener('click', ev => { ev.preventDefault(); openSupport(); });
 function goClaude(ev) {
   if (!flow || !flow.nodes.length) return;
   const text = toExportJSON(flow);
