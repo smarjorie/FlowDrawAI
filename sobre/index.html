@@ -164,7 +164,7 @@ section{padding:110px 0}
 .feat .card{padding:20px}
 .feat .card h3{font-size:16px;margin:0 0 6px}
 .feat .card p{font-size:14px}
-pre.code{margin:0;background:#0C1018;border:1px solid var(--line);border-radius:var(--r);padding:22px;overflow:auto;font:13px/1.65 'JetBrains Mono',monospace;color:#C9D1DD}
+pre.code{margin:0;background:#0C1018;border:2px solid var(--line);border-radius:0;box-shadow:4px 4px 0 0 #07090F;padding:22px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 'JetBrains Mono',monospace;color:#C9D1DD;align-self:stretch}
 .code .k{color:#7DD3FC}.code .s{color:#FDBA74}.code .b{color:#C4B5FD}.code .c{color:var(--dim)}
 @media (max-width:960px){.tech{grid-template-columns:1fr}}
 @media (max-width:520px){.feat{grid-template-columns:1fr}}
@@ -246,7 +246,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
     </a>
     <ul>
       <li><a href="#como">Como funciona</a></li>
-      <li><a href="#casos">Casos de uso</a></li>
+      <li><a href="#casos">Exemplos de uso</a></li>
       <li><a href="#tecnico">Por dentro</a></li>
       <li><a href="#compartilhe">Compartilhe</a></li>
     </ul>
@@ -302,7 +302,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
 
 <section id="casos" style="padding-top:40px">
   <div class="wrap">
-    <span class="eyebrow reveal">Casos de uso</span>
+    <span class="eyebrow reveal">Exemplos de uso</span>
     <h2 class="reveal">Um modelo para cada tipo de sistema de IA.</h2>
     <div class="uses">
       <div class="use reveal" style="--c:#6366F1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5v4.5M15 2.5v4.5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4.5"/></svg></div><h3>Servidor MCP</h3><p>O contrato que qualquer agente vai ler, com o que pode e o que precisa de aprovação.</p><ul><li>tools</li><li>resources</li><li>auth e escopos</li><li>erros</li><li>ação sensível</li></ul></div>
@@ -374,21 +374,11 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
   }
 }
 <span class="c">// conexão com aprovação humana antes</span>
-{ <span class="k">"from"</span>: <span class="s">"vendedor_confirma"</span>, <span class="k">"to"</span>: <span class="s">"atualizar_estagio"</span>, <span class="k">"label"</span>: <span class="s">"confirmado"</span> }</pre>
-    </div>
-  </div>
-</section>
-
-<section id="roadmap" style="padding-top:40px">
-  <div class="wrap">
-    <span class="eyebrow reveal">Roadmap</span>
-    <h2 class="reveal">Para onde o FlowDrawAI vai.</h2>
-    <div class="road">
-      <div class="ph done reveal"><span class="dot">1</span><h3>Base</h3><p>Canvas, blocos documentados, revisão, exportação e protótipo de conversa.</p><span class="st">feito</span></div>
-      <div class="ph done reveal"><span class="dot">2</span><h3>Modelagem de IA</h3><p>Blocos de MCP, API, RAG e harness, raias, modelagem por caso de uso e Testar fluxo.</p><span class="st">feito</span></div>
-      <div class="ph now reveal"><span class="dot">3</span><h3>Lançamento e adoção</h3><p>Esta página, métricas de uso e apoio da comunidade.</p><span class="st">agora</span></div>
-      <div class="ph reveal"><span class="dot">4</span><h3>Do desenho à construção</h3><p>Gerar specs, skills e esqueletos de servidor MCP a partir do modelo.</p><span class="st">próximo</span></div>
-      <div class="ph reveal"><span class="dot">5</span><h3>Times</h3><p>Edição em conjunto, comentários e biblioteca de modelos da empresa.</p><span class="st">depois</span></div>
+{
+  <span class="k">"from"</span>: <span class="s">"vendedor_confirma"</span>,
+  <span class="k">"to"</span>: <span class="s">"atualizar_estagio"</span>,
+  <span class="k">"label"</span>: <span class="s">"confirmado"</span>
+}</pre>
     </div>
   </div>
 </section>
