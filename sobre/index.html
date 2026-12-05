@@ -475,7 +475,11 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   const hasGsap = typeof window.gsap !== 'undefined';
   const $ = id => document.getElementById(id);
 
-  // topo fica sólido ao rolar
+  // fora do site oficial (prévia, artefato), "abrir o app" leva ao app publicado
+  if (location.protocol.startsWith('http') && !/(^|\.)flowaidraw\.vercel\.app$/.test(location.hostname) && !/vercel\.app$/.test(location.hostname)) {
+    document.querySelectorAll('a[href="/"]').forEach(a => { a.href = 'https://flowaidraw.vercel.app/'; a.target = '_blank'; a.rel = 'noopener'; });
+  }
+    // topo fica sólido ao rolar
   const nav = $('nav');
   const onScroll = () => nav.classList.toggle('solid', scrollY > 20);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
