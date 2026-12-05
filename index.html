@@ -2346,13 +2346,24 @@ function setPW(w, save) {
 if (typeof store.get('daf-pw') === 'number') setPW(store.get('daf-pw'));
 (function () {
   const grip = $('pGrip');
-  let x0 = 0, w0 = 0;
+  let x0 = 0, w0 = 0, sw0 = 0, v0 = null;
   grip.addEventListener('pointerdown', ev => {
     ev.preventDefault(); grip.setPointerCapture(ev.pointerId);
     x0 = ev.clientX; w0 = $('panel').getBoundingClientRect().width;
+    sw0 = stage.clientWidth; v0 = Object.assign({}, view);
     document.body.classList.add('resizing');
   });
-  grip.addEventListener('pointermove', ev => { if (document.body.classList.contains('resizing')) setPW(w0 + (x0 - ev.clientX)); });
+  grip.addEventListener('pointermove', ev => {
+    if (!document.body.classList.contains('resizing')) return;
+    setPW(w0 + (x0 - ev.clientX));
+    // o fluxo acompanha: escala na mesma proporção da largura do canvas, mantendo o centro no lugar
+    const sw = stage.clientWidth, H = stage.clientHeight;
+    if (!sw0 || !v0 || !flow.nodes.length) return;
+    const k = Math.max(0.12, Math.min(2, v0.k * sw / sw0));
+    const cx = (sw0 / 2 - v0.x) / v0.k, cy = (H / 2 - v0.y) / v0.k;
+    view = { k, x: sw / 2 - cx * k, y: H / 2 - cy * k };
+    applyView();
+  });
   const end = () => { if (!document.body.classList.contains('resizing')) return; document.body.classList.remove('resizing'); setPW($('panel').getBoundingClientRect().width, true); };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
   grip.addEventListener('dblclick', () => { setPW(null, true); toast('Largura do painel voltou ao padrão'); });
