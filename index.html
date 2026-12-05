@@ -276,6 +276,11 @@ section[id]{scroll-margin-top:80px}
   .hero h1{font-size:24px}
   .dialog{min-height:84px}
 }
+.navcta{display:flex;gap:10px;align-items:center}
+.nav .navplay{border-width:3px;color:#fff}
+.nav .navplay svg{width:16px;height:16px;color:var(--accent2)}
+.nav .navplay:hover{border-color:var(--accent2)}
+@media (max-width:600px){.nav .navplay span{display:none}.nav .navplay{padding:0 10px}.navcta{gap:8px}}
 </style>
 </head>
 <body>
@@ -292,11 +297,13 @@ section[id]{scroll-margin-top:80px}
       <li><a href="#como">Como funciona</a></li>
       <li><a href="#casos">Exemplos de uso</a></li>
       <li><a href="#tecnico">Por dentro</a></li>
-      <li><a href="#jogo">Jogo</a></li>
       <li><a href="#compartilhe">Compartilhe</a></li>
       <li><a href="#apoie">Apoie</a></li>
     </ul>
-    <a class="btn primary" href="#apoie">Acessar</a>
+    <div class="navcta">
+      <a class="btn ghost navplay" href="#jogo" aria-label="Jogar Harukito contra os bugs"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v2h2v2h2v6h-2v2h-4v-2h-2v-2h-2v2H9v2H5v-2H3v-6h2V9h2zm0 4v1H6v2h1v1h2v-1h1v-2H9v-1zm9 0v2h2v-2zm-2 2v2h2v-2z"/></svg><span>Jogar</span></a>
+      <a class="btn primary" href="#apoie">Acessar</a>
+    </div>
   </div>
 </header>
 
@@ -437,7 +444,7 @@ section[id]{scroll-margin-top:80px}
     <div class="game reveal">
       <canvas id="game" width="320" height="180" tabindex="0" aria-label="Minijogo de nave: mova com as setas ou arrastando; o Harukito atira sozinho"></canvas>
       <div class="ghud"><span>BUGS <b id="gScore">000</b></span><span>RECORDE <b id="gHi">000</b></span></div>
-      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>setas, WASD ou arraste para voar · o Harukito atira sozinho</small></div>
+      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>setas, WASD ou arraste para voar · espaço ou Esc pausa</small></div>
     </div>
   </div>
 </section>
@@ -516,6 +523,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   if (outside) document.querySelectorAll('a[href="/app/"]').forEach(a => { a.href = SITE + '/app/'; a.target = '_blank'; a.rel = 'noopener'; });
     // CTAs levam ao café: destaca o bloco ao chegar
   document.querySelectorAll('a[href="#apoie"]').forEach(a => a.addEventListener('click', () => { const b = document.querySelector('.support'); if (!b) return; b.classList.remove('flash'); setTimeout(() => b.classList.add('flash'), 650); setTimeout(() => b.classList.remove('flash'), 2200); }));
+  document.querySelectorAll('a[href="#jogo"]').forEach(a => a.addEventListener('click', () => setTimeout(() => { const c = $('game'); if (c) c.focus({ preventScroll: true }); }, 700)));
   // topo fica sólido ao rolar
   const nav = $('nav');
   const onScroll = () => nav.classList.toggle('solid', scrollY > 20);
@@ -779,7 +787,9 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     const pad = n => String(n).padStart(3, '0');
     $('gHi').textContent = pad(hi);
     function reset() { P.x = 30; P.y = 70; P.inv = 60; score = 0; hearts = 3; foes = []; shots = []; ebul = []; fires = []; booms = []; drops = []; spawnT = 60; bossT = 2400; boss = null; t = 0; }
-    function start() { if (st === 'run') return; reset(); st = 'run'; $('gMsg').hidden = true; }
+    function start() { if (st === 'run' || st === 'pause') return; reset(); st = 'run'; $('gMsg').hidden = true; }
+    function pause() { if (st !== 'run') return; st = 'pause'; for (const k in keys) keys[k] = false; const msg = $('gMsg'); msg.innerHTML = '<b>PAUSA</b><small>espaço, enter ou toque para continuar</small>'; msg.hidden = false; }
+    function resume() { if (st !== 'pause') return; st = 'run'; $('gMsg').hidden = true; }
     function boom(x, y, big) { booms.push({ x, y, t: 0, big }); }
     function spawn() {
       const lvl = Math.min(1, t / 5000), type = rnd() < .5 - lvl * .2 ? 'alien' : rnd() < .6 ? 'jelly' : 'ufo';
@@ -892,22 +902,26 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     }
     draw();
     let visible = false, acc = 0, last = 0;
-    new IntersectionObserver(es => { visible = es[0].isIntersecting && es[0].intersectionRatio > .35; }, { threshold: [0, .35, .6] }).observe(cv);
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && es[0].intersectionRatio > .35; if (!visible) pause(); }, { threshold: [0, .35, .6] }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     (function loop(ms) {
       const dt = Math.min(100, ms - last); last = ms;
       if (visible && !document.hidden) { acc += dt; while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; } draw(); } else acc = 0;
       requestAnimationFrame(loop);
     })(0);
     const toLogical = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H }; };
-    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); if (st !== 'run') { start(); return; } target = toLogical(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { } });
+    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); if (st === 'pause') { resume(); return; } if (st !== 'run') { start(); return; } target = toLogical(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { } });
     cv.addEventListener('pointermove', ev => { if (st === 'run' && (ev.buttons || ev.pointerType === 'touch' || ev.pointerType === 'mouse')) target = toLogical(ev); });
     cv.addEventListener('pointerleave', () => { if (st === 'run') target = target; });
-    const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter'];
+    const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'Escape'];
     addEventListener('keydown', ev => {
       if (!GAME_KEYS.includes(ev.code) || !visible) return;
       if (/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+      if (ev.code === 'Escape') { if (st === 'run') { ev.preventDefault(); pause(); } return; }
       ev.preventDefault();
-      if (st !== 'run' && (ev.code === 'Space' || ev.code === 'Enter' || ev.code.startsWith('Arrow'))) { start(); return; }
+      if (ev.code === 'Space' || ev.code === 'Enter') { if (ev.repeat) return; if (st === 'run') pause(); else if (st === 'pause') resume(); else start(); return; }
+      if (st === 'idle' || st === 'over') { if (ev.code.startsWith('Arrow')) start(); return; }
+      if (st === 'pause') return;
       keys[ev.code] = true;
     });
     addEventListener('keyup', ev => { keys[ev.code] = false; });
