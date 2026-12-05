@@ -281,6 +281,8 @@ section[id]{scroll-margin-top:80px}
 .nav .navplay svg{width:16px;height:16px;color:var(--accent2)}
 .nav .navplay:hover{border-color:var(--accent2)}
 @media (max-width:600px){.nav .navplay span{display:none}.nav .navplay{padding:0 10px}.navcta{gap:8px}}
+.dialog{min-height:112px}
+@media (max-width:600px){.dialog{min-height:124px}}
 </style>
 </head>
 <body>
@@ -323,7 +325,7 @@ section[id]{scroll-margin-top:80px}
 
     <div class="arcade h-in">
       <div class="screen">
-        <canvas id="scene" width="200" height="124" aria-label="Cena em pixel art: a AI PM com o cajado de fogo da IA e o gatinho cavaleiro Harukito"></canvas>
+        <canvas id="scene" width="200" height="124" aria-label="Cena em pixel art: o Harukito, gatinho cavaleiro e cérebro do FlowDrawAI, ao lado da AI PM com o cajado de fogo da IA"></canvas>
         <div class="hud"><span>1UP</span><span>MODELOS <b id="score">000</b></span><span>HI 999</span></div>
       </div>
       <div class="dialog" aria-live="polite"><b id="dname">HARUKITO</b><p id="dtext"></p><i class="more">▼</i></div>
@@ -689,15 +691,13 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     draw();
     if (!reduce) setInterval(() => { tick++; draw(); }, 110);
     // clicar no Harukito faz ele pular
-    cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; if (x > 108 && hop === 0) { hop = 8; say(['HARUKITO', 'Miau! Bora modelar?']); } });
+    cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; if (x > 108 && hop === 0) { hop = 8; say(['HARUKITO', 'Miau! Bora arquitetar? 🚀']); } });
     // diálogo de RPG com efeito de digitação
     const LINES = [
-      ['HARUKITO', 'MCP sem autenticação? Aqui não passa.'],
-      ['AI PM', 'Descreva o sistema. O fogo da IA desenha a arquitetura.'],
-      ['HARUKITO', 'Cadê o caminho de "nada encontrado" do RAG?'],
-      ['AI PM', 'Seis raias, do usuário à operação. Tudo à vista.'],
-      ['HARUKITO', 'Ação sensível só com aprovação!'],
-      ['AI PM', 'É grátis. Chame o seu time para a party.'],
+      ['HARUKITO', 'Bora arquitetar essa ideia? 🚀 Descreva o que você quer construir...'],
+      ['HARUKITO', 'Seu agente não vai se arquitetar sozinho! 🤖 Me conta o que estamos construindo.'],
+      ['HARUKITO', 'Menos improviso, mais arquitetura. ✨ Qual é a sua ideia?'],
+      ['HARUKITO', 'Chega de agentes sem mapa! 🗺️ Vamos desenhar o próximo?'],
     ];
     const dn = $('dname'), dt = $('dtext'), sc = $('score'); let li = 0, typing = null;
     function say(line) {
@@ -706,7 +706,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       let i = 0; typing = setInterval(() => { dt.textContent = line[1].slice(0, ++i); if (i >= line[1].length) clearInterval(typing); }, 32);
     }
     say(LINES[0]);
-    if (!reduce) setInterval(() => { li = (li + 1) % LINES.length; say(LINES[li]); score = (score + 7) % 1000; sc.textContent = String(score).padStart(3, '0'); }, 4200);
+    if (!reduce) setInterval(() => { li = (li + 1) % LINES.length; say(LINES[li]); score = (score + 7) % 1000; sc.textContent = String(score).padStart(3, '0'); }, 5600);
   })();
 
   // ------------------------------------------------------------------ céu estrelado leve no fundo da página
