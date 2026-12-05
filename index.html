@@ -446,7 +446,7 @@ section[id]{scroll-margin-top:80px}
     <div class="game reveal">
       <canvas id="game" width="320" height="180" tabindex="0" aria-label="Minijogo de nave: mova com as setas ou arrastando; o Harukito atira sozinho"></canvas>
       <div class="ghud"><span>BUGS <b id="gScore">000</b></span><span>RECORDE <b id="gHi">000</b></span></div>
-      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>setas, WASD ou arraste para voar · espaço ou Esc pausa</small></div>
+      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>mouse, setas ou arraste para voar · clique, espaço ou Esc pausa</small></div>
     </div>
   </div>
 </section>
@@ -910,7 +910,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       requestAnimationFrame(loop);
     })(0);
     const toLogical = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H }; };
-    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); if (st === 'pause') { resume(); return; } if (st !== 'run') { start(); return; } target = toLogical(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { } });
+    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); if (st === 'pause') { resume(); return; } if (st !== 'run') { start(); return; } if (ev.pointerType === 'mouse') { pause(); return; } target = toLogical(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { } });
     cv.addEventListener('pointermove', ev => { if (st === 'run' && (ev.buttons || ev.pointerType === 'touch' || ev.pointerType === 'mouse')) target = toLogical(ev); });
     cv.addEventListener('pointerleave', () => { if (st === 'run') target = target; });
     const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'Escape'];
