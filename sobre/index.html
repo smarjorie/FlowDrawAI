@@ -265,7 +265,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
         <a class="btn primary" href="/">Usar agora, de graça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn ghost" href="#compartilhe">Compartilhar</a>
       </div>
-      <div class="trust h-in"><span>100% gratuito</span><span>Sem cadastro</span><span>Código aberto no GitHub</span></div>
+      <div class="trust h-in"><span>100% gratuito</span><span>Sem cadastro</span><span>Exporta Markdown, Mermaid e JSON</span></div>
     </div>
 
     <div class="arcade h-in">
@@ -353,7 +353,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
     <h2 class="reveal">Feito para quem vai construir de verdade.</h2>
     <div class="tech">
       <div class="feat">
-        <div class="card reveal"><h3>Modelo aberto em JSON</h3><p>Blocos, conexões e contexto num formato simples, versionável e legível por qualquer IA.</p></div>
+        <div class="card reveal"><h3>Modelo portátil em JSON</h3><p>Blocos, conexões e contexto num formato simples, versionável e legível por qualquer IA.</p></div>
         <div class="card reveal"><h3>Revisão de arquitetura</h3><p>Aponta MCP sem autenticação, tool sem contrato, RAG sem "nada encontrado", falta de evals e de observabilidade.</p></div>
         <div class="card reveal"><h3>Testar fluxo</h3><p>Percorre o processo etapa por etapa, com as decisões viradas em botões e a linha do tempo.</p></div>
         <div class="card reveal"><h3>Protótipo de conversa</h3><p>Fluxos conversacionais viram uma conversa navegável, com ou sem IA.</p></div>
@@ -397,7 +397,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
           <a class="btn ghost" id="shX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></svg>X</a>
           <button class="btn ghost" id="shCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copiar link</span></button>
         </div>
-        <p class="muted2">Ou dê uma estrela no <a href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">GitHub</a>: o código é aberto.</p>
+        <p class="muted2">Copie o link e mande para quem constrói agentes, MCPs ou RAG.</p>
       </div>
       <div class="card reveal">
         <h3>Um post pronto para o LinkedIn</h3>
@@ -438,7 +438,7 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
 <footer>
   <div class="wrap">
     <span>FlowDrawAI · modelagem visual de sistemas de IA</span>
-    <span><a href="/">Abrir o app</a><a href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">GitHub</a><a href="#compartilhe">Compartilhe</a></span>
+    <span><a href="/">Abrir o app</a><a href="#compartilhe">Compartilhe</a></span>
   </div>
 </footer>
 
@@ -644,7 +644,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   })();
 
   // ------------------------------------------------------------------ compartilhar
-  const shareUrl = location.protocol.startsWith('http') ? location.origin + '/sobre/' : 'https://flowaidraw.vercel.app/sobre/';
+  const shareUrl = /vercel\.app$/.test(location.hostname) ? location.origin + '/sobre/' : 'https://flowaidraw.vercel.app/sobre/';
   const SHORT = 'FlowDrawAI: desenhe MCPs, APIs, RAG e harness de agentes antes de construir. Grátis e sem cadastro.';
   const POST = 'Encontrei uma ferramenta gratuita para desenhar sistemas de IA antes de construir: o FlowDrawAI.\n\n' +
     'Você descreve o contexto e ele modela de ponta a ponta MCPs, APIs, RAG e harness de agentes, em raias que vão do usuário à operação. ' +
