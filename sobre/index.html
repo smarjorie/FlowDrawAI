@@ -234,6 +234,18 @@ h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(19px,2
 .feat .card{display:flex;flex-direction:column}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main,footer{position:relative;z-index:1}
+.game{position:relative;margin-top:36px;border:4px solid #15121E;box-shadow:0 0 0 4px #3A3F62,0 0 0 8px #15121E,0 24px 60px rgb(0 0 0/.45);background:#0B0E24;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.game canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;outline:none}
+.game:focus-within{box-shadow:0 0 0 4px var(--accent),0 0 0 8px #15121E,0 24px 60px rgb(0 0 0/.45)}
+.game::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.14) 0 2px,transparent 2px 4px)}
+.ghud{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:space-between;padding:0 14px;font:400 11px 'Press Start 2P',monospace;color:#fff;text-shadow:2px 2px 0 #15121E;pointer-events:none}
+.ghud b{font-weight:400;color:#FFB070}
+.gmsg{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;pointer-events:none;background:rgb(11 14 36/.35)}
+.gmsg b{font:400 clamp(12px,1.8vw,18px) 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px 0 #15121E;animation:blink 1.1s steps(1) infinite}
+.gmsg small{font:400 clamp(8px,1vw,10px)/1.8 'Press Start 2P',monospace;color:#C9D4FF;text-shadow:2px 2px 0 #15121E}
+.gmsg[hidden]{display:none}
+@media (max-width:600px){.ghud{font-size:8px;top:6px}}
+section[id]{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -250,9 +262,11 @@ main,footer{position:relative;z-index:1}
       <li><a href="#como">Como funciona</a></li>
       <li><a href="#casos">Exemplos de uso</a></li>
       <li><a href="#tecnico">Por dentro</a></li>
+      <li><a href="#jogo">Jogo</a></li>
       <li><a href="#compartilhe">Compartilhe</a></li>
+      <li><a href="#apoie">Apoie</a></li>
     </ul>
-    <a class="btn primary" href="/">Abrir o app</a>
+    <a class="btn primary" href="/">Acessar o app</a>
   </div>
 </header>
 
@@ -276,7 +290,7 @@ main,footer{position:relative;z-index:1}
         <div class="hud"><span>1UP</span><span>MODELOS <b id="score">000</b></span><span>HI 999</span></div>
       </div>
       <div class="dialog" aria-live="polite"><b id="dname">HARUKITO</b><p id="dtext"></p><i class="more">▼</i></div>
-      <a class="start" href="/"><span class="blinkt">▶ PRESS START</span><small>abrir o FlowDrawAI de graça</small></a>
+      <a class="start" href="/"><span class="blinkt">▶ PRESS START</span><small>acessar o FlowDrawAI de graça</small></a>
     </div>
   </div>
 </section>
@@ -385,6 +399,19 @@ main,footer{position:relative;z-index:1}
   </div>
 </section>
 
+<section id="jogo" style="padding-top:40px">
+  <div class="wrap">
+    <span class="eyebrow reveal">Pausa para o café</span>
+    <h2 class="reveal">Harukito contra os bugs.</h2>
+    <p class="lead reveal">Corra com o Harukito e pule os monstrinhos. Os discos voadores, o fogo da IA resolve sozinho.</p>
+    <div class="game reveal">
+      <canvas id="game" width="300" height="104" tabindex="0" aria-label="Minijogo: aperte espaço ou toque para pular os monstrinhos"></canvas>
+      <div class="ghud"><span>BUGS <b id="gScore">000</b></span><span>RECORDE <b id="gHi">000</b></span></div>
+      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>espaço, seta para cima ou toque para pular</small></div>
+    </div>
+  </div>
+</section>
+
 <section id="compartilhe" style="padding-top:40px">
   <div class="wrap">
     <span class="eyebrow reveal">Passe adiante</span>
@@ -436,7 +463,7 @@ main,footer{position:relative;z-index:1}
 <footer>
   <div class="wrap">
     <span>FlowDrawAI · modelagem visual de sistemas de IA</span>
-    <span><a href="/">Abrir o app</a><a href="#compartilhe">Compartilhe</a></span>
+    <span><a href="/">Acessar o app</a><a href="#compartilhe">Compartilhe</a><a href="#apoie">Apoie</a></span>
   </div>
 </footer>
 
@@ -452,7 +479,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   const hasGsap = typeof window.gsap !== 'undefined';
   const $ = id => document.getElementById(id);
 
-  // fora do site oficial (prévia, artefato), "abrir o app" leva ao app publicado
+  // fora do site oficial (prévia, artefato), "acessar o app" leva ao app publicado
   if (location.protocol.startsWith('http') && !/(^|\.)flowaidraw\.vercel\.app$/.test(location.hostname) && !/vercel\.app$/.test(location.hostname)) {
     document.querySelectorAll('a[href="/"]').forEach(a => { a.href = 'https://flowaidraw.vercel.app/'; a.target = '_blank'; a.rel = 'noopener'; });
   }
@@ -687,6 +714,108 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       }
       requestAnimationFrame(loop);
     })(0);
+  })();
+
+  // ------------------------------------------------------------------ minijogo: Harukito contra os bugs
+  (function () {
+    const cv = $('game'); if (!cv) return;
+    const ctx = cv.getContext('2d'), W = 300, H = 104, GY = 92;
+    ctx.imageSmoothingEnabled = false;
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    const img = { k: new Image(), m: new Image() }; img.k.src = 'jogo-knight.png'; img.m.src = 'jogo-maga.png';
+    const KW = 34, KH = 40, MW = 32, MH = 38;
+    // monstrinhos (desenho próprio, em mapas de pixels)
+    const PAL = { o: '#15121E', g: '#7ED957', G: '#4CA32F', w: '#FFFFFF', k: '#15121E', p: '#F472B6', P: '#C026D3', c: '#7DF3FF', s: '#B8C2D6', S: '#7E8AA3', y: '#FDE047' };
+    const SPR = {
+      alien: [['..o.....o..', '...o...o...', '..ooooooo..', '.oGgggggGo.', 'oggwwgwwggo', 'oggwkgwkggo', 'ogggggggggo', '.oggo.oggo.', '..oggggggo.', '..ogo.ogo..', '.oo.....oo.'],
+              ['..o.....o..', '...o...o...', '..ooooooo..', '.oGgggggGo.', 'oggwwgwwggo', 'oggwkgwkggo', 'ogggggggggo', '.oggo.oggo.', '..oggggggo.', '.ogo...ogo.', 'oo.......oo']],
+      jelly: [['...ooooo...', '..opppppo..', '.oppwpwppo.', '.oppkpkppo.', '.oppppppPo.', '..oPPPPPo..', '.op.p.p.po.', '.p..p.p..p.', 'p...p.p...p', '....p.p....'],
+              ['...ooooo...', '..opppppo..', '.oppwpwppo.', '.oppkpkppo.', '.oppppppPo.', '..oPPPPPo..', '.op.p.p.po.', '..p.p.p.p..', '..p.p.p.p..', '.p..p.p..p.']],
+      ufo: [['.....ooooo.....', '....occcco.....', '...occccccoo...', '.ooooooooooooo.', 'osysSysSysSysSo', '.ooooooooooooo.', '....o.o.o.o....']],
+    };
+    const sprite = (rows, x, y, z) => { z = z || 2; rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = r[i]; if (c !== '.') R(x + i * z, y + j * z, z, z, PAL[c]); } }); };
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const farStars = Array.from({ length: 40 }, () => [rnd() * W, 4 + rnd() * 50, rnd() * 6]);
+    let st = 'idle', t = 0, speed = 2, score = 0, hi = 0, mons = [], ufos = [], shots = [], booms = [], pops = [], nextMon = 120, nextUfo = 260, groundX = 0;
+    try { hi = +localStorage.getItem('fdai-hi') || 0; } catch (e) { hi = 0; }
+    $('gHi').textContent = String(hi).padStart(3, '0');
+    const K = { x: 58, y: 0, vy: 0, air: false }, M = { x: 18, y: 0, vy: 0, air: false, wait: -1 };
+    function reset() { speed = 2; score = 0; mons = []; ufos = []; shots = []; booms = []; pops = []; nextMon = 90; nextUfo = 240; K.y = M.y = 0; K.vy = M.vy = 0; K.air = M.air = false; M.wait = -1; t = 0; }
+    function jump() {
+      if (st !== 'run') { reset(); st = 'run'; $('gMsg').hidden = true; return; }
+      if (K.air) return;
+      K.vy = -5; K.air = true;
+      M.wait = Math.max(4, Math.round((K.x - M.x) / speed)); // ela pula logo depois, quando o monstrinho chega nela
+    }
+    function phys(c) { if (c.air) { c.y += c.vy; c.vy += .27; if (c.y >= 0) { c.y = 0; c.vy = 0; c.air = false; } } }
+    function hit(cx, cy, cw, ch, m) { const mw = 22, mh = m.type === 'alien' ? 22 : 20; return cx < m.x + mw - 4 && cx + cw > m.x + 4 && cy + ch > GY - mh + 5; }
+    function step() {
+      t++;
+      if (st === 'run') {
+        speed = Math.min(4.4, 2 + t * .0007);
+        score += speed * .02;
+        phys(K);
+        if (M.wait > 0 && --M.wait === 0 && !M.air) { M.vy = -5; M.air = true; }
+        phys(M);
+        if (--nextMon <= 0) { mons.push({ x: W + 4, type: rnd() > .45 ? 'alien' : 'jelly' }); nextMon = Math.round((80 + rnd() * 100) * (2 / speed) + 34); }
+        if (--nextUfo <= 0) { ufos.push({ x: W + 4, y: 8 + Math.round(rnd() * 12), shot: false }); nextUfo = 200 + Math.round(rnd() * 220); }
+        mons.forEach(m => m.x -= speed); mons = mons.filter(m => m.x > -26);
+        ufos.forEach(u => { u.x -= speed * .8; if (!u.shot && u.x < 170) { u.shot = true; shots.push({ x: M.x + 3, y: GY - MH + M.y + 2, u }); } });
+        shots.forEach(s => { const dx = s.u.x + 15 - s.x, dy = s.u.y + 7 - s.y, d = Math.hypot(dx, dy); if (d < 5) { s.done = true; s.u.dead = true; booms.push({ x: s.u.x + 15, y: s.u.y + 7, t: 0 }); pops.push({ x: s.u.x, y: s.u.y, t: 0 }); score += 5; } else { s.x += dx / d * 5; s.y += dy / d * 5; } });
+        shots = shots.filter(s => !s.done); ufos = ufos.filter(u => !u.dead && u.x > -34);
+        const ky = GY - KH + K.y, my = GY - MH + M.y;
+        if (mons.some(m => hit(K.x + 8, ky + 6, KW - 16, KH - 8, m) || hit(M.x + 9, my + 6, MW - 16, MH - 8, m))) {
+          st = 'over'; const sc = Math.floor(score);
+          if (sc > hi) { hi = sc; try { localStorage.setItem('fdai-hi', String(hi)); } catch (e) { } $('gHi').textContent = String(hi).padStart(3, '0'); }
+          const msg = $('gMsg'); msg.innerHTML = '<b>GAME OVER</b><small>' + sc + ' bugs desviados · toque ou espaço para jogar de novo</small>'; msg.hidden = false;
+        }
+        $('gScore').textContent = String(Math.floor(score)).padStart(3, '0');
+        groundX = (groundX + speed) % 16;
+      }
+      booms.forEach(b => b.t++); booms = booms.filter(b => b.t < 10);
+      pops.forEach(p => p.t++); pops = pops.filter(p => p.t < 24);
+    }
+    function draw() {
+      // céu e cenário
+      ['#0B0E24', '#10133A', '#171846', '#221A52'].forEach((c, i) => R(0, i * 18, W, 18, c));
+      R(0, 72, W, 20, '#221A52');
+      farStars.forEach(([x, y, ph]) => { const xx = ((x - t * .15) % W + W) % W; if (Math.sin(t * .05 + ph) > -.4) R(xx, y, 1, 1, '#8E94C8'); });
+      for (let x = 0; x < W; x++) { const xx = x + t * .3, h = 58 + Math.round(Math.sin(xx * .05) * 5 + Math.sin(xx * .13) * 3); R(x, h, 1, GY - h, '#2A1A55'); }
+      for (let x = 0; x < W; x++) { const xx = x + t * .6, h = 70 + Math.round(Math.sin(xx * .08 + 2) * 4); R(x, h, 1, GY - h, '#1D1440'); }
+      R(0, GY, W, H - GY, '#160B2E'); R(0, GY, W, 1, '#C026D3');
+      for (let x = -groundX; x < W; x += 16) { R(x, GY + 4, 8, 1, '#9D1FB8'); R(x + 8, GY + 8, 6, 1, '#6B1A85'); }
+      // discos voadores, tiros e explosões
+      ufos.forEach(u => { sprite(SPR.ufo[0], u.x, u.y); if (t % 8 < 4) R(u.x + 12, u.y + 14, 6, 2, '#7DF3FF'); });
+      shots.forEach(s => { R(s.x - 1, s.y - 1, 3, 3, 'rgba(255,122,26,.45)'); R(s.x, s.y, 2, 2, '#FFF3C4'); R(s.x - 2, s.y, 1, 1, '#38E1FF'); });
+      booms.forEach(b => { const r = b.t; [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([dx, dy]) => R(b.x + dx * r, b.y + dy * r, 2, 2, b.t < 5 ? '#FFB070' : '#FF7A1A')); });
+      ctx.font = '8px "Press Start 2P", monospace'; pops.forEach(p => { ctx.fillStyle = '#FDE047'; ctx.fillText('+5', p.x, p.y - p.t * .4); });
+      // monstrinhos
+      mons.forEach(m => { const fr = SPR[m.type][Math.floor(t / 10) % 2]; sprite(fr, m.x, GY - fr.length * 2); });
+      // personagens: correndo (2 quadros) ou no ar (pernas encolhidas)
+      const run = Math.floor(t / 6) % 2;
+      if (img.m.complete && img.m.naturalWidth) ctx.drawImage(img.m, (M.air ? 2 : st === 'run' ? run : 0) * MW, 0, MW, MH, M.x, GY - MH + Math.round(M.y), MW, MH);
+      if (img.k.complete && img.k.naturalWidth) ctx.drawImage(img.k, (K.air ? 2 : st === 'run' ? 1 - run : 0) * KW, 0, KW, KH, K.x, GY - KH + Math.round(K.y), KW, KH);
+      // fogo da IA no cajado
+      const fx = M.x + 3, fy = GY - MH + Math.round(M.y) + 2, f = t % 6;
+      R(fx - 1, fy - 4, 3, 3, '#FF7A1A'); R(fx, fy - 5 - (f % 3 === 0 ? 1 : 0), 1, 2, '#FFB070'); R(fx, fy - 3, 1, 1, '#FFF3C4'); if (f % 2) R(fx + (f > 2 ? 1 : -1), fy - 6, 1, 1, '#38E1FF');
+    }
+    function frame() { step(); draw(); }
+    draw();
+    // ritmo fixo de 60 passos por segundo; pausa fora da tela
+    let visible = false, acc = 0, last = 0;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && es[0].intersectionRatio > .35; }, { threshold: [0, .35, .6] }).observe(cv);
+    (function loop(ms) {
+      const dt = Math.min(100, ms - last); last = ms;
+      if (visible && !document.hidden) { acc += dt; while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; } draw(); } else acc = 0;
+      requestAnimationFrame(loop);
+    })(0);
+    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); jump(); });
+    addEventListener('keydown', ev => {
+      if (!(ev.code === 'Space' || ev.code === 'ArrowUp' || ev.code === 'KeyW')) return;
+      if (!visible) return;
+      if (/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+      ev.preventDefault(); jump();
+    });
   })();
 
   // ------------------------------------------------------------------ compartilhar
