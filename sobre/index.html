@@ -249,6 +249,30 @@ section[id]{scroll-margin-top:80px}
 .pixwho{display:block;margin-top:14px;color:var(--slate);font-size:13.5px}
 @keyframes flashb{0%,100%{box-shadow:4px 4px 0 0 #07090F}30%,70%{box-shadow:0 0 0 4px var(--accent),4px 4px 0 4px #07090F}}
 .support.flash{animation:flashb 1.4s steps(4)}
+/* revisão: botões menores e ajustes de celular */
+@keyframes soft{50%{opacity:.35}}
+.blinkt,.gmsg b{animation:soft 1.2s steps(1) infinite}
+.btn{font-size:10px;height:44px;padding:0 18px;gap:8px}
+.btn svg{width:15px;height:15px}
+.nav .btn{font-size:9.5px;height:38px;padding:0 14px}
+.start span{font-size:11px}
+.sbtns .btn{font-family:'Press Start 2P',monospace;font-size:9.5px;height:42px;padding:0 14px}
+.sbtns .btn svg{width:15px;height:15px}
+@media (max-width:600px){
+  .demowrap{display:none}
+  pre.code{font-size:11px;padding:16px}
+  .gmsg small{display:none}
+  .gmsg b{font-size:11px}
+  .btn{font-size:9px;height:42px;padding:0 14px}
+  .hero .ctas{gap:10px}
+  .hero .ctas .btn{flex:1 1 auto;justify-content:center}
+  .pixrow .btn{flex:1 1 100%;justify-content:center}
+  footer .wrap span{display:flex;flex-wrap:wrap;gap:14px}
+  footer a{margin-left:0}
+  h2{font-size:18px}
+  .hero h1{font-size:24px}
+  .dialog{min-height:84px}
+}
 </style>
 </head>
 <body>
@@ -269,7 +293,7 @@ section[id]{scroll-margin-top:80px}
       <li><a href="#compartilhe">Compartilhe</a></li>
       <li><a href="#apoie">Apoie</a></li>
     </ul>
-    <a class="btn primary" href="#apoie">Acessar o app</a>
+    <a class="btn primary" href="#apoie">Acessar</a>
   </div>
 </header>
 
@@ -281,7 +305,7 @@ section[id]{scroll-margin-top:80px}
       <h1 class="h-in">Antes de construir, <em>precisamos desenhar.</em></h1>
       <p class="lead h-in">O FlowDrawAI transforma contexto em arquitetura: modela MCPs, APIs, RAG e harness de agentes de ponta a ponta, com cada ponto de contato do usuário.</p>
       <div class="ctas h-in">
-        <a class="btn primary" href="#apoie">Usar agora, de graça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn primary" href="#apoie">Usar agora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn ghost" href="#compartilhe">Compartilhar</a>
       </div>
       <div class="trust h-in"><span>100% gratuito</span><span>Sem cadastro</span><span>Exporta Markdown, Mermaid e JSON</span></div>
@@ -339,10 +363,10 @@ section[id]{scroll-margin-top:80px}
     <h2 class="reveal">Seis raias, do usuário à operação.</h2>
     <p class="lead reveal">Cada bloco tem um lugar. Fica claro onde a pessoa toca o sistema, onde o agente decide, que ferramentas ele chama, de onde vem o conhecimento e como tudo é vigiado.</p>
     <div class="lanesbox reveal" id="lanes">
-      <div class="laneRow" style="--c:var(--c-user)"><div class="lname"><b>Usuário e canais</b><small>pontos de contato</small></div><div class="track"><span class="blk" style="--c:#D97706;left:0%">Pergunta no Slack</span><span class="blk" style="--c:var(--c-user);left:72%">Cartão com a resposta</span></div></div>
+      <div class="laneRow" style="--c:var(--c-user)"><div class="lname"><b>Usuário e canais</b><small>pontos de contato</small></div><div class="track"><span class="blk" style="--c:#D97706;left:0%">Pergunta no Slack</span><span class="blk" style="--c:var(--c-user);right:0">Cartão com a resposta</span></div></div>
       <div class="laneRow"><div class="lname"><b>Experiência</b><small>conversa e estados</small></div><div class="track"><span class="blk" style="--c:var(--c-exp);left:58%">Vendedor confirma</span></div></div>
       <div class="laneRow"><div class="lname"><b>Orquestração</b><small>harness do agente</small></div><div class="track"><span class="blk" style="--c:#9333EA;left:0%">Skill de vendas</span><span class="blk" style="--c:var(--c-orch);left:16%">Agente de vendas</span></div></div>
-      <div class="laneRow"><div class="lname"><b>Ferramentas</b><small>MCP e APIs</small></div><div class="track"><span class="blk" style="--c:var(--c-tools);left:28%">Servidor MCP</span><span class="blk" style="--c:#6366F1;left:46%">buscar_conta</span><span class="blk" style="--c:#6366F1;left:80%">atualizar_estagio</span></div></div>
+      <div class="laneRow"><div class="lname"><b>Ferramentas</b><small>MCP e APIs</small></div><div class="track"><span class="blk" style="--c:var(--c-tools);left:28%">Servidor MCP</span><span class="blk" style="--c:#6366F1;left:46%">buscar_conta</span><span class="blk" style="--c:#6366F1;right:0">atualizar_estagio</span></div></div>
       <div class="laneRow"><div class="lname"><b>Conhecimento</b><small>RAG e dados</small></div><div class="track"><span class="blk" style="--c:var(--c-know);left:40%">Campos do CRM</span></div></div>
       <div class="laneRow"><div class="lname"><b>Operação</b><small>confiança e custo</small></div><div class="track"><span class="blk" style="--c:var(--c-ops);left:56%">Checa permissão</span><span class="blk" style="--c:#57534E;left:30%">Traces e custo</span></div></div>
       <span class="pulse" id="pulse"></span>
@@ -446,7 +470,7 @@ section[id]{scroll-margin-top:80px}
       <div class="pix" id="pix"><div class="qr" id="qr"><div class="soon">QR Code do Pix em breve</div></div></div>
       <div>
         <span class="eyebrow">Quer ir além?</span>
-        <h2>Um café de R$ 1,00</h2>
+        <h2>Um café de R$&nbsp;1,00</h2>
         <p class="lead">Se ele te poupou uma reunião e você quiser ajudar a mantê-lo no ar, aponte a câmera do celular para o QR Code ou copie o código Pix.</p>
         <div class="pixrow"><button class="btn primary" id="pixCopy" type="button" disabled>Copiar código Pix</button><a class="btn ghost" href="/">Seguir para o app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
         <small class="pixwho" id="pixWho">Pix · apoio voluntário. O FlowDrawAI continua grátis com ou sem café.</small>
@@ -459,7 +483,7 @@ section[id]{scroll-margin-top:80px}
   <div class="wrap">
     <h2 class="reveal">Seu próximo agente começa no desenho.</h2>
     <p class="lead reveal">Descreva o sistema e veja o modelo nascer, do usuário à operação.</p>
-    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="#apoie">Usar agora, de graça</a><a class="btn ghost" href="#compartilhe">Compartilhar</a></div>
+    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="#apoie">Usar agora</a><a class="btn ghost" href="#compartilhe">Compartilhar</a></div>
   </div>
 </section>
 </main>
@@ -467,7 +491,7 @@ section[id]{scroll-margin-top:80px}
 <footer>
   <div class="wrap">
     <span>FlowDrawAI · modelagem visual de sistemas de IA</span>
-    <span><a href="#apoie">Acessar o app</a><a href="#compartilhe">Compartilhe</a><a href="#apoie">Apoie</a></span>
+    <span><a href="#apoie">Acessar</a><a href="#compartilhe">Compartilhe</a><a href="#apoie">Apoie</a></span>
   </div>
 </footer>
 
