@@ -341,7 +341,7 @@ section[id]{scroll-margin-top:80px}
 .lead{max-width:none}
 .hero .lead{max-width:640px}
 .final .lead{max-width:720px}
-.mnode{min-width:0}.mnode span{overflow-wrap:anywhere;min-width:0}
+.mnode{min-width:0}.mnode span{overflow-wrap:break-word;min-width:0}
 .mcanvas.narrow{min-height:470px}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgb(255 122 26/.7)}70%{box-shadow:0 0 0 12px rgb(255 122 26/0)}100%{box-shadow:0 0 0 0 rgb(255 122 26/0)}}
 .mpb .mbtn.act{animation:ring 1.4s ease-out infinite;position:relative}
@@ -997,7 +997,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
     const by = id => N.find(n => n.id === id), el = {}, svg = $('mEdges');
     N.forEach(n => {
       const b = document.createElement('button'); b.className = 'mnode'; b.style.setProperty('--c', n.c); b.style.left = n.x + '%'; b.style.top = n.y + '%';
-      b.innerHTML = '<i></i><span>' + n.label + '<small>' + n.type + '</small></span>'; b.dataset.id = n.id;
+      b.innerHTML = '<i></i><span>' + n.label.replace(/_/g, '_<wbr>') + '<small>' + n.type + '</small></span>'; b.dataset.id = n.id;
       b.addEventListener('click', () => nodeClick(n.id)); cvs.appendChild(b); el[n.id] = b;
     });
     // posições: em telas largas, duas linhas; em telas estreitas, zigue-zague em quatro linhas
@@ -1013,7 +1013,8 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       const cols = narrow ? 2 : 4, rows = narrow ? 4 : 2, gap = narrow ? 18 : 24, pad = 16;
       const nw = Math.floor((W - pad * 2 - gap * (cols - 1)) / cols);
       const rowY = r => narrow ? 56 + r * ((H - 112) / (rows - 1)) : (r === 0 ? H * .26 : H * .70);
-      N.forEach(n => { const [c, r] = (narrow ? GRID_N : GRID_W)[n.id]; const b = el[n.id]; b.style.width = nw + 'px'; b.style.left = (pad + c * (nw + gap) + nw / 2) + 'px'; b.style.top = rowY(r) + 'px'; });
+      N.forEach(n => { const [c, r] = (narrow ? GRID_N : GRID_W)[n.id]; const b = el[n.id]; b.style.width = nw + 'px'; b.style.left = (pad + c * (nw + gap) + nw / 2) + 'px'; b.style.top = rowY(r) + 'px'; b.style.minHeight = ''; });
+      const hMax = Math.max(...N.map(n => el[n.id].offsetHeight)); N.forEach(n => { el[n.id].style.minHeight = hMax + 'px'; }); // todos da mesma altura: linhas e rótulos alinhados
     }
     let jsonTouched = false;
     let mode = 'test', sel = 'agent', walked = new Set(), now = null, flags = {};
@@ -1130,6 +1131,7 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       else if (a === 'imp') { N.forEach((n, k) => { el[n.id].style.opacity = 0; setTimeout(() => { el[n.id].style.opacity = 1; }, 250 + k * 160); }); b.disabled = true; setTimeout(() => { b.disabled = false; panel.querySelector('p').textContent = '7 blocos e 7 conexões importados. Tipos reconhecidos pelos nomes.'; }, 250 + N.length * 160); }
     });
     addEventListener('resize', edges);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; edges(); }); // as fontes mudam a altura dos blocos
     new ResizeObserver(edges).observe(cvs);
     render();
   })();
