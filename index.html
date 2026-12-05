@@ -55,6 +55,24 @@ button{cursor:pointer}
 .ti{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .ti svg{width:16px;height:16px}
 .palhint{font-size:13px;color:var(--slate);margin-top:14px;line-height:1.45}
+.pg{font-size:11.5px;font-weight:600;color:var(--slate);margin:12px 8px 4px}
+.pg:first-child{margin-top:2px}
+.palmin .pg{height:1px;margin:6px 6px;background:var(--line);font-size:0;overflow:hidden}
+.palmin .pg:first-child{display:none}
+.lane{position:absolute;left:0;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--soft) 60%,transparent);pointer-events:none}
+.lane:nth-child(even){background:color-mix(in srgb,var(--soft) 25%,transparent)}
+.lane b{position:absolute;left:24px;top:20px;font-size:24px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
+.lane small{position:absolute;left:24px;top:54px;font-size:17px;color:var(--slate);white-space:nowrap}
+.tools button.on{background:var(--ink);color:var(--bg)}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.prof{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.prof button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:76px}
+.prof button:hover{background:var(--soft);border-color:var(--slate)}
+.prof b{display:block;font-size:14.5px}.prof small{color:var(--slate);font-size:13px;line-height:1.35}
+.uc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.uc button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px}
+.uc button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:600px){.prof{grid-template-columns:1fr}}
 .palhd{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 6px}
 .palhd h4{margin:4px 0}
 .palhd .iconbtn{width:30px;height:30px}
@@ -208,6 +226,16 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .modal{background:var(--bg);border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgb(0 0 0/.3)}
 .modal h3{margin:0 0 6px;font-size:22px;line-height:1.15}
 .ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.mdrop{border:1.5px dashed var(--slate);border-radius:12px;padding:16px;text-align:center;color:var(--slate);font-size:14px;margin:12px 0 10px}
+.mdrop.over{border-color:var(--info);color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.mdrop small{display:block;margin-top:6px;font-size:12.5px}
+.mitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13.5px}
+.mitem img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:none}
+.mitem .mk{flex:none;width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--soft);color:var(--slate)}
+.mitem div{flex:1;min-width:0}.mitem b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mitem small{color:var(--slate)}
+.mitem button{border:none;background:none;color:var(--slate);font-size:18px;width:32px;height:32px;border-radius:8px}
+.mitem button:hover{background:var(--soft);color:var(--danger)}
+.btn.improve svg{width:15px;height:15px}
 .ex button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:13px;min-height:34px}
 .flist button.it{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;min-height:44px}
 .flist button.it:hover{background:var(--soft)}
@@ -241,6 +269,7 @@ textarea.ctx{min-height:150px}
   .panel{width:320px}.panel.wide{width:380px}
   .pal{grid-column:1/-1;border-right:none;border-bottom:1px solid var(--line);padding:8px 12px}
   .palhd{display:none}
+  .pg{display:none}
   .app.palmin{--palw:auto}
   .palmin .pi span:not(.ti){display:inline}
   .palmin .pi{padding:4px 8px}
@@ -271,7 +300,7 @@ textarea.ctx{min-height:150px}
   <button class="btn sm" id="bFlows"><span>Meus fluxos</span></button>
   <button class="btn sm" id="bNew" title="Criar um fluxo em branco, de um template, com IA ou por importação"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>Novo fluxo</span></button>
   <button class="btn sm" id="bProto" title="Navegar pelo fluxo como a pessoa usuária"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6.8 5l2.7 1.7-2.7 1.7z" fill="currentColor" stroke="none"/></svg><span>Testar conversa</span></button>
-  <button class="btn sm dark" id="bAI" hidden><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg><span>Gerar com IA</span></button>
+  <button class="btn sm dark" id="bAI" hidden><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg><span>Modelar com IA</span></button>
 </div>
 <div class="menu" id="tplMenu"></div>
 
@@ -284,13 +313,14 @@ textarea.ctx{min-height:150px}
   <main class="stage" id="stage">
     <div class="world" id="world"></div>
     <div class="banner" id="banner">Agora clique no bloco de destino · Esc cancela</div>
-    <div class="empty" id="empty" hidden><div class="ecard"><b>Canvas vazio</b><p>Todo fluxo começa por um gatilho: a mensagem, o evento ou a agenda que dispara o processo. Depois, com o bloco selecionado, cada novo bloco já entra conectado. Para abrir um fluxo pronto, arraste o arquivo .json aqui.</p><div class="row"><button class="btn sm dark" id="eTrig">+ Adicionar gatilho</button><button class="btn sm" id="eTpl">Usar um template</button><button class="btn sm" id="eAI" hidden>Gerar com IA</button></div></div></div>
+    <div class="empty" id="empty" hidden><div class="ecard"><b>Canvas vazio</b><p>Todo fluxo começa por um gatilho: a mensagem, o evento ou a agenda que dispara o processo. Depois, com o bloco selecionado, cada novo bloco já entra conectado. Para abrir um fluxo pronto, arraste o arquivo .json aqui.</p><div class="row"><button class="btn sm dark" id="eTrig">+ Adicionar gatilho</button><button class="btn sm" id="eTpl">Usar um template</button><button class="btn sm" id="eAI" hidden>Modelar com IA</button></div></div></div>
     <div class="tools">
       <button id="zIn" title="Aproximar" aria-label="Aproximar">+</button>
       <button id="zOut" title="Afastar" aria-label="Afastar">−</button>
       <button id="zFit" title="Ajustar à tela" aria-label="Ajustar à tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button id="zLay" title="Organizar automaticamente" aria-label="Organizar automaticamente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M18 9v6"/></svg></button>
- <button id="zMode" title="Alternar entre cartões e ícones" aria-label="Alternar entre cartões e ícones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+ <button id="zLanes" title="Organizar em raias (do usuário à operação)" aria-label="Organizar em raias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><rect x="3" y="10" width="18" height="4.5" rx="1.5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg></button>
+      <button id="zMode" title="Alternar entre cartões e ícones" aria-label="Alternar entre cartões e ícones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
       <button id="zUndo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     </div>
     <div class="sample" id="sampleTag">Fluxo de exemplo</div>
@@ -342,7 +372,34 @@ const TYPES = {
   guardrail: { label: 'Guardrail / Avaliação', icon: '🛡', color: '#DC2626', hint: 'Checagem de segurança, qualidade ou política.' },
   data:      { label: 'Dados / Integração',   icon: '🗄', color: '#475569', hint: 'Sistema, banco ou fonte de dados conectada.' },
   output:    { label: 'Saída',                icon: '📤', color: '#16A34A', hint: 'O que o usuário ou outro sistema recebe no fim.' },
+  ui:           { label: 'Interface / Tela',      icon: '🖥', color: '#0284C7', hint: 'Tela, widget ou ponto de contato onde a pessoa vê ou usa a IA.' },
+  skill:        { label: 'Skill / Instruções',    icon: '📘', color: '#9333EA', hint: 'Pacote de instruções e recursos que um agente carrega para uma tarefa.' },
+  mcp_server:   { label: 'Servidor MCP',          icon: '🔌', color: '#4338CA', hint: 'Servidor que expõe tools, resources e prompts para agentes via MCP.' },
+  mcp_tool:     { label: 'Tool de MCP',           icon: '🧩', color: '#6366F1', hint: 'Ação exposta por um servidor MCP, com entradas, saídas e erros definidos.' },
+  mcp_resource: { label: 'Resource / Prompt MCP', icon: '📎', color: '#7C83F5', hint: 'Dado ou modelo de prompt que um servidor MCP oferece para leitura.' },
+  api:          { label: 'Endpoint de API',       icon: '🔗', color: '#1D4ED8', hint: 'Chamada HTTP a um serviço: método, rota, autenticação e limites.' },
+  webhook:      { label: 'Webhook / Evento',      icon: '📨', color: '#0369A1', hint: 'Evento que chega ou sai do sistema de forma assíncrona.' },
+  ingest:       { label: 'Ingestão (RAG)',        icon: '📥', color: '#0E7490', hint: 'Carrega documentos, divide em chunks e gera embeddings para o índice.' },
+  retriever:    { label: 'Busca (RAG)',           icon: '🔎', color: '#155E75', hint: 'Busca e reordena os trechos que fundamentam a resposta.' },
+  observability:{ label: 'Observabilidade',       icon: '📈', color: '#57534E', hint: 'Logs, traces, custos e métricas de qualidade em produção.' },
 };
+// Grupos da paleta e raias do modelo (camadas do usuário à operação)
+const PAL_GROUPS = [
+  ['Pessoas e canais', ['trigger', 'ui', 'message', 'question', 'human', 'output']],
+  ['Agentes e harness', ['agent', 'llm', 'skill', 'memory', 'router', 'guardrail']],
+  ['MCP e APIs', ['mcp_server', 'mcp_tool', 'mcp_resource', 'api', 'webhook', 'tool']],
+  ['Dados e RAG', ['knowledge', 'ingest', 'retriever', 'data']],
+  ['Operação', ['observability']],
+];
+const LANES = [
+  { key: 'user', name: 'Usuário e canais', sub: 'pontos de contato', types: ['trigger', 'ui', 'output'] },
+  { key: 'exp', name: 'Experiência', sub: 'conversa e estados', types: ['message', 'question', 'human'] },
+  { key: 'orch', name: 'Orquestração', sub: 'harness do agente', types: ['agent', 'llm', 'skill', 'memory', 'router'] },
+  { key: 'tools', name: 'Ferramentas', sub: 'MCP e APIs', types: ['mcp_server', 'mcp_tool', 'mcp_resource', 'api', 'webhook', 'tool'] },
+  { key: 'know', name: 'Conhecimento', sub: 'RAG e dados', types: ['knowledge', 'ingest', 'retriever', 'data'] },
+  { key: 'ops', name: 'Operação', sub: 'confiança e custo', types: ['guardrail', 'observability'] },
+];
+const laneOf = type => Math.max(0, LANES.findIndex(l => l.types.indexOf(type) >= 0));
 
 // Campos de documentação. "persona" define a lente em que o campo aparece.
 const FIELDS = [
@@ -350,21 +407,73 @@ const FIELDS = [
   { key: 'objective', label: 'Objetivo (o quê e por quê)', persona: 'PM', multiline: true },
   { key: 'inputs',    label: 'Entradas', persona: 'Eng' },
   { key: 'outputs',   label: 'Saídas', persona: 'Eng' },
-  { key: 'model',     label: 'Modelo', persona: 'Eng', types: ['agent', 'llm', 'guardrail', 'router'], placeholder: 'ex.: Claude Sonnet, GPT, classificador próprio' },
-  { key: 'prompt',    label: 'Instruções / prompt', persona: 'Eng', multiline: true, types: ['agent', 'llm', 'guardrail', 'router'] },
-  { key: 'tools',     label: 'Ferramentas disponíveis', persona: 'Eng', types: ['agent'], placeholder: 'ex.: buscar_pedido, enviar_email' },
-  { key: 'data',      label: 'Fontes de dados', persona: 'Dados', types: ['trigger', 'agent', 'tool', 'knowledge', 'memory', 'data'] },
+  { key: 'model',     label: 'Modelo', persona: 'Eng', types: ['agent', 'llm', 'guardrail', 'router', 'retriever', 'ingest'], placeholder: 'ex.: Claude Sonnet, GPT, classificador próprio' },
+  { key: 'prompt',    label: 'Instruções / prompt', persona: 'Eng', multiline: true, types: ['agent', 'llm', 'guardrail', 'router', 'skill', 'mcp_resource'] },
+  { key: 'tools',     label: 'Ferramentas disponíveis', persona: 'Eng', types: ['agent', 'mcp_server', 'skill'], placeholder: 'ex.: buscar_pedido, enviar_email' },
+  { key: 'endpoint',  label: 'Método e rota', persona: 'Eng', types: ['api', 'webhook', 'mcp_tool'], placeholder: 'ex.: POST /v1/pedidos/{id}/reembolso' },
+  { key: 'auth',      label: 'Autenticação e escopos', persona: 'Eng', types: ['api', 'webhook', 'mcp_server', 'mcp_tool'], placeholder: 'ex.: OAuth com escopo pedidos:write' },
+  { key: 'errors',    label: 'Erros, limites e retentativas', persona: 'Eng', multiline: true, types: ['api', 'webhook', 'mcp_tool', 'tool', 'retriever'] },
+  { key: 'chunking',  label: 'Chunking e embeddings', persona: 'Dados', types: ['ingest', 'knowledge'], placeholder: 'ex.: 800 tokens, overlap 100, text-embedding-3-small' },
+  { key: 'evals',     label: 'Avaliações (evals)', persona: 'Dados', multiline: true, types: ['agent', 'llm', 'retriever', 'guardrail', 'skill'], placeholder: 'ex.: 50 casos com resposta esperada; fidelidade às fontes ≥ 90%' },
+  { key: 'data',      label: 'Fontes de dados', persona: 'Dados', types: ['trigger', 'agent', 'tool', 'knowledge', 'memory', 'data', 'ingest', 'retriever', 'mcp_resource', 'api'] },
   { key: 'kpi',       label: 'Métrica de sucesso', persona: 'Dados', placeholder: 'ex.: resolução sem humano ≥ 60%' },
-  { key: 'ux',        label: 'Ponto de contato com o usuário', persona: 'Design', types: ['trigger', 'agent', 'human', 'output', 'message', 'question'] },
+  { key: 'ux',        label: 'Ponto de contato com o usuário', persona: 'Design', types: ['trigger', 'agent', 'human', 'output', 'message', 'question', 'ui'] },
   { key: 'risks',     label: 'Riscos e modos de falha', persona: 'Todos', multiline: true },
   { key: 'owner',     label: 'Responsável', persona: 'PM' },
-  { key: 'sensitive', label: 'Ação irreversível ou sensível', persona: 'Eng', checkbox: true, types: ['tool', 'data'] },
+  { key: 'sensitive', label: 'Ação irreversível ou sensível', persona: 'Eng', checkbox: true, types: ['tool', 'data', 'mcp_tool', 'api', 'webhook'] },
 ];
 
 // ---------------------------------------------------------------------------
 // Templates
 // ---------------------------------------------------------------------------
 const TEMPLATES = {
+  'mcp-crm': {
+    name: 'Servidor MCP de CRM para agente de vendas',
+    description: 'Agente de vendas que consulta e atualiza o CRM por um servidor MCP, com aprovação antes de gravar.',
+    meta: { lanes: true },
+    nodes: [
+      { key: 't', type: 'trigger', label: 'Vendedor pergunta no Slack', fields: { service: 'Slack', objective: 'O vendedor pede contexto de uma conta ou a próxima ação de um negócio.', ux: 'Mensagem livre, ex.: “como está a ACME?”' } },
+      { key: 'sk', type: 'skill', label: 'Skill: playbook de vendas', fields: { objective: 'Ensinar ao agente as etapas do funil, critérios de qualificação e o tom da empresa.', prompt: 'Use o playbook MEDDIC. Nunca prometa desconto. Sempre cite a fonte do dado do CRM.' } },
+      { key: 'ag', type: 'agent', label: 'Agente de vendas', fields: { objective: 'Entender o pedido, buscar dados no CRM e sugerir a próxima ação.', model: 'Claude Sonnet', tools: 'buscar_conta, listar_oportunidades, atualizar_estagio', evals: '40 perguntas reais de vendedores com resposta esperada; 0 alterações sem aprovação.', kpi: 'Tempo para preparar uma reunião: de 20 min para 2 min' } },
+      { key: 'srv', type: 'mcp_server', label: 'Servidor MCP do CRM', fields: { service: 'HubSpot', objective: 'Expor o CRM para qualquer agente com o mesmo contrato.', auth: 'OAuth 2.0 por usuário; escopos crm.read e crm.write', tools: 'buscar_conta, listar_oportunidades, atualizar_estagio', owner: 'Time de plataforma' } },
+      { key: 'tl1', type: 'mcp_tool', label: 'buscar_conta', fields: { objective: 'Retornar dados da empresa, contatos e últimos contatos.', endpoint: 'GET /crm/v3/objects/companies/search', inputs: 'nome ou domínio', outputs: 'conta, contatos, último contato', errors: '404 → “conta não encontrada”; 429 → espera e tenta 2x' } },
+      { key: 'tl2', type: 'mcp_tool', label: 'listar_oportunidades', fields: { objective: 'Listar negócios abertos da conta com estágio e valor.', endpoint: 'GET /crm/v3/objects/deals', inputs: 'id da conta', outputs: 'lista de negócios', errors: 'Resultado vazio → agente diz que não há negócio aberto' } },
+      { key: 'res', type: 'mcp_resource', label: 'Resource: campos e estágios do funil', fields: { objective: 'Dar ao agente o dicionário de campos e estágios válidos, sem chamar a API.', data: 'Esquema do CRM exportado' } },
+      { key: 'api', type: 'api', label: 'API do HubSpot', fields: { service: 'HubSpot', objective: 'Sistema de origem dos dados.', auth: 'Token do app privado', errors: 'Limite de 100 req/10 s por conta' } },
+      { key: 'gd', type: 'guardrail', label: 'Checa permissão e dados pessoais', fields: { objective: 'Mostrar só contas da carteira do vendedor e mascarar dados pessoais.', risks: 'Vazamento de dados de clientes de outra carteira.' } },
+      { key: 'ui', type: 'ui', label: 'Cartão com resumo e próxima ação', fields: { service: 'Slack', objective: 'Mostrar a resposta com fontes e o botão “Atualizar estágio”.', ux: 'Resumo em 5 linhas, link para o CRM, botão de ação.' } },
+      { key: 'hm', type: 'human', label: 'Vendedor confirma a mudança', fields: { objective: 'Nenhuma escrita no CRM acontece sem confirmação.', ux: 'Modal no Slack mostrando o antes e o depois do estágio.' } },
+      { key: 'tl3', type: 'mcp_tool', label: 'atualizar_estagio', fields: { objective: 'Mover o negócio para o novo estágio.', endpoint: 'PATCH /crm/v3/objects/deals/{id}', inputs: 'id do negócio, estágio', outputs: 'negócio atualizado', errors: 'Estágio inválido → volta para o vendedor', sensitive: true } },
+      { key: 'obs', type: 'observability', label: 'Traces, custo e erros por tool', fields: { service: 'Langfuse', objective: 'Ver cada chamada de tool, latência, custo e falhas.', kpi: 'Taxa de erro por tool < 2%' } },
+      { key: 'out', type: 'output', label: 'Resposta ou CRM atualizado', fields: { objective: 'Vendedor sai com o contexto ou com o CRM em dia.', kpi: '% de negócios com estágio atualizado na semana' } },
+    ],
+    edges: [['t', 'ag'], ['sk', 'ag', 'carrega'], ['ag', 'srv', 'conecta via MCP'], ['srv', 'tl1'], ['srv', 'tl2'], ['srv', 'res'], ['tl1', 'api'], ['tl2', 'api'], ['api', 'gd'], ['res', 'gd'], ['gd', 'ui', 'liberado'], ['ui', 'hm', 'clica em Atualizar estágio'], ['ui', 'out', 'só consulta'], ['hm', 'tl3', 'confirmado'], ['tl3', 'out'], ['ag', 'obs', 'trace']],
+  },
+  'harness-rag': {
+    name: 'Harness de agente com RAG: assistente de políticas internas',
+    description: 'Agente que responde com base nas políticas da empresa, cita a fonte e passa para o RH quando precisa.',
+    meta: { lanes: true },
+    nodes: [
+      { key: 't', type: 'trigger', label: 'Colaborador abre o assistente', fields: { service: 'Portal interno', objective: 'Pergunta sobre férias, benefícios ou reembolso.' } },
+      { key: 'ui', type: 'ui', label: 'Chat no portal interno', fields: { objective: 'Ponto de contato único para dúvidas de RH.', ux: 'Chat com sugestões de perguntas e fontes clicáveis.' } },
+      { key: 'sk', type: 'skill', label: 'Skill: regras e tom do RH', fields: { objective: 'Regras do que o assistente pode e não pode responder.', prompt: 'Responda só com base nas políticas recuperadas. Se não encontrar, diga que não sabe e ofereça o RH.' } },
+      { key: 'mem', type: 'memory', label: 'Memória da conversa', fields: { objective: 'Lembrar o que já foi perguntado na sessão.', data: 'Últimas 10 mensagens; sem guardar dados pessoais.' } },
+      { key: 'orq', type: 'agent', label: 'Agente orquestrador', fields: { objective: 'Classificar o pedido e decidir entre responder ou encaminhar.', model: 'Claude Sonnet', tools: 'buscar_politicas, abrir_chamado', evals: '100 perguntas reais com resposta e fonte esperadas.' } },
+      { key: 'rt', type: 'router', label: 'Tipo de pedido' },
+      { key: 't2', type: 'trigger', label: 'Agendamento diário', fields: { objective: 'Reprocessar documentos novos ou alterados.' } },
+      { key: 'ing', type: 'ingest', label: 'Ingestão das políticas', fields: { service: 'Confluence + Google Drive', objective: 'Carregar, limpar e indexar as políticas.', chunking: '800 tokens, overlap 100, metadados de versão e área' } },
+      { key: 'kb', type: 'knowledge', label: 'Índice vetorial de políticas', fields: { service: 'pgvector', objective: 'Guardar trechos e metadados para busca.', data: '~2.000 documentos' } },
+      { key: 'ret', type: 'retriever', label: 'Busca híbrida + rerank', fields: { objective: 'Encontrar os 5 trechos mais relevantes e recentes.', errors: 'Nenhum trecho acima do limiar → caminho “nada encontrado”', evals: 'Recall@5 ≥ 85% no conjunto de teste', kpi: 'Recall@5' } },
+      { key: 'llm', type: 'llm', label: 'Resposta com citação', fields: { objective: 'Escrever a resposta citando política e versão.', model: 'Claude Haiku' } },
+      { key: 'gd', type: 'guardrail', label: 'Fidelidade às fontes e dados pessoais', fields: { objective: 'Barrar respostas sem fonte ou com dados pessoais.', evals: 'Fidelidade ≥ 90%; 0 vazamentos de PII' } },
+      { key: 'hm', type: 'human', label: 'Analista de RH assume', fields: { objective: 'Casos pessoais ou sem resposta vão para uma pessoa.', ux: 'Fila no ServiceNow com o resumo da conversa.' } },
+      { key: 'api', type: 'api', label: 'Abrir chamado no ServiceNow', fields: { endpoint: 'POST /api/now/table/incident', auth: 'OAuth do app de integração', errors: 'Falha → avisa o colaborador e registra para reprocessar' } },
+      { key: 'obs', type: 'observability', label: 'Traces e avaliação contínua', fields: { service: 'Langfuse', objective: 'Medir qualidade, custo e perguntas sem resposta.', kpi: '% de perguntas resolvidas sem RH' } },
+      { key: 'out', type: 'output', label: 'Resposta com fontes', fields: { objective: 'Colaborador resolve a dúvida em segundos.', kpi: 'CSAT ≥ 4,5' } },
+      { key: 'out2', type: 'output', label: 'Chamado aberto com contexto', fields: { objective: 'RH recebe o caso já resumido.' } },
+    ],
+    edges: [['t', 'ui'], ['ui', 'orq'], ['sk', 'orq', 'carrega'], ['mem', 'orq', 'histórico'], ['orq', 'rt'], ['rt', 'ret', 'dúvida de política'], ['rt', 'hm', 'caso pessoal'], ['t2', 'ing'], ['ing', 'kb', 'indexa'], ['kb', 'ret'], ['ret', 'llm', 'trechos encontrados'], ['ret', 'hm', 'nada encontrado'], ['llm', 'gd'], ['gd', 'out', 'aprovado'], ['gd', 'hm', 'reprovado'], ['hm', 'api', 'abre chamado'], ['api', 'out2'], ['orq', 'obs', 'trace']],
+  },
   'rag-ingest': {
     name: 'Ingestão RAG: Drive → Vector Store',
     description: 'Mantém a base vetorial atualizada a cada arquivo novo ou editado no Drive.',
@@ -619,7 +728,7 @@ function validate(flow, T) {
   });
 
   agents.forEach(function (n) {
-    const usesTool = g.out[n.id].some(function (e) { return g.byId[e.to] && g.byId[e.to].type === 'tool'; });
+    const usesTool = g.out[n.id].some(function (e) { return g.byId[e.to] && ['tool', 'mcp_server', 'mcp_tool', 'api', 'retriever'].indexOf(g.byId[e.to].type) >= 0; });
     if (!filled(n.fields.tools) && !usesTool) add('dica', 'O agente ' + q(n) + ' não tem ferramentas. Sem ferramentas, talvez um bloco ✨ Chamada LLM descreva melhor.', n.id);
   });
   flow.nodes.forEach(function (n) {
@@ -631,6 +740,38 @@ function validate(flow, T) {
   if (!flow.nodes.some(function (n) { return filled(n.fields.kpi); })) add('dica', 'Nenhuma métrica de sucesso definida. Como o time vai saber se o fluxo funciona?');
 
   issues.sort(function (a, b) { return SEV[a.sev].o - SEV[b.sev].o; });
+  return issues;
+}
+
+function validateArch(flow) {
+  const issues = [], add = (sev, msg, nodeId) => issues.push({ sev, msg, nodeId: nodeId || null });
+  if (!flow.nodes.length) return issues;
+  const g = buildGraph(flow), q = n => '“' + n.label + '”', of = t => flow.nodes.filter(n => n.type === t), f = n => n.fields || {};
+  const nbr = (n, dir) => (dir === 'in' ? g.inc[n.id].map(e => g.byId[e.from]) : g.out[n.id].map(e => g.byId[e.to])).filter(Boolean);
+  const up = n => { const seen = {}, st = [n.id], res = []; while (st.length) { const u = st.pop(); g.inc[u].forEach(e => { if (!seen[e.from]) { seen[e.from] = 1; res.push(g.byId[e.from]); st.push(e.from); } }); } return res.filter(Boolean); };
+  of('mcp_server').forEach(n => {
+    if (!filled(f(n).auth)) add('alerta', 'Defina a autenticação e os escopos do servidor MCP ' + q(n) + '. Quem pode chamar o quê?', n.id);
+    if (!nbr(n, 'out').some(x => x.type === 'mcp_tool' || x.type === 'mcp_resource') && !filled(f(n).tools)) add('dica', 'O servidor ' + q(n) + ' não lista tools nem resources. Ligue-o aos blocos 🧩 Tool de MCP que ele expõe.', n.id);
+  });
+  of('mcp_tool').forEach(n => {
+    if (of('mcp_server').length && !up(n).some(x => x.type === 'mcp_server')) add('dica', 'Ligue a tool ' + q(n) + ' ao servidor MCP que a expõe.', n.id);
+    if (!filled(f(n).inputs) || !filled(f(n).outputs)) add('dica', 'Descreva entradas e saídas da tool ' + q(n) + ': é o contrato que o agente vai ler.', n.id);
+  });
+  flow.nodes.filter(n => ['mcp_tool', 'api', 'webhook'].indexOf(n.type) >= 0).forEach(n => {
+    if (!filled(f(n).errors)) add('dica', 'O que acontece quando ' + q(n) + ' falha, demora ou atinge o limite? Descreva erros e retentativas.', n.id);
+  });
+  of('api').concat(of('webhook')).forEach(n => { if (!filled(f(n).auth)) add('dica', 'Defina a autenticação de ' + q(n) + '.', n.id); });
+  of('ingest').forEach(n => { if (!filled(f(n).chunking)) add('dica', 'Defina chunking e modelo de embeddings em ' + q(n) + '. Trocar depois exige reindexar tudo.', n.id); });
+  of('retriever').forEach(n => {
+    if (g.out[n.id].length < 2) add('alerta', 'A busca ' + q(n) + ' não tem caminho para “nada encontrado”. Sem ele, o modelo tende a inventar.', n.id);
+    if (!nbr(n, 'in').some(x => x.type === 'knowledge' || x.type === 'data')) add('dica', 'De qual base a busca ' + q(n) + ' lê? Ligue um bloco 📚 Base de conhecimento.', n.id);
+  });
+  if (of('retriever').length && !of('ingest').length) add('dica', 'Há busca, mas nenhuma ingestão. Como a base é criada e mantida atualizada?');
+  of('skill').forEach(n => { if (!nbr(n, 'out').some(x => x.type === 'agent' || x.type === 'llm')) add('dica', 'Ligue a skill ' + q(n) + ' ao agente que a carrega.', n.id); });
+  const ai = of('agent').concat(of('llm'));
+  if (ai.length && !ai.concat(of('retriever'), of('guardrail'), of('skill')).some(n => filled(f(n).evals))) add('dica', 'Nenhuma avaliação (evals) definida. Como o time sabe que a qualidade não caiu depois de uma mudança?');
+  if (ai.length >= 2 && !of('observability').length) add('dica', 'Nenhum bloco de 📈 Observabilidade. Onde o time vê traces, custo e falhas em produção?');
+  if (ai.length && !of('ui').length && !of('human').length && !flow.nodes.some(n => filled(f(n).ux))) add('dica', 'Onde a pessoa vê o resultado? Adicione um bloco 🖥 Interface ou descreva o ponto de contato.');
   return issues;
 }
 
@@ -651,7 +792,8 @@ function toMermaid(flow, T) {
     switch (type) {
       case 'trigger': return '([' + t + '])';
       case 'router': return '{' + t + '}';
-      case 'knowledge': case 'memory': case 'data': return '[(' + t + ')]';
+      case 'knowledge': case 'memory': case 'data': case 'ingest': return '[(' + t + ')]';
+      case 'ui': case 'retriever': return '(' + t + ')';
       case 'human': return '[/' + t + '/]';
       case 'output': return '[[' + t + ']]';
       case 'guardrail': return '{{' + t + '}}';
@@ -660,8 +802,19 @@ function toMermaid(flow, T) {
       default: return '[' + t + ']';
     }
   };
-  const lines = ['flowchart LR'];
-  flow.nodes.forEach(function (n) { lines.push('  ' + idx[n.id] + shape(n.type, esc(T[n.type].icon + ' ' + n.label))); });
+  const lanes = !!(flow.meta && flow.meta.lanes && typeof LANES !== 'undefined');
+  const lines = ['flowchart ' + (lanes ? 'TB' : 'LR')];
+  const node = function (n) { return idx[n.id] + shape(n.type, esc(T[n.type].icon + ' ' + n.label)); };
+  if (lanes) {
+    LANES.forEach(function (l, li) {
+      const mine = flow.nodes.filter(function (n) { return laneOf(n.type) === li; });
+      if (!mine.length) return;
+      lines.push('  subgraph lane_' + l.key + '["' + l.name + '"]');
+      lines.push('    direction LR');
+      mine.forEach(function (n) { lines.push('    ' + node(n)); });
+      lines.push('  end');
+    });
+  } else flow.nodes.forEach(function (n) { lines.push('  ' + node(n)); });
   flow.edges.forEach(function (e) {
     if (!idx[e.from] || !idx[e.to]) return;
     lines.push('  ' + idx[e.from] + (oneLine(e.label) ? ' -->|"' + esc(e.label) + '"| ' : ' --> ') + idx[e.to]);
@@ -782,8 +935,15 @@ const TYPE_ALIASES = {
   avaliacao: 'guardrail', eval: 'guardrail', validacao: 'guardrail', moderacao: 'guardrail',
   dados: 'data', integracao: 'data', integration: 'data', database: 'data', banco: 'data', crm: 'data',
   saida: 'output', end: 'output', fim: 'output', encerramento: 'output', finish: 'output',
+  mcp: 'mcp_server', mcpserver: 'mcp_server', servidormcp: 'mcp_server', server: 'mcp_server', mcptool: 'mcp_tool', toolmcp: 'mcp_tool', mcpresource: 'mcp_resource', resource: 'mcp_resource', mcpprompt: 'mcp_resource',
+  api: 'api', endpoint: 'api', rest: 'api', webhook: 'webhook', evento: 'webhook', event: 'webhook', fila: 'webhook', queue: 'webhook',
+  ingest: 'ingest', ingestion: 'ingest', ingestao: 'ingest', chunking: 'ingest', embeddings: 'ingest', retriever: 'retriever', retrieval: 'retriever', busca: 'retriever', search: 'retriever', reranker: 'retriever',
+  skill: 'skill', skills: 'skill', ui: 'ui', interface: 'ui', tela: 'ui', screen: 'ui', widget: 'ui', observability: 'observability', observabilidade: 'observability', tracing: 'observability', monitoring: 'observability',
 };
 const LABEL_RULES = [
+  [/servidor mcp|\bmcp server\b|^mcp\b/, 'mcp_server'], [/^(tool|ferramenta) (do |de )?mcp/, 'mcp_tool'], [/^(get|post|put|patch|delete) \/|\bendpoint\b/, 'api'],
+  [/^ingest|chunk|embedding/, 'ingest'], [/^(busca|retriev|rerank)/, 'retriever'], [/observab|tracing|telemetria|monitora/, 'observability'],
+  [/^(tela|interface|widget|painel)\b/, 'ui'], [/^skill/, 'skill'],
   [/^(inicio|start|gatilho)\b|mensagem (do|da|recebida)|^recebe|^chega|^lead (manda|envia)|webhook/, 'trigger'],
   [/^(fim|encerr|finaliz|end\b|tchau|despedida)/, 'output'],
   [/^(captur|pergunt|solicit|ped(e|ir)|colet|confirm|escolh|selecion|qual |informe|digite|obter)/, 'question'],
@@ -1003,6 +1163,171 @@ function validateChat(flow) {
 }
 
 
+// ==MATERIAL== melhorar ou recriar o fluxo a partir de PDF, imagens e texto
+let mat = [], matMode = 'improve', matBusy = false, imgLimit = null;
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsP = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = () => { const L = window.pdfjsLib; if (!L) return rej(new Error('leitor de PDF')); L.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(L); };
+    sc.onerror = () => { pdfjsP = null; rej(new Error('Não consegui carregar o leitor de PDF. Cole o texto do PDF no campo de texto.')); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsP;
+}
+function canvasBlob(c, q) { return new Promise(r => c.toBlob(b => r(b), 'image/jpeg', q || 0.85)); }
+async function shrinkImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Formato de imagem não suportado')); i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { blob: await canvasBlob(c, 0.85), thumb: c.toDataURL('image/jpeg', 0.5) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readPdf(file) {
+  const L = await loadPdfJs();
+  const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  let text = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 40) && text.length < 60000; i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    text += '\n[página ' + i + ']\n' + tc.items.map(it => it.str).join(' ');
+  }
+  const imgs = [];
+  if (text.replace(/\[página \d+\]|\s/g, '').length < 200) { // PDF escaneado: manda as primeiras páginas como imagem
+    for (let i = 1; i <= Math.min(doc.numPages, 3); i++) {
+      const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.6 });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      imgs.push(await canvasBlob(c, 0.8));
+    }
+  }
+  return { text: text.trim().slice(0, 60000), pages: doc.numPages, imgs };
+}
+async function addMaterial(files) {
+  for (const f of Array.from(files || [])) {
+    if (f.size > 10e6) { matMsg(f.name + ' passa de 10 MB.'); continue; }
+    const name = f.name || 'arquivo', ext = name.toLowerCase().split('.').pop();
+    const item = { id: uid('m'), name, size: f.size, kind: '', status: 'Lendo…' };
+    mat.push(item); renderMat();
+    try {
+      if (/^image\//.test(f.type)) { const r = await shrinkImage(f); Object.assign(item, { kind: 'imagem', blob: r.blob, thumb: r.thumb, status: 'Imagem' }); }
+      else if (f.type === 'application/pdf' || ext === 'pdf') {
+        const r = await readPdf(f);
+        Object.assign(item, { kind: 'pdf', text: r.text, imgs: r.imgs, status: r.pages + (r.pages === 1 ? ' página' : ' páginas') + (r.imgs.length ? ' · escaneado, vai como imagem' : ' · ' + r.text.length.toLocaleString('pt-BR') + ' caracteres') });
+      } else if (/^text\//.test(f.type) || /^(txt|md|csv|json|html?)$/.test(ext)) {
+        const t = (await f.text()).slice(0, 60000);
+        Object.assign(item, { kind: 'texto', text: t, status: t.length.toLocaleString('pt-BR') + ' caracteres' });
+      } else { mat = mat.filter(m => m !== item); matMsg('Formato não suportado: ' + name + '. Use PDF, imagem ou texto.'); }
+    } catch (e) { mat = mat.filter(m => m !== item); matMsg(name + ': ' + (e && e.message ? e.message : 'não consegui ler')); }
+    renderMat();
+  }
+}
+function matMsg(t) { const m = $('matMsg'); if (m) m.textContent = t; }
+function renderMat() {
+  const l = $('matList'); if (!l) return;
+  l.innerHTML = mat.map(m => '<div class="mitem">' + (m.thumb ? '<img alt="" src="' + esc(m.thumb) + '">' : '<span class="mk">' + esc((m.kind || '…').toUpperCase().slice(0, 5)) + '</span>') +
+    '<div><b>' + esc(m.name) + '</b><small>' + esc(m.status) + '</small></div><button title="Remover" aria-label="Remover ' + esc(m.name) + '" data-rm="' + esc(m.id) + '">×</button></div>').join('');
+}
+function openImprove() {
+  if (!SAMPLE) {
+    modal('<h3>Melhorar com material</h3><p class="muted">Ler PDFs e imagens e refazer o fluxo usa a IA do Claude, que só existe com o FlowDrawAI aberto no Claude.</p><div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Fechar</button>' + (IN_CLAUDE ? '' : '<a class="btn sm claude" href="https://claude.ai/artifact/55ZfksDoChciAewi2TCufz" target="_blank" rel="noopener" data-claude>Abrir no Claude</a>') + '</div>');
+    return;
+  }
+  mat = []; matMode = flow.nodes.length ? 'improve' : 'recreate';
+  const seg = flow.nodes.length ? '<div class="seg" id="matSeg" style="margin:12px 0 0"><button data-mode="improve" class="on">Melhorar o fluxo atual</button><button data-mode="recreate">Recriar do zero</button></div>' : '';
+  modal('<h3>' + (flow.nodes.length ? 'Melhorar o fluxo com material' : 'Criar o fluxo a partir de material') + '</h3>' +
+    '<p class="muted">Envie um PDF (briefing, roteiro, política), imagens (prints de conversa, rascunho no papel, foto de quadro) ou texto. A IA lê tudo junto com o contexto do fluxo' + (flow.nodes.length ? ' e devolve o fluxo revisado: falas, perguntas, botões, campos e blocos que faltam.' : ' e desenha o fluxo completo.') + '</p>' + seg +
+    '<div class="mdrop" id="matDrop">Arraste os arquivos aqui ou <label class="btn sm" style="display:inline-flex">Escolher arquivos<input type="file" id="matFiles" multiple accept=".pdf,.txt,.md,.csv,.json,image/png,image/jpeg,image/webp" hidden></label><small>PDF, PNG, JPG, WEBP ou texto · até 10 MB por arquivo</small></div>' +
+    '<div id="matList"></div>' +
+    '<label class="f"><span>Texto ou instruções (opcional)</span><textarea id="matText" placeholder="Cole um roteiro, regras ou diga o que mudar. Ex.: incluir opt-in LGPD antes do cadastro e oferecer o cupom BF30 no fim."></textarea></label>' +
+    '<p class="muted" id="matMsg" aria-live="polite"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Cancelar</button><button class="btn sm dark" id="matGo">' + (flow.nodes.length ? 'Melhorar fluxo' : 'Criar fluxo') + '</button></div>');
+  const drop = $('matDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', ev => { ev.preventDefault(); drop.classList.remove('over'); addMaterial(ev.dataTransfer.files); });
+  $('matFiles').onchange = ev => { addMaterial(ev.target.files); ev.target.value = ''; };
+  if (sampleLimitsP) sampleLimitsP.then(l => { imgLimit = l; });
+}
+let sampleLimitsP = null;
+async function runImprove() {
+  if (matBusy) return;
+  const extra = $('matText').value.trim();
+  if (mat.some(m => m.status === 'Lendo…')) return matMsg('Espere terminar de ler os arquivos.');
+  if (!mat.length && !extra) return matMsg('Envie um arquivo ou escreva um texto.');
+  const lim = imgLimit || (sampleLimitsP ? await sampleLimitsP : null);
+  const allowImg = !!(lim && lim.images);
+  let images = [];
+  mat.forEach(m => { if (m.blob) images.push(m.blob); (m.imgs || []).forEach(b => images.push(b)); });
+  const maxImg = typeof (lim && lim.images) === 'number' ? lim.images : (lim && lim.maxImages) || 8;
+  if (images.length && !allowImg) return matMsg('Esta sessão não aceita imagens. Remova as imagens ou cole o texto.');
+  if (images.length > maxImg) { images = images.slice(0, maxImg); }
+  const texts = mat.filter(m => m.text).map(m => '### ' + m.name + '\n' + m.text).join('\n\n').slice(0, 90000);
+  const imgNames = mat.filter(m => m.blob || (m.imgs && m.imgs.length)).map(m => m.name);
+  const improve = matMode === 'improve' && flow.nodes.length;
+  const base = aiPrompt(TYPES, FIELDS).split('\n');
+  const rules = base.slice(0, base.indexOf('Descrição do fluxo:')).join('\n');
+  const prompt = [
+    rules.replace('Transforme a descrição abaixo', improve ? 'Melhore o fluxo existente abaixo usando o material enviado e devolva o fluxo completo' : 'Crie um fluxo a partir do material enviado'),
+    '- Em cada node, inclua "icon" com a chave mais adequada desta lista: ' + Object.keys(ICONLIB).join(', ') + '.',
+    '- Em blocos trigger, message, question, human e output, preencha "chat" com falas reais no tom do material: "say" (até 3 mensagens curtas), "ask" (var, kind, error, retries) nas perguntas, e o texto dos botões em "reply" nas conexões.',
+    '- Use só o que o material sustenta. O que você assumir vai como premissa no "context".',
+    '- Inclua no topo "context": o briefing atualizado (contexto anterior + o que o material acrescenta), em até 1.500 caracteres.',
+    improve ? '- Mantenha o "id" dos blocos que continuarem existindo. Pode adicionar, remover, renomear e reconectar blocos.' : '',
+    '- Seja conciso nos campos para o JSON não ficar longo demais.',
+    '- Responda apenas com o JSON, sem comentários.',
+    '',
+    'Contexto atual do fluxo: ' + ((flow.meta && flow.meta.context) || '(vazio)'),
+    improve ? 'Fluxo atual (JSON):\n' + toExportJSON(flow) : 'Nome sugerido: ' + flow.name,
+    texts ? 'Material em texto:\n' + texts : '',
+    imgNames.length ? 'Também vão ' + images.length + ' imagem(ns) anexada(s), de: ' + imgNames.join(', ') + '. Leia o que estiver nelas (conversas, fluxos desenhados, regras).' : '',
+    extra ? 'Instruções da pessoa: ' + extra : '',
+  ].filter(Boolean).join('\n');
+  matBusy = true; $('matGo').disabled = true; matMsg('Lendo o material e desenhando o fluxo…');
+  try {
+    const opts = { modelTier: 'default', cache: false, onText: x => matMsg('Desenhando o fluxo… ' + Math.round(x.text.length / 100) * 100 + ' caracteres') };
+    if (images.length) opts.images = images;
+    const r = await SAMPLE(prompt, opts);
+    if (r.truncated) throw new Error('A resposta ficou longa demais e veio cortada. Tente com menos material ou peça um fluxo mais enxuto.');
+    const spec = parseImport(r.text, TYPES);
+    const names = mat.map(m => m.name).join(', ');
+    const from = (improve ? 'Atualizado' : 'Criado') + ' com material em ' + new Date().toLocaleDateString('pt-BR') + (names ? ' (' + names + ')' : '');
+    const ctx = (spec.meta && spec.meta.context) || [(flow.meta && flow.meta.context) || '', extra].filter(Boolean).join('\n\n');
+    closeModal();
+    if (improve) {
+      pushHist();
+      const old = {};
+      flow.nodes.forEach(n => { old[n.id] = n; });
+      const map = {};
+      const nodes = spec.nodes.map(sn => {
+        const keep = old[sn.id], id = keep ? keep.id : uid('n'); map[sn.id] = id;
+        const o = { id, type: TYPES[sn.type] ? sn.type : 'agent', label: sn.label, fields: sn.fields || {}, x: keep ? keep.x : 0, y: keep ? keep.y : 0, linear: keep ? keep.linear : null };
+        if (sn.chat) o.chat = sn.chat; if (sn.style) o.style = sn.style;
+        const ic = sn.icon || (keep && keep.icon); if (ic && ICONLIB[ic]) o.icon = ic;
+        if (keep && keep.iconImage) o.iconImage = keep.iconImage;
+        return o;
+      });
+      const edges = spec.edges.filter(e => map[e.from] && map[e.to]).map(e => { const o = { id: uid('e'), from: map[e.from], to: map[e.to], label: e.label || '' }; if (e.reply) o.reply = e.reply; if (e.when) o.when = e.when; return o; });
+      const added = nodes.filter(n => !old[n.id]).length, removed = flow.nodes.filter(n => !nodes.some(x => x.id === n.id)).length;
+      flow.nodes = nodes; flow.edges = edges;
+      flow.meta = Object.assign({}, flow.meta, spec.meta, { context: ctx, contextFrom: from });
+      flow.layoutPending = true; sel = { kind: null }; multi = new Set();
+      changed(); requestAnimationFrame(() => fit(0.6));
+      toast('Fluxo melhorado: ' + nodes.length + ' blocos (' + added + ' novos, ' + removed + ' removidos). Ctrl+Z desfaz.');
+    } else {
+      const nf = specToFlow(spec, spec.name || flow.name);
+      nf.meta = Object.assign({}, spec.meta, { context: ctx, contextFrom: from });
+      switchTo(nf, 'Fluxo criado a partir do material: ' + spec.nodes.length + ' blocos');
+    }
+  } catch (e) {
+    matMsg(e && e.code === 'rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco e tente de novo.' : e && e.code === 'not_granted' ? 'A IA não foi permitida nesta página.' : 'Não deu certo: ' + (e && e.message ? e.message : 'tente de novo com menos material.'));
+  } finally { matBusy = false; const g = $('matGo'); if (g) g.disabled = false; }
+}
 function aiPrompt(T, F) {
   const types = Object.keys(T).map(function (k) { return '- ' + k + ': ' + T[k].label + '. ' + T[k].hint; }).join('\n');
   const fields = F.map(function (f) { return '- ' + f.key + ': ' + f.label + (f.checkbox ? ' (true/false)' : ''); }).join('\n');
@@ -1082,9 +1407,14 @@ const ICONLIB = {
   report: ['Relatório', 'Saída', '<path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 16.5v-3M12 16.5v-6M15 16.5v-4"/>'],
   dashboard: ['Painel', 'Saída', '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9 9v11"/>'],
   flag: ['Concluído', 'Saída', '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
+  screen: ['Tela / interface', 'Pessoas', '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/>'],
+  plug: ['Servidor MCP', 'Dados', '<path d="M9 2.5v4.5M15 2.5v4.5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4.5"/>'],
+  puzzle: ['Tool de MCP', 'Ações', '<path d="M4 7.5h4.5a2.2 2.2 0 1 1 4.4 0H17v4.5a2.2 2.2 0 1 1 0 4.4V20H4z"/>'],
+  clip: ['Resource / anexo', 'Dados', '<path d="M15.5 7 9 13.5a2 2 0 0 0 3 3l7-7a4 4 0 0 0-6-6L5.5 11a6 6 0 0 0 9 9l4.5-4.5"/>'],
+  trace: ['Observabilidade', 'Segurança', '<path d="M3.5 20.5h17"/><path d="M4.5 16.5l4.5-6 4 3 6-7.5"/>'],
 };
 const ICON_GROUPS = ['Gatilhos', 'IA', 'Dados', 'Ações', 'Pessoas', 'Segurança', 'Saída'];
-const TYPE_ICON = { message: 'chat', question: 'form', trigger: 'bolt', agent: 'robot', llm: 'sparkle', tool: 'wrench', knowledge: 'book', memory: 'brain', router: 'fork', human: 'person', guardrail: 'shield', data: 'database', output: 'flag' };
+const TYPE_ICON = { ui: 'screen', skill: 'doc', mcp_server: 'plug', mcp_tool: 'puzzle', mcp_resource: 'clip', api: 'api', webhook: 'webhook', ingest: 'loader', retriever: 'search', observability: 'trace', message: 'chat', question: 'form', trigger: 'bolt', agent: 'robot', llm: 'sparkle', tool: 'wrench', knowledge: 'book', memory: 'brain', router: 'fork', human: 'person', guardrail: 'shield', data: 'database', output: 'flag' };
 // Sugestão pelo nome do bloco (primeiro) e pelo serviço (depois). A ordem importa: ações antes de objetos.
 const ICON_RULES = [
   [/aprov|validar|revisao humana/, 'approve'], [/atendimento humano|atendente|escal(a|ar)\b|transfer/, 'handoff'],
@@ -1137,6 +1467,16 @@ const ICON = {
   guardrail: '<path d="M8 1.5 13.5 3.5v4.2c0 3.3-2.4 5.6-5.5 6.8-3.1-1.2-5.5-3.5-5.5-6.8V3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m5.6 8 1.7 1.7L10.6 6.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   data: '<ellipse cx="8" cy="3.8" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 3.8v8.4c0 1.1 2.2 2 5 2s5-.9 5-2V3.8M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   output: '<path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8l5.5-5.5M9.5 2.5h4v4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  ui: '<rect x="2" y="2.5" width="12" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 14h4M8 11v3" stroke="currentColor" stroke-width="1.6"/>',
+  skill: '<path d="M3.5 2.5h7a2 2 0 0 1 2 2v9h-7a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 2.5v5l1.5-1 1.5 1v-5" fill="currentColor"/>',
+  mcp_server: '<path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11.5v3" stroke="currentColor" stroke-width="1.6"/>',
+  mcp_tool: '<path d="M2.5 5h3a1.5 1.5 0 1 1 3 0h3v3a1.5 1.5 0 1 1 0 3v2.5h-9z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  mcp_resource: '<path d="M10.5 5 6 9.5a1.4 1.4 0 0 0 2 2l5-5a2.8 2.8 0 0 0-4-4L4 7.5a4.2 4.2 0 0 0 6 6l3-3" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  api: '<path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4M9 3l-2 10" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  webhook: '<rect x="2" y="4" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m2.5 5 5.5 4 5.5-4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  ingest: '<path d="M8 1.5v7M5 5.5 8 8.5l3-3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 9.5v4h11v-4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  retriever: '<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10 10 3.5 3.5" stroke="currentColor" stroke-width="1.8"/>',
+  observability: '<path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.5"/><path d="M3 11l3-4 3 2 4-5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
 };
 function tile(n, cls) {
   const c = TYPES[n.type].color;
@@ -1222,7 +1562,7 @@ function worstIssue() {
   return m;
 }
 function renderCanvas() {
-  issuesCache = validate(flow, TYPES).concat(validateChat(flow)).sort((a, b) => SEV[a.sev].o - SEV[b.sev].o);
+  issuesCache = validate(flow, TYPES).concat(validateArch(flow), validateChat(flow)).sort((a, b) => SEV[a.sev].o - SEV[b.sev].o);
   $('empty').hidden = flow.nodes.length > 0;
   $('eAI').hidden = !SAMPLE;
   const worst = worstIssue();
@@ -1254,6 +1594,8 @@ function renderCanvas() {
   });
   world.innerHTML = html;
   world.querySelectorAll('.node').forEach(el => { sizes[el.dataset.id] = { w: el.offsetWidth, h: el.offsetHeight }; });
+  if (lanesOn() && !flow.layoutPending) world.insertAdjacentHTML('afterbegin', drawLanes());
+  const lz = $('zLanes'); if (lz) lz.classList.toggle('on', lanesOn());
   if (flow.layoutPending) { delete flow.layoutPending; autoLayout(false); return renderCanvas(); }
   drawEdges();
   applyView();
@@ -1287,7 +1629,52 @@ function drawEdges(tmp) {
   if (tmp) d += '<path class="edge tmp" d="M' + tmp.x1 + ' ' + tmp.y1 + ' L' + tmp.x2 + ' ' + tmp.y2 + '"/>';
   svg.innerHTML = d;
 }
+const lanesOn = () => !!(flow && flow.meta && flow.meta.lanes);
+const LANE_LABEL = 270, LANE_PAD = 64, LANE_GAP = 20;
+function laneLayout() {
+  const ids = flow.nodes.map(n => n.id);
+  const L = computeLayers(ids, flow.edges, flow.nodes.filter(n => n.type === 'trigger').map(n => n.id));
+  const col = {};
+  L.cols.forEach((c, ci) => c.forEach(id => { col[id] = ci; }));
+  const colW = mode === 'compact' ? 240 : 300, gap = mode === 'compact' ? 96 : 28, hOf = id => sizes[id] ? sizes[id].h : 110;
+  const bands = [];
+  let top = 0;
+  LANES.forEach((lane, li) => {
+    const mine = flow.nodes.filter(n => laneOf(n.type) === li);
+    const byCol = {};
+    mine.forEach(n => { (byCol[col[n.id]] = byCol[col[n.id]] || []).push(n); });
+    let inner = 0;
+    Object.keys(byCol).forEach(c => {
+      let y = top + LANE_PAD / 2 + 8;
+      byCol[c].forEach(n => { n.x = LANE_LABEL + Number(c) * colW; n.y = Math.round(y); y += hOf(n.id) + gap; });
+      inner = Math.max(inner, y - gap - top);
+    });
+    const h = mine.length ? Math.max(inner + LANE_PAD / 2, 120) : 84;
+    bands.push({ top, h });
+    top += h + LANE_GAP;
+  });
+  flow.meta = flow.meta || {};
+  flow.meta.laneBands = bands;
+}
+function drawLanes() {
+  if (!lanesOn()) return '';
+  const bands = (flow.meta.laneBands || []).map(b => Object.assign({}, b));
+  if (bands.length !== LANES.length) return '';
+  flow.nodes.forEach(n => { const b = bands[laneOf(n.type)], q = box(n); if (q.y < b.top + 8) { b.h += b.top + 8 - q.y; b.top = q.y - 8; } if (q.y + q.h > b.top + b.h - 8) b.h = q.y + q.h + 8 - b.top; });
+  const right = Math.max(LANE_LABEL + 600, ...flow.nodes.map(n => { const q = box(n); return q.x + q.w; })) + 60;
+  return bands.map((b, i) => '<div class="lane" style="top:' + b.top + 'px;width:' + right + 'px;height:' + b.h + 'px"><b>' + esc(LANES[i].name) + '</b><small>' + esc(LANES[i].sub) + '</small></div>').join('');
+}
+function setLanes(on) {
+  flow.meta = flow.meta || {};
+  pushHist();
+  flow.meta.lanes = on;
+  if (on) laneLayout(); else delete flow.meta.laneBands;
+  if (!on) autoLayout(false);
+  changed(); fit(0.45);
+  toast(on ? 'Modelo organizado em raias, do usuário à operação' : 'Raias desligadas');
+}
 function autoLayout(record) {
+  if (lanesOn()) { if (record) pushHist(); laneLayout(); if (record) { changed(); fit(0.45); } return; }
   if (record) pushHist();
   const ids = flow.nodes.map(n => n.id);
   const L = computeLayers(ids, flow.edges, flow.nodes.filter(n => n.type === 'trigger').map(n => n.id));
@@ -1300,10 +1687,12 @@ function autoLayout(record) {
 function fit(minK) {
   if (!flow.nodes.length) { view = { x: 40, y: 40, k: 1 }; return applyView(); }
   const bs = flow.nodes.map(box);
-  const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)) - 110;
-  const x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h)) + (mode === 'compact' ? 60 : 0);
+  let x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)) - 110;
+  let x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h)) + (mode === 'compact' ? 60 : 0);
   const W = stage.clientWidth, H = stage.clientHeight, pad = 40;
-  const lo = typeof minK === 'number' ? minK : 0.3;
+  let lo = typeof minK === 'number' ? minK : 0.3;
+  const lb = lanesOn() && flow.meta.laneBands;
+  if (lb && lb.length) { x0 = 0; y0 = Math.min(y0 + 110, lb[0].top) - 10; y1 = Math.max(y1, lb[lb.length - 1].top + lb[lb.length - 1].h) + 10; x1 += 60; lo = Math.min(lo, 0.34); }
   const k = Math.max(lo, Math.min(1.1, (W - pad * 2) / (x1 - x0), (H - pad * 2 - 40) / (y1 - y0)));
   const overflow = (x1 - x0) * k > W - pad * 2;
   view = { k, x: overflow ? pad - x0 * k : (W - (x1 - x0) * k) / 2 - x0 * k, y: (H - 40 - (y1 - y0) * k) / 2 - y0 * k };
@@ -1335,6 +1724,7 @@ function addNode(type) {
   else { x = (stage.clientWidth / 2 - view.x) / view.k - 118; y = (stage.clientHeight / 2 - view.y) / view.k - 60; }
   let guard = 0;
   while (flow.nodes.some(o => Math.abs(o.x - x) < 200 && Math.abs(o.y - y) < 110) && guard++ < 30) y += 130;
+  if (lanesOn() && flow.meta.laneBands) { const b = flow.meta.laneBands[laneOf(type)]; if (b) { y = b.top + LANE_PAD / 2 + 8; if (!from) x = Math.max(LANE_LABEL, x); guard = 0; while (flow.nodes.some(o => Math.abs(o.x - x) < 200 && Math.abs(o.y - y) < 110) && guard++ < 30) x += 300; } }
   const n = { id: uid('n'), type, label: TYPES[type].label, fields: {}, x: Math.round(x), y: Math.round(y), linear: null };
   flow.nodes.push(n);
   if (from) flow.edges.push({ id: uid('e'), from: from.id, to: n.id, label: '' });
@@ -1477,6 +1867,7 @@ document.addEventListener('keydown', ev => {
 });
 $('zIn').onclick = () => zoom(1.2); $('zOut').onclick = () => zoom(1 / 1.2); $('zFit').onclick = () => fit();
 $('zLay').onclick = () => autoLayout(true); $('zUndo').onclick = undo;
+$('zLanes').onclick = () => setLanes(!lanesOn());
 $('zMode').onclick = () => {
   mode = mode === 'compact' ? 'cards' : 'compact'; store.set('daf-mode', mode);
   renderCanvas(); autoLayout(true);
@@ -1536,6 +1927,8 @@ function flowForm() {
     '<div class="chips" style="margin-bottom:16px">' + counts.map(x => '<span class="chip">' + esc(TYPES[x[0]].label) + ' ' + x[1] + '</span>').join('') + '</div>' +
     '<label class="f"><span>Contexto do fluxo</span><textarea data-k="fctx" class="ctx" placeholder="O pedido ou briefing que originou o fluxo: objetivo, marca e tom, público, canal, regras de negócio, o que não pode acontecer…">' + esc((flow.meta && flow.meta.context) || '') + '</textarea></label>' +
     '<p class="muted" style="margin:-4px 0 16px;font-size:13px">' + ((flow.meta && flow.meta.contextFrom) ? esc(flow.meta.contextFrom) + '. ' : '') + 'A IA do teste de conversa segue este texto, e ele vai para o Markdown e para o Linear.</p>' +
+    '<div class="row" style="margin:-6px 0 16px"><button class="btn sm dark improve" data-act="improve"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7.2 9.6 8.8 8 13.4 6.4 8.8 2 7.2l4.4-1.6z"/></svg>' + (flow.nodes.length ? 'Melhorar com material' : 'Criar a partir de material') + '</button></div>' +
+    '<p class="muted" style="font-size:13px;margin:-4px 0 14px">Perfil: ' + esc(profileId() ? PROFILES[profileId()].name : 'não definido') + ' · <button class="linkbtn" data-act="profile">' + (profileId() ? 'trocar' : 'definir') + '</button>' + (lanesOn() ? ' · Raias ligadas' : '') + '</p>' +
     '<details class="more"><summary>Como usar</summary><p class="muted" style="margin-top:8px">Cada bloco ganha um ícone pelo nome e pelo serviço; troque ou envie o seu nas Propriedades do bloco. O botão de grade no canto alterna para a visão por ícones. Clique num bloco para documentar com as lentes de Produto, Design, Dados e Engenharia. Arraste do círculo à direita de um bloco até outro para conectar; clique numa seta para dar um rótulo à condição. Os ícones à direita abrem Revisar (riscos de desenho), Exportar (especificação para o time e importação), Linear e Testar conversa.</p>' +
     '</details><details class="more"><summary>Atalhos do canvas</summary>' + SHORTCUTS.replace('<h4>Atalhos do canvas</h4>', '') + '</details>' +
     '<div class="row" style="margin-top:14px"><button class="btn sm" data-act="layout">Organizar</button><button class="btn sm" data-act="fit">Ajustar à tela</button></div>';
@@ -1656,6 +2049,8 @@ pb.addEventListener('click', async ev => {
   if (a === 'del') removeSel();
   else if (a === 'mdup') { if (copySel(true)) pasteSel(); }
   else if (a === 'mchain') chainSel();
+  else if (a === 'improve') openImprove();
+  else if (a === 'profile') openProfile(false);
   else if (a === 'layout') autoLayout(true);
   else if (a === 'fit') fit();
   else if (a === 'flip') { pushHist(); const e = edgeById(sel.id); const t = e.from; e.from = e.to; e.to = t; changed(); }
@@ -1710,8 +2105,8 @@ function newFlowModal() {
     '<label class="f"><span>Contexto (opcional)</span><textarea id="nfCtx" placeholder="Objetivo, marca, público, canal e regras. Fica nas propriedades do fluxo e orienta a IA do teste."></textarea></label>' +
     '<h4>Como começar</h4><div class="starts">' +
     '<button class="start main" data-start="blank"><b>Em branco</b><small>Canvas vazio. Enter no campo de nome também cria.</small></button>' +
-    (SAMPLE ? '<button class="start" data-start="ai"><b>Gerar com IA</b><small>Descreva o sistema e receba um rascunho documentado.</small></button>' : '') +
-    Object.keys(TEMPLATES).map(id => '<button class="start" data-start="tpl:' + id + '"><b>' + esc(TEMPLATES[id].name) + '</b><small>Template · ' + TEMPLATES[id].nodes.length + ' blocos</small></button>').join('') +
+    (SAMPLE ? '<button class="start" data-start="ai"><b>Modelar com IA</b><small>MCP, API, RAG, harness ou conversa, em raias e de ponta a ponta.</small></button>' : '') +
+    tplOrder().map(id => '<button class="start" data-start="tpl:' + id + '"><b>' + esc(TEMPLATES[id].name) + '</b><small>Template · ' + TEMPLATES[id].nodes.length + ' blocos</small></button>').join('') +
     '<button class="start" data-start="import"><b>Importar arquivo JSON</b><small>Envie o .json, ou arraste o arquivo no canvas.</small></button>' +
     '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" data-close>Cancelar</button></div>');
   setTimeout(() => { const i = $('nfName'); if (i) i.focus(); }, 50);
@@ -1724,7 +2119,7 @@ function startNew(kind) {
   const ctxIn = $('nfCtx') ? $('nfCtx').value.trim() : '', meta = ctxIn ? { context: ctxIn, contextFrom: 'Escrito ao criar o fluxo' } : {};
   if (kind === 'blank') return switchTo({ id: uid('f'), name: nm || 'Novo fluxo', nodes: [], edges: [], linear: null, meta }, 'Fluxo em branco criado');
   const t = TEMPLATES[kind.slice(4)];
-  if (t) { const f = specToFlow(t, nm || t.name); f.meta = meta; switchTo(f, 'Template aberto'); }
+  if (t) { const f = specToFlow(t, nm || t.name); f.meta = Object.assign({}, t.meta || {}, meta); switchTo(f, f.meta.lanes ? 'Template aberto em raias, do usuário à operação' : 'Template aberto'); }
 }
 $('bNew').onclick = newFlowModal;
 $('modal').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'nfName') { ev.preventDefault(); startNew('blank'); } });
@@ -1836,8 +2231,13 @@ $('modal').addEventListener('click', async ev => {
     try { await DB.collection('data/users/' + UID).doc(d.dataset.delflow).delete(); closeModal(); openFlow({ id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null }); toast('Fluxo excluído'); } catch (e) { toast('Não foi possível excluir agora'); }
     return;
   }
+  const rm = ev.target.closest('[data-rm]'); if (rm) { mat = mat.filter(m => m.id !== rm.dataset.rm); renderMat(); return; }
+  const md = ev.target.closest('#matSeg [data-mode]'); if (md) { matMode = md.dataset.mode; document.querySelectorAll('#matSeg [data-mode]').forEach(b => b.classList.toggle('on', b === md)); $('matGo').textContent = matMode === 'improve' ? 'Melhorar fluxo' : 'Recriar fluxo'; return; }
+  if (ev.target.closest('#matGo')) { runImprove(); return; }
   const st = ev.target.closest('[data-start]'); if (st) { startNew(st.dataset.start); return; }
   const ex = ev.target.closest('[data-ex]'); if (ex) { $('aiIn').value = ex.dataset.ex; return; }
+  const uc = ev.target.closest('[data-uc]'); if (uc) { aiUC = uc.dataset.uc; document.querySelectorAll('[data-uc]').forEach(b => b.classList.toggle('on', b === uc)); $('aiEx').innerHTML = ucEx(); return; }
+  const pf = ev.target.closest('[data-prof]'); if (pf) { setProfile(pf.dataset.prof); return; }
   if (ev.target.closest('#aiGo')) generate();
 });
 
@@ -1858,11 +2258,50 @@ async function saveNow() {
 }
 
 // ---------------------------------------------------------------- IA
+const PROFILES = {
+  product: { name: 'Product builder', sub: 'PM ou AI PM: oportunidade, jornada e escopo', uc: 'mixed', tpl: ['harness-rag', 'mcp-crm'] },
+  ai: { name: 'AI builder', sub: 'Engenharia de agentes, harness, evals', uc: 'harness', tpl: ['harness-rag', 'mcp-crm'] },
+  fde: { name: 'FDE ou solutions', sub: 'Integra a IA nos sistemas do cliente', uc: 'mcp', tpl: ['mcp-crm', 'harness-rag'] },
+  design: { name: 'Design builder', sub: 'Conversas, telas e pontos de contato', uc: 'conv', tpl: [] },
+  lead: { name: 'Liderança e negócio', sub: 'Visão do sistema, riscos e métricas', uc: 'mixed', tpl: ['harness-rag', 'mcp-crm'] },
+};
+const USECASES = {
+  mixed: { name: 'Ponta a ponta', ex: ['Assistente de suporte que lê pedidos por MCP, responde com base na política e pede aprovação para reembolsar', 'Copiloto de vendas no Slack que consulta o CRM e sugere a próxima ação'],
+    rule: 'Modele o sistema de ponta a ponta, do ponto de contato do usuário até a operação: canais e telas (ui), conversa (message, question, human), orquestração (agent, llm, skill, memory, router), ferramentas (mcp_server, mcp_tool, api, webhook, tool), conhecimento (knowledge, ingest, retriever, data) e operação (guardrail, observability).' },
+  harness: { name: 'Harness de agente', ex: ['Agente de pesquisa que planeja, chama subagentes de busca e entrega um relatório revisado', 'Agente de operações que investiga alertas e propõe correções com aprovação'],
+    rule: 'Modele o harness do agente: agente principal e subagentes, skills que ele carrega, memória e janela de contexto, ferramentas, aprovação humana antes de ações sensíveis, guardrails, evals (campo evals) e observabilidade, além dos pontos de contato do usuário (ui, human).' },
+  rag: { name: 'RAG', ex: ['Assistente que responde dúvidas sobre contratos citando cláusula e versão', 'Busca de conhecimento interno para o time de suporte com documentos do Confluence'],
+    rule: 'Modele o RAG completo: fontes (knowledge), ingestão com chunking e embeddings (ingest, campo chunking), índice, busca e rerank (retriever) com um caminho explícito para “nada encontrado”, geração com citação (llm), guardrail de fidelidade, evals de qualidade e a atualização do índice (um trigger de agendamento).' },
+  mcp: { name: 'Servidor MCP', ex: ['Servidor MCP do ERP para agentes consultarem estoque e criarem pedidos', 'Servidor MCP do Jira para o agente abrir e priorizar tickets'],
+    rule: 'Modele o servidor MCP: o servidor (mcp_server) com autenticação e escopos (campo auth), cada tool (mcp_tool) com endpoint, inputs, outputs, errors e sensitive, os resources e prompts (mcp_resource), as APIs dos sistemas por trás (api) e o agente que consome. Toda tool que escreve ou apaga é sensitive e tem um human ou guardrail imediatamente antes.' },
+  api: { name: 'APIs e eventos', ex: ['Pipeline que recebe pedidos por webhook, classifica com IA e chama a API de logística', 'Integração que sincroniza leads do formulário com o CRM e o WhatsApp'],
+    rule: 'Modele as integrações: endpoints (api) com endpoint, auth e errors, webhooks e eventos (webhook), filas e retentativas, a IA que decide no meio e os pontos de contato afetados (ui, message).' },
+  conv: { name: 'Conversa', ex: ['Cadastro de lead no WhatsApp com validação de e-mail e passagem para vendas', 'Atendimento de segunda via de boleto com confirmação de CPF'],
+    rule: 'Modele a conversa: message (o bot fala) e question (o bot pergunta), com o objeto chat (say, ask com var, kind e error) e botões no campo reply das conexões, condições when (valido, invalido, esgotou) e passagem para humano.' },
+};
+const profileId = () => { const p = store.get('daf-profile'); return p && PROFILES[p.id] ? p.id : null; };
+let aiUC = (PROFILES[profileId()] || {}).uc || 'mixed';
+function tplOrder() { const pref = (PROFILES[profileId()] || {}).tpl || []; return pref.concat(Object.keys(TEMPLATES).filter(k => pref.indexOf(k) < 0)); }
+function openProfile(first) {
+  const cur = profileId();
+  modal('<h3>' + (first ? 'Boas-vindas ao FlowDrawAI' : 'Seu perfil') + '</h3><p class="muted">Como você vai usar? Isso só ajusta o ponto de partida: o tipo de modelagem que a IA propõe e os templates que aparecem primeiro.</p>' +
+    '<div class="prof">' + Object.keys(PROFILES).map(k => '<button data-prof="' + k + '"' + (k === cur ? ' style="border-color:var(--ink)"' : '') + '><b>' + esc(PROFILES[k].name) + '</b><small>' + esc(PROFILES[k].sub) + '</small></button>').join('') + '</div>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-prof="skip">' + (first ? 'Pular' : 'Cancelar') + '</button></div>');
+}
+function setProfile(id) {
+  if (id === 'skip') { if (!store.get('daf-profile')) store.set('daf-profile', { id: null, at: Date.now() }); closeModal(); return; }
+  store.set('daf-profile', { id, at: Date.now() });
+  aiUC = PROFILES[id].uc;
+  closeModal(); renderPanel();
+  toast('Perfil: ' + PROFILES[id].name + '. A geração começa por ' + USECASES[aiUC].name);
+}
+function ucRow() { return '<div class="uc" role="group" aria-label="O que você quer modelar">' + Object.keys(USECASES).map(k => '<button data-uc="' + k + '" class="' + (k === aiUC ? 'on' : '') + '">' + esc(USECASES[k].name) + '</button>').join('') + '</div>'; }
+function ucEx() { return USECASES[aiUC].ex.map(x => '<button data-ex="' + esc(x) + '">' + esc(x) + '</button>').join(''); }
 function openAI() {
-  modal('<h3>Gerar fluxo com IA</h3><p class="muted">Descreva o sistema: quem usa, o que dispara, que decisões existem, que dados e ações entram. O Claude desenha um primeiro rascunho documentado.</p>' +
-    '<div class="ex">' + ['Triagem de currículos com aprovação do RH antes de qualquer contato', 'Copiloto de vendas que lê o CRM e sugere a próxima ação', 'Onboarding de clientes B2B com checagem de documentos'].map(x => '<button data-ex="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+  modal('<h3>Modelar com IA</h3><p class="muted">Escolha o que modelar e descreva o contexto: quem usa, onde, que sistemas e dados entram, o que não pode acontecer. O Claude desenha o modelo de ponta a ponta, em raias, com os pontos de contato do usuário.</p>' +
+    ucRow() + '<div class="ex" id="aiEx">' + ucEx() + '</div>' +
     '<textarea id="aiIn" style="min-height:130px" placeholder="ex.: Um agente que responde dúvidas de colaboradores sobre benefícios usando as políticas internas, e escala para o RH quando o caso envolve dados pessoais."></textarea>' +
-    '<p class="muted" id="aiMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Cancelar</button><button class="btn sm dark" id="aiGo">Gerar fluxo</button></div>');
+    '<p class="muted" id="aiMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn sm" data-close>Cancelar</button><button class="btn sm dark" id="aiGo">Gerar modelo</button></div>');
   setTimeout(() => $('aiIn').focus(), 50);
 }
 $('bAI').onclick = openAI;
@@ -1873,10 +2312,10 @@ async function generate() {
   if (aiBusy) return;
   aiBusy = true; $('aiGo').disabled = true; $('aiMsg').textContent = 'Desenhando o fluxo…';
   try {
-    const prompt = aiPrompt(TYPES, FIELDS).replace('- Responda apenas com o JSON, sem comentários.', '- Em cada node, inclua "icon" com a chave mais adequada desta lista: ' + Object.keys(ICONLIB).join(', ') + '. Preencha fields.service com o serviço ou integração quando fizer sentido (ex.: WhatsApp, Google Drive, Pinecone).\n- Responda apenas com o JSON, sem comentários.').replace('<descreva aqui o sistema, os usuários, os dados e as decisões>', desc);
+    const prompt = aiPrompt(TYPES, FIELDS).replace('- Responda apenas com o JSON, sem comentários.', '- ' + USECASES[aiUC].rule + '\n- Inclua pelo menos um ponto de contato do usuário (trigger e ui, message ou human) e diga em fields.ux o que a pessoa vê ou faz.\n- Preencha evals nos agentes e guardrails, e errors nas tools e APIs, quando fizer sentido.\n- Em cada node, inclua "icon" com a chave mais adequada desta lista: ' + Object.keys(ICONLIB).join(', ') + '. Preencha fields.service com o serviço ou integração quando fizer sentido (ex.: WhatsApp, Google Drive, Pinecone).\n- Responda apenas com o JSON, sem comentários.').replace('<descreva aqui o sistema, os usuários, os dados e as decisões>', desc);
     const r = await SAMPLE(prompt, { modelTier: 'default', onText: x => { $('aiMsg').textContent = 'Desenhando o fluxo… ' + Math.round(x.text.length / 100) * 100 + ' caracteres'; } });
     const spec = parseImport(r.text, TYPES);
-    spec.meta = Object.assign({}, spec.meta, { context: desc, contextFrom: 'Gerado com IA em ' + new Date().toLocaleDateString('pt-BR') + ' a partir deste texto' });
+    spec.meta = Object.assign({}, spec.meta, { context: desc, contextFrom: 'Gerado com IA (' + USECASES[aiUC].name + ') em ' + new Date().toLocaleDateString('pt-BR') + ' a partir deste texto', usecase: aiUC, lanes: aiUC !== 'conv' });
     closeModal(); switchTo(specToFlow(spec), 'Rascunho gerado com ' + spec.nodes.length + ' blocos. Revise na aba Revisar');
   } catch (e) {
     $('aiMsg').textContent = e && e.code === 'rate_limited' ? 'Muitas gerações seguidas. Espere um pouco e tente de novo.' : e && e.code === 'not_granted' ? 'A geração com IA não foi permitida nesta página.' : 'Não consegui gerar um fluxo válido: ' + (e && e.message ? e.message : 'tente reformular a descrição.');
@@ -1994,7 +2433,7 @@ async function linearSync(btn) {
 }
 
 // ---------------------------------------------------------------- início
-$('palette').innerHTML = Object.keys(TYPES).map(k => '<button class="pi" data-add="' + k + '" title="' + esc(TYPES[k].label + ': ' + TYPES[k].hint) + '" aria-label="Adicionar ' + esc(TYPES[k].label) + '">' + icon(k) + '<span>' + esc(TYPES[k].label) + '</span></button>').join('');
+$('palette').innerHTML = PAL_GROUPS.map(g => '<h5 class="pg">' + esc(g[0]) + '</h5>' + g[1].map(k => '<button class="pi" data-add="' + k + '" title="' + esc(TYPES[k].label + ': ' + TYPES[k].hint) + '" aria-label="Adicionar ' + esc(TYPES[k].label) + '">' + icon(k) + '<span>' + esc(TYPES[k].label) + '</span></button>').join('')).join('');
 const appEl = document.querySelector('.app');
 function setPal(min) {
   appEl.classList.toggle('palmin', min);
@@ -2011,9 +2450,10 @@ else { flow = { id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: 
 $('fname').textContent = flow.name;
 renderCanvas(); renderPanel();
 requestAnimationFrame(() => fit(0.7));
+if (!store.get('daf-profile') && !flow.nodes.length) setTimeout(() => openProfile(true), 400);
 new ResizeObserver(() => { if (!drag) applyView(); }).observe(stage);
 
-use('sample').then(s => { if (s) { SAMPLE = s; $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
+use('sample').then(s => { if (s) { SAMPLE = s; sampleLimitsP = typeof s.limits === 'function' ? Promise.resolve().then(() => s.limits()).catch(() => null) : Promise.resolve(null); if (tab === 'edit' && !sel.kind) renderPanel(); $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
 use('mcp').then(m => { if (m) { MCP = m; if (tab === 'export' || tab === 'linear') renderPanel(); } });
 Promise.all([use('db'), use('user')]).then(async ([db, user]) => {
   if (!db || !user) return;
