@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlowDrawAI · Desenhe o sistema de IA antes de construí-lo</title>
-<meta name="description" content="FlowDrawAI modela MCPs, APIs, RAG e harness de agentes de ponta a ponta, com cada ponto de contato do usuário. Você descreve, a IA desenha, o time inteiro entende.">
+<meta name="description" content="FlowDrawAI é gratuito: modele MCPs, APIs, RAG e harness de agentes de ponta a ponta, com IA. Use, leve para o seu time e passe adiante.">
 <meta property="og:title" content="FlowDrawAI · Desenhe o sistema de IA antes de construí-lo">
-<meta property="og:description" content="Modelagem visual de MCPs, APIs, RAG e harness de agentes, de ponta a ponta, com IA.">
+<meta property="og:description" content="Gratuito para a comunidade: modelagem visual de MCPs, APIs, RAG e harness de agentes, com IA.">
 <meta property="og:image" content="/sobre/og.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0A0D14;--bg2:#0F131C;--card:#141925;--line:#232A3A;--ink:#EEF1F6;--slate:#9AA4B5;--dim:#6B7486;
@@ -29,7 +29,7 @@ a{color:inherit}
 img{max-width:100%;display:block}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 12.5px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:400 10.5px/1.4 'Press Start 2P',monospace;letter-spacing:.02em;text-transform:uppercase;color:var(--accent2)}
 .eyebrow::before{content:'';width:18px;height:2px;border-radius:2px;background:var(--accent)}
 h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0}
 h2{font-size:clamp(30px,4vw,46px);font-weight:800;margin:14px 0 16px}
@@ -66,27 +66,28 @@ section{padding:110px 0}
 .trust span{display:inline-flex;align-items:center;gap:7px}
 .trust span::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent)}
 
-.stage{position:relative;width:100%;max-width:600px;aspect-ratio:600/640;margin-left:auto}
-.stage svg.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.stage .glow{position:absolute;left:50%;top:56%;width:84%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(255 122 26/.32),rgb(255 122 26/.06) 55%,transparent 70%);filter:blur(6px)}
-.stage .portrait{position:absolute;left:8%;bottom:0;width:84%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.stage .portrait img{width:100%;height:auto;filter:drop-shadow(0 30px 40px rgb(0 0 0/.45))}
-.stage .portrait .robo{position:absolute;inset:0;clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 18px rgb(0 220 255/.35))}
-.stage .scan{position:absolute;left:-4%;right:-4%;top:0;height:2px;background:#7DF3FF;box-shadow:0 0 12px 2px #22D3EE,0 0 40px 6px rgb(34 211 238/.45);opacity:0;pointer-events:none}
-.stage .scan::before{content:'';position:absolute;left:0;right:0;bottom:2px;height:70px;background:linear-gradient(to top,rgb(34 211 238/.22),transparent)}
-.signature b{font-weight:500;color:#7DF3FF}
-.chip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;background:rgb(20 25 37/.88);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 12px 30px rgb(0 0 0/.35);white-space:nowrap;will-change:transform}
-.chip i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
-.chip i svg{width:17px;height:17px}
-.chip b{display:block;font-size:13.5px;font-weight:700}
-.chip small{display:block;font:500 11px/1.2 'JetBrains Mono',monospace;color:var(--slate)}
-.signature{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgb(10 13 20/.8);border:1px solid var(--line);font:500 12px/1 'JetBrains Mono',monospace;color:var(--accent2);white-space:nowrap}
+.demo{position:relative;width:100%;max-width:640px;margin-left:auto;border-radius:20px;background:linear-gradient(180deg,#121724,#0D111A);border:1px solid var(--line);box-shadow:0 40px 80px rgb(0 0 0/.45);overflow:hidden}
+.demo .bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:rgb(255 255 255/.015)}
+.demo .bar i{width:10px;height:10px;border-radius:50%;background:#2A3246}
+.demo .bar span{margin-left:10px;font:500 12px 'JetBrains Mono',monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo .prompt{display:flex;align-items:center;gap:10px;margin:14px 14px 0;padding:10px 12px;border-radius:12px;background:#0A0D14;border:1px solid var(--line);font-size:13.5px;color:var(--ink);min-height:42px}
+.demo .prompt b{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:var(--accent);color:#1A0D02;font-size:12px;font-weight:800}
+.demo .prompt .typed{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo .prompt .caret{display:inline-block;flex:none;width:2px;height:16px;background:var(--accent2);margin-left:-8px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.demowrap{margin-top:28px}.demowrap .demo{margin:0 auto;max-width:820px}
+.knight{position:relative;width:100%;max-width:540px;margin-left:auto;aspect-ratio:1}
+.knight canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.bubble{position:absolute;left:-10%;top:-1%;max-width:250px;padding:14px 16px;background:#F4F4FA;color:#15121E;font:400 11px/1.7 'Press Start 2P',monospace;box-shadow:0 -4px 0 0 #15121E,0 4px 0 0 #15121E,-4px 0 0 0 #15121E,4px 0 0 0 #15121E,0 8px 0 0 rgb(0 0 0/.35);transition:opacity .25s}
+.bubble::after{content:'';position:absolute;right:28px;bottom:-16px;width:12px;height:12px;background:#F4F4FA;box-shadow:4px 4px 0 0 #15121E,0 4px 0 0 #15121E,4px 0 0 0 #15121E}
+@media (max-width:900px){.knight{margin:10px auto 0;max-width:420px}.bubble{left:0;top:0;font-size:9.5px;max-width:200px}}
+.demo svg{display:block;width:100%;height:auto;margin-top:6px}
+.demo .status{position:absolute;right:14px;bottom:12px;padding:6px 11px;border-radius:999px;background:rgb(10 13 20/.85);border:1px solid var(--line);font:500 11.5px 'JetBrains Mono',monospace;color:var(--accent2)}
 @media (max-width:900px){
   .hero{min-height:0;padding-top:100px}
   .hero .grid{grid-template-columns:1fr}
-  .stage{margin:10px auto 0;max-width:460px;width:calc(100% - 80px)}
-  .signature{bottom:-5%}
-  .chip{padding:7px 10px 7px 7px;gap:7px}.chip i{width:26px;height:26px}.chip b{font-size:12px}.chip small{display:none}
+  .demo{margin:14px auto 0}
+  .demo .status{display:none}
 }
 
 /* dor */
@@ -180,6 +181,14 @@ pre.code{margin:0;background:#0C1018;border:1px solid var(--line);border-radius:
 .pix .soon{display:grid;place-items:center;width:220px;height:220px;margin:0 auto;border-radius:14px;border:2px dashed #C9CED6;color:#5B6573;font-size:14px;font-weight:600;padding:20px}
 @media (max-width:820px){.support{grid-template-columns:1fr;padding:28px}.pix{margin:0 auto}}
 
+/* compartilhe */
+.share{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
+.share h3{font-size:19px;margin:0 0 16px}
+.sbtns{display:flex;flex-wrap:wrap;gap:10px}
+.sbtns .btn{height:46px;font-size:14.5px;padding:0 18px;cursor:pointer;font-family:inherit}
+.share .muted2{color:var(--slate);font-size:14.5px;margin:18px 0 0}
+.share textarea{width:100%;resize:vertical;background:#0A0D14;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;font:14.5px/1.55 Manrope,sans-serif}
+@media (max-width:860px){.share{grid-template-columns:1fr}}
 /* quem criou */
 .about{display:grid;grid-template-columns:280px 1fr;gap:44px;align-items:center}
 .about .ph{position:relative;width:280px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 60%,rgb(255 122 26/.28),var(--card) 70%);border:1px solid var(--line);overflow:hidden}
@@ -214,7 +223,7 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
       <li><a href="#como">Como funciona</a></li>
       <li><a href="#casos">Casos de uso</a></li>
       <li><a href="#tecnico">Por dentro</a></li>
-      <li><a href="#apoie">Apoie</a></li>
+      <li><a href="#compartilhe">Compartilhe</a></li>
     </ul>
     <a class="btn primary" href="/">Abrir o app</a>
   </div>
@@ -224,30 +233,19 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
 <section class="hero">
   <div class="wrap grid">
     <div>
-      <span class="eyebrow h-in">Modelagem visual de sistemas de IA</span>
+      <span class="eyebrow h-in">Gratuito · feito para a comunidade de IA</span>
       <h1 class="h-in">Desenhe o sistema de IA <em>antes de construí-lo.</em></h1>
-      <p class="lead h-in">O FlowDrawAI transforma contexto em arquitetura. Ele modela MCPs, APIs, RAG e harness de agentes de ponta a ponta, com cada ponto de contato do usuário. Você descreve, a IA desenha, e o time inteiro entende o mesmo sistema.</p>
+      <p class="lead h-in">O FlowDrawAI transforma contexto em arquitetura: modela MCPs, APIs, RAG e harness de agentes de ponta a ponta, com cada ponto de contato do usuário. É um presente para quem constrói com IA. Use de graça, leve para o seu time e passe adiante.</p>
       <div class="ctas h-in">
-        <a class="btn primary" href="/">Modelar meu primeiro sistema <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn ghost" href="#como">Ver como funciona</a>
+        <a class="btn primary" href="/">Usar agora, de graça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#compartilhe">Compartilhar</a>
       </div>
-      <div class="trust h-in"><span>Grátis</span><span>Sem cadastro</span><span>Exporta Markdown, Mermaid e JSON</span></div>
+      <div class="trust h-in"><span>100% gratuito</span><span>Sem cadastro</span><span>Código aberto no GitHub</span></div>
     </div>
 
-    <div class="stage" id="stage" aria-hidden="true">
-      <div class="glow"></div>
-      <svg class="links" viewBox="0 0 600 640" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF7A1A"/><stop offset="1" stop-color="#FFB070"/></linearGradient>
-        </defs>
-        <circle class="ring" cx="300" cy="330" r="236" fill="none" stroke="#2A3246" stroke-width="1.2" stroke-dasharray="3 9"/>
-        <circle class="ring2" cx="300" cy="330" r="282" fill="none" stroke="#1E2434" stroke-width="1"/>
-        <g id="paths"></g>
-        <g id="dots"></g>
-      </svg>
-      <div class="portrait" id="portrait"><img src="foto.webp" alt="" width="800" height="800" fetchpriority="high"><img class="robo" id="robo" src="foto-robo.webp" alt="" width="800" height="800"><span class="scan" id="scan"></span></div>
-      <div id="chips"></div>
-      <div class="signature" id="sig">criado por uma AI PM</div>
+    <div class="knight h-in" aria-label="Mascote do FlowDrawAI: um gatinho cavaleiro em pixel art, guardião da arquitetura">
+      <canvas id="knight" width="84" height="84"></canvas>
+      <div class="bubble" id="bubble" aria-live="polite">Desenhe antes de construir!</div>
     </div>
   </div>
 </section>
@@ -274,6 +272,14 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
       <div class="step reveal"><h3>Descreva o contexto</h3><p>Escolha o que modelar (MCP, API, RAG, harness ou conversa) e escreva o pedido. Também dá para mandar PDF, print ou texto.</p></div>
       <div class="step reveal"><h3>A IA modela de ponta a ponta</h3><p>O modelo já nasce em seis raias, do usuário à operação, com endpoints, autenticação, erros e evals preenchidos.</p></div>
       <div class="step reveal"><h3>Revise, teste e entregue</h3><p>A revisão aponta riscos de arquitetura, o Testar fluxo percorre o processo etapa por etapa e a exportação leva tudo ao time.</p></div>
+    </div>
+    <div class="demowrap reveal">
+    <div class="demo" aria-label="Demonstração: o FlowDrawAI monta um modelo de servidor MCP em raias">
+      <div class="bar"><i></i><i></i><i></i><span>FlowDrawAI · Servidor MCP de CRM</span></div>
+      <div class="prompt"><b>✦ Modelar com IA</b><span class="typed" id="typed"></span><span class="caret"></span></div>
+      <svg id="demo" viewBox="0 0 720 420" aria-hidden="true"></svg>
+      <span class="status" id="dstatus">gerando o modelo…</span>
+    </div>
     </div>
   </div>
 </section>
@@ -371,13 +377,38 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
   </div>
 </section>
 
+<section id="compartilhe" style="padding-top:40px">
+  <div class="wrap">
+    <span class="eyebrow reveal">Passe adiante</span>
+    <h2 class="reveal">O FlowDrawAI é de graça.<br>O melhor apoio é compartilhar.</h2>
+    <p class="lead reveal">Conhece alguém que constrói agentes, MCPs ou RAG? Mande o link. Quanto mais gente modelando antes de codar, melhores ficam os produtos de IA.</p>
+    <div class="share">
+      <div class="card reveal">
+        <h3>Compartilhe em um clique</h3>
+        <div class="sbtns">
+          <a class="btn ghost" id="shLinkedin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.02-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z"/></svg>LinkedIn</a>
+          <a class="btn ghost" id="shWhats" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a>
+          <a class="btn ghost" id="shX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></svg>X</a>
+          <button class="btn ghost" id="shCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copiar link</span></button>
+        </div>
+        <p class="muted2">Ou dê uma estrela no <a href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">GitHub</a>: o código é aberto.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Um post pronto para o LinkedIn</h3>
+        <textarea id="post" rows="8" readonly aria-label="Texto sugerido para compartilhar"></textarea>
+        <button class="btn primary" id="postCopy" type="button" style="margin-top:12px;font-family:inherit;cursor:pointer">Copiar o texto</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="apoie" style="padding-top:40px">
   <div class="wrap">
     <div class="support reveal">
       <div>
-        <span class="eyebrow">Apoie o projeto</span>
-        <h2>Te poupou uma reunião? Apoie com R$ 1.</h2>
-        <p class="lead">O FlowDrawAI é gratuito e independente. Cada apoio ajuda a manter o projeto no ar e a priorizar o que vem a seguir. Aponte a câmera do celular para o QR Code ou copie o código Pix.</p>
+        <span class="eyebrow">Apoio opcional</span>
+        <h2>Quer ir além? Um café de R$ 1.</h2>
+        <p class="lead">O FlowDrawAI continua gratuito para todo mundo. Se ele te poupou uma reunião e você quiser ajudar a mantê-lo no ar, aponte a câmera do celular para o QR Code ou copie o código Pix.</p>
       </div>
       <div class="pix" id="pix">
         <div class="qr" id="qr"><div class="soon">O QR Code do Pix aparece aqui assim que a chave for configurada.</div></div>
@@ -389,23 +420,11 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
   </div>
 </section>
 
-<section id="quem" style="padding-top:40px">
-  <div class="wrap about">
-    <div class="ph reveal"><img src="foto-sm.webp" alt="Foto da criadora do FlowDrawAI" width="420" height="420" loading="lazy"></div>
-    <div>
-      <span class="eyebrow reveal">Quem está por trás</span>
-      <blockquote class="reveal">"Passo os dias entre produto, engenharia e design desenhando sistemas de IA. O FlowDrawAI nasceu da minha própria dor: eu precisava de um lugar para ver o sistema inteiro antes de construí-lo."</blockquote>
-      <p class="reveal">Sou AI PM e construí o FlowDrawAI para quem cria produtos com agentes: product builders, AI builders, FDEs, designers e lideranças que precisam falar a mesma língua sobre o mesmo sistema.</p>
-      <div class="ctas reveal" style="margin-top:20px"><a class="btn ghost" href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">Código no GitHub</a></div>
-    </div>
-  </div>
-</section>
-
 <section class="final" style="padding-top:40px">
   <div class="wrap">
     <h2 class="reveal">Seu próximo agente começa no desenho.</h2>
     <p class="lead reveal">Descreva o sistema e veja o modelo nascer, do usuário à operação.</p>
-    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="/">Abrir o FlowDrawAI</a></div>
+    <div class="ctas reveal" style="justify-content:center"><a class="btn primary" href="/">Usar agora, de graça</a><a class="btn ghost" href="#compartilhe">Compartilhar</a></div>
   </div>
 </section>
 </main>
@@ -413,7 +432,7 @@ footer a{color:var(--slate);text-decoration:none;margin-left:18px}footer a:hover
 <footer>
   <div class="wrap">
     <span>FlowDrawAI · modelagem visual de sistemas de IA</span>
-    <span><a href="/">Abrir o app</a><a href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">GitHub</a><a href="#apoie">Apoie</a></span>
+    <span><a href="/">Abrir o app</a><a href="https://github.com/smarjorie/FlowDrawAI" target="_blank" rel="noopener">GitHub</a><a href="#compartilhe">Compartilhe</a></span>
   </div>
 </footer>
 
@@ -434,121 +453,86 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
   const onScroll = () => nav.classList.toggle('solid', scrollY > 20);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // ------------------------------------------------------------------ herói: foto + blocos ligados por fluxo
-  const ICON = {
-    mcp: '<path d="M9 2.5v4.5M15 2.5v4.5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4.5"/>',
-    api: '<path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16"/>',
-    rag: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
-    agent: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 13h.01M15 13h.01"/>',
-    guard: '<path d="M12 3.5 19 6v5.5c0 4.3-3 7.4-7 9-4-1.6-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
-    ui: '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/>',
-  };
-  const CHIPS = [
-    { x: 92, y: 96, c: '#6366F1', i: 'mcp', t: 'Servidor MCP', s: 'tools · auth' },
-    { x: 498, y: 70, c: '#1D4ED8', i: 'api', t: 'Endpoint de API', s: 'POST /pedidos' },
-    { x: 56, y: 318, c: '#0E7490', i: 'rag', t: 'Busca (RAG)', s: 'rerank · citação' },
-    { x: 540, y: 268, c: '#7C3AED', i: 'agent', t: 'Harness do agente', s: 'skills · memória' },
-    { x: 538, y: 480, c: '#DC2626', i: 'guard', t: 'Guardrail', s: 'evals ≥ 90%' },
-    { x: 70, y: 540, c: '#0284C7', i: 'ui', t: 'Ponto de contato', s: 'chat · tela' },
+  // ------------------------------------------------------------------ herói: o app montando um modelo sozinho
+  const NS = 'http://www.w3.org/2000/svg', svg = $('demo');
+  const LANES = ['Usuário', 'Experiência', 'Orquestração', 'Ferramentas', 'Conhecimento', 'Operação'];
+  const LH = 66, TOP = 8, X0 = 112, CW = 86, BW = 78, BH = 30;
+  const BL = [ // id, raia, coluna, rótulo, cor
+    ['ask', 0, 0, 'Pergunta', '#D97706'], ['skill', 2, 0, 'Skill', '#9333EA'], ['agent', 2, 1, 'Agente', '#7C3AED'],
+    ['mcp', 3, 2, 'MCP CRM', '#4338CA'], ['trace', 5, 2, 'Traces', '#78716C'], ['tool', 3, 3, 'buscar', '#6366F1'],
+    ['res', 4, 3, 'Campos', '#0E7490'], ['guard', 5, 4, 'Acesso', '#DC2626'], ['card', 0, 4, 'Cartão', '#0284C7'],
+    ['ok', 1, 5, 'Confirma', '#DB2777'], ['upd', 3, 6, 'atualizar', '#6366F1'], ['done', 0, 6, 'CRM em dia', '#16A34A'],
   ];
-  const HUB = { x: 300, y: 450 };
-  const NS = 'http://www.w3.org/2000/svg';
-  const gP = $('paths'), gD = $('dots'), chipsEl = $('chips');
-  const paths = [], dots = [], chipEls = [];
-  CHIPS.forEach((ch, k) => {
-    const mx = (HUB.x + ch.x) / 2, bend = ch.x < HUB.x ? -60 : 60;
-    const d = 'M' + HUB.x + ' ' + HUB.y + ' C ' + (mx + bend * .2) + ' ' + (HUB.y - 40) + ', ' + (mx - bend) + ' ' + (ch.y + 30) + ', ' + ch.x + ' ' + ch.y;
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', ch.c); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-opacity', '.75'); p.setAttribute('stroke-linecap', 'round');
-    gP.appendChild(p); paths.push(p);
-    const dot = document.createElementNS(NS, 'circle');
-    dot.setAttribute('r', '3.6'); dot.setAttribute('fill', '#FFB070'); dot.setAttribute('opacity', '0');
-    gD.appendChild(dot); dots.push(dot);
-    const el = document.createElement('div');
-    el.className = 'chip'; el.style.setProperty('--c', ch.c);
-    el.style.left = (ch.x / 600 * 100) + '%'; el.style.top = (ch.y / 640 * 100) + '%';
-    el.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[ch.i] + '</svg></i><span><b>' + ch.t + '</b><small>' + ch.s + '</small></span>';
-    chipsEl.appendChild(el); chipEls.push(el);
+  const ED = [['ask', 'agent'], ['skill', 'agent'], ['agent', 'mcp'], ['agent', 'trace'], ['mcp', 'tool'], ['mcp', 'res'], ['tool', 'guard'], ['res', 'guard'], ['guard', 'card'], ['card', 'ok'], ['ok', 'upd'], ['upd', 'done']];
+  const RUN = ['ask', 'agent', 'mcp', 'tool', 'guard', 'card', 'ok', 'upd', 'done'];
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  const pos = {}, gB = {}, gE = {};
+  const laneEls = LANES.map((name, i) => {
+    const g = el('g', { class: 'dlane' });
+    el('rect', { x: 6, y: TOP + i * LH, width: 708, height: LH - 6, rx: 10, fill: i % 2 ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)', stroke: '#1E2534' }, g);
+    const t = el('text', { x: 18, y: TOP + i * LH + (LH - 6) / 2 + 4, fill: '#7C8699', 'font-size': 11.5, 'font-weight': 600, 'font-family': 'Manrope, sans-serif' }, g); t.textContent = name;
+    return g;
   });
+  const gEdges = el('g', {}), gBlocks = el('g', {});
+  BL.forEach(([id, lane, col, label, color]) => {
+    const x = X0 + col * CW, y = TOP + lane * LH + (LH - 6 - BH) / 2;
+    pos[id] = { x, y, cx: x + BW / 2, cy: y + BH / 2 };
+    const g = el('g', { transform: 'translate(' + x + ' ' + y + ')' }, gBlocks);
+    const r = el('rect', { width: BW, height: BH, rx: 8, fill: '#161C2A', stroke: '#2A3246' }, g);
+    el('rect', { x: 8, y: 11, width: 8, height: 8, rx: 2.5, fill: color }, g);
+    const t = el('text', { x: 22, y: 19.5, fill: '#E6EAF1', 'font-size': 11, 'font-weight': 700, 'font-family': 'Manrope, sans-serif' }, g); t.textContent = label;
+    gB[id] = { g, r, color };
+  });
+  ED.forEach(([a, b]) => {
+    const A = pos[a], B = pos[b]; let d;
+    if (Math.abs(A.x - B.x) < 2) { const up = B.y < A.y; d = 'M' + A.cx + ' ' + (up ? A.y : A.y + BH) + ' L' + B.cx + ' ' + (up ? B.y + BH : B.y); }
+    else { const x1 = A.x + BW, x2 = B.x, dx = Math.max(16, (x2 - x1) / 2); d = 'M' + x1 + ' ' + A.cy + ' C ' + (x1 + dx) + ' ' + A.cy + ', ' + (x2 - dx) + ' ' + B.cy + ', ' + x2 + ' ' + B.cy; }
+    gE[a + '>' + b] = el('path', { d, fill: 'none', stroke: '#3A4560', 'stroke-width': 1.6 }, gEdges);
+  });
+  const pulse = el('circle', { r: 5, fill: '#FF7A1A', opacity: 0 });
+  const PROMPT = 'Servidor MCP de CRM para o agente de vendas, com aprovação antes de gravar';
+  const typed = $('typed'), dstatus = $('dstatus');
+  typed.textContent = PROMPT; dstatus.textContent = 'revisão: nenhum risco · pronto para o time';
 
   if (!hasGsap || reduce) {
     document.querySelectorAll('.reveal').forEach(e => { e.style.opacity = 1; e.style.transform = 'none'; });
   } else {
     gsap.registerPlugin(ScrollTrigger);
-    paths.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L }); });
     gsap.set('.h-in', { opacity: 0, y: 22 });
-    gsap.set('#portrait', { clipPath: 'inset(100% 0% 0% 0%)', y: 40 });
-    gsap.set('.glow', { scale: .6, opacity: 0 });
-    gsap.set(['.ring', '.ring2'], { opacity: 0, transformOrigin: '300px 330px' });
-    gsap.set(chipEls, { opacity: 0, scale: .7 });
-    gsap.set('#sig', { opacity: 0, y: 10 });
+    gsap.to('.h-in', { opacity: 1, y: 0, duration: .8, stagger: .09, ease: 'power3.out' });
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.to('.h-in', { opacity: 1, y: 0, duration: .8, stagger: .09 })
-      .to('.glow', { scale: 1, opacity: 1, duration: 1.4 }, .1)
-      .to('#portrait', { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.3, ease: 'expo.out' }, .2)
-      .to(['.ring', '.ring2'], { opacity: 1, duration: 1 }, .6)
-      .to(paths, { strokeDashoffset: 0, duration: 1.1, stagger: .12, ease: 'power2.inOut' }, .9)
-      .to(chipEls, { opacity: 1, scale: 1, duration: .55, stagger: .12, ease: 'back.out(1.8)' }, 1.4)
-      .to('#sig', { opacity: 1, y: 0, duration: .6 }, 2.2)
-      .add(loops, 2.0)
-      .add(robotLoop, 3.0);
-
-    // humana ↔ robô: uma varredura revela a versão agente e depois devolve a foto
-    function robotLoop() {
-      const robo = $('robo'), scan = $('scan'), sig = $('sig'), st = { a: 0, b: 0 };
-      const human = 'criado por uma AI PM', bot = 'modo agente: <b>ligado</b>';
-      const apply = () => { robo.style.clipPath = 'inset(' + (st.a * 100) + '% 0 ' + ((1 - st.b) * 100) + '% 0)'; };
-      const scanAt = v => gsap.set(scan, { top: (v * 100) + '%' });
-      const rl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
-      rl.set(scan, { opacity: 1 })
-        .to(st, { b: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { apply(); scanAt(st.b); } })
-        .to(scan, { opacity: 0, duration: .25 })
-        .add(() => { sig.innerHTML = bot; gsap.fromTo(robo, { opacity: .55 }, { opacity: 1, duration: .08, repeat: 4, yoyo: true }); })
-        .to(chipEls, { boxShadow: '0 0 0 1px rgb(125 243 255/.55), 0 12px 30px rgb(0 0 0/.35)', duration: .3, stagger: .05 }, '<')
-        .to({}, { duration: 2.6 })
-        .set(scan, { opacity: 1 })
-        .to(st, { a: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { apply(); scanAt(st.a); } })
-        .to(scan, { opacity: 0, duration: .25 })
-        .add(() => { sig.textContent = human; })
-        .to(chipEls, { boxShadow: '0 12px 30px rgb(0 0 0/.35)', duration: .4 }, '<')
-        .set(st, { a: 0, b: 0, onComplete: apply });
-      // passar o mouse na foto liga o modo agente na hora
-      const stage = $('stage');
-      if (matchMedia('(pointer:fine)').matches) {
-        stage.addEventListener('pointerenter', () => { rl.pause(); gsap.to(st, { a: 0, b: 1, duration: .6, ease: 'power2.out', onUpdate: apply }); sig.innerHTML = bot; gsap.set(scan, { opacity: 0 }); });
-        stage.addEventListener('pointerleave', () => { gsap.to(st, { a: 1, duration: .6, ease: 'power2.in', onUpdate: apply, onComplete: () => { st.a = 0; st.b = 0; apply(); sig.textContent = human; rl.restart(true); } }); });
+    const blocks = BL.map(b => gB[b[0]].g), paths = Object.values(gE);
+    paths.forEach(p => { const L = p.getTotalLength(); p.dataset.len = L; });
+    const demo = gsap.timeline({ repeat: -1, repeatDelay: .4, delay: .9 });
+    const st = { n: 0 };
+    demo.add(() => {
+      gsap.set(blocks, { opacity: 0, scale: .6, transformOrigin: '50% 50%' });
+      paths.forEach(p => gsap.set(p, { strokeDasharray: p.dataset.len, strokeDashoffset: p.dataset.len, stroke: '#3A4560' }));
+      gsap.set(laneEls, { opacity: .25 }); gsap.set(pulse, { opacity: 0 });
+      BL.forEach(b => gB[b[0]].r.setAttribute('stroke', '#2A3246'));
+      typed.textContent = ''; dstatus.textContent = 'escrevendo o pedido…'; st.n = 0;
+    })
+      .to(st, { n: PROMPT.length, duration: 2.2, ease: 'none', onUpdate: () => { typed.textContent = PROMPT.slice(0, Math.round(st.n)); } })
+      .add(() => { dstatus.textContent = 'gerando o modelo em raias…'; })
+      .to(laneEls, { opacity: 1, duration: .4, stagger: .06 }, '+=.25');
+    // blocos entram na ordem do fluxo; cada seta aparece quando o destino aparece
+    const shown = new Set();
+    BL.forEach(([id], i) => {
+      demo.to(gB[id].g, { opacity: 1, scale: 1, duration: .38, ease: 'back.out(2)' }, i === 0 ? '+=.1' : '-=.18');
+      ED.filter(([a, b]) => b === id).forEach(([a, b]) => demo.to(gE[a + '>' + b], { strokeDashoffset: 0, duration: .35, ease: 'power2.out' }, '<'));
+    });
+    demo.add(() => { dstatus.textContent = 'revisão: nenhum risco · pronto para o time'; }, '+=.2');
+    // um pedido percorre o modelo
+    demo.set(pulse, { opacity: 1 });
+    RUN.forEach((id, i) => {
+      demo.add(() => { gB[id].r.setAttribute('stroke', gB[id].color); if (i) gB[RUN[i - 1]].r.setAttribute('stroke', '#2A3246'); }, '+=.05');
+      if (i < RUN.length - 1) {
+        const p = gE[id + '>' + RUN[i + 1]]; const L = +p.dataset.len, t = { v: 0 };
+        demo.to(p, { stroke: '#FF7A1A', duration: .2 }, '<');
+        demo.to(t, { v: 1, duration: .5, ease: 'power1.inOut', onUpdate: () => { const pt = p.getPointAtLength(t.v * L); pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y); } });
       }
-    }
-
-    function loops() {
-      gsap.to('.ring', { rotation: 360, duration: 90, repeat: -1, ease: 'none' });
-      gsap.to('.glow', { scale: 1.06, duration: 3.5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-      chipEls.forEach((el, k) => gsap.to(el, { yPercent: -50 + (k % 2 ? 9 : -9), duration: 2.6 + k * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-      // pulsos de dados saindo do centro até cada bloco
-      paths.forEach((p, k) => {
-        const L = p.getTotalLength(), dot = dots[k], st = { t: 0 };
-        gsap.to(st, {
-          t: 1, duration: 2.2, repeat: -1, repeatDelay: 1.4 + k * .35, delay: k * .45, ease: 'power1.inOut',
-          onUpdate: () => { const pt = p.getPointAtLength(st.t * L); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.setAttribute('opacity', Math.sin(st.t * Math.PI).toFixed(2)); },
-        });
-      });
-    }
-
-    // profundidade ao mover o mouse
-    const stage = $('stage');
-    if (matchMedia('(pointer:fine)').matches) {
-      const qp = { x: gsap.quickTo('#portrait', 'x', { duration: .8 }), y: gsap.quickTo('#portrait', 'y', { duration: .8 }) };
-      const qc = chipEls.map(el => ({ x: gsap.quickTo(el, 'x', { duration: 1 }), y: gsap.quickTo(el, 'y', { duration: 1 }) }));
-      const qs = { x: gsap.quickTo('.links', 'x', { duration: 1 }), y: gsap.quickTo('.links', 'y', { duration: 1 }) };
-      addEventListener('pointermove', ev => {
-        const r = stage.getBoundingClientRect();
-        const nx = (ev.clientX - (r.left + r.width / 2)) / innerWidth, ny = (ev.clientY - (r.top + r.height / 2)) / innerHeight;
-        qp.x(nx * 14); qp.y(ny * 10);
-        qs.x(nx * 8); qs.y(ny * 6);
-        qc.forEach((q, k) => { const depth = 22 + (k % 3) * 10; q.x(nx * depth); q.y(ny * depth); });
-      });
-    }
+    });
+    demo.to({}, { duration: 1.6 }).to([gBlocks, gEdges, pulse], { opacity: 0, duration: .5 }).set([gBlocks, gEdges], { opacity: 1 });
 
     // seções entrando
     gsap.utils.toArray('.reveal').forEach(el => {
@@ -557,18 +541,78 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
 
     // raias: um pedido percorrendo os blocos
     const order = ['Pergunta no Slack', 'Skill de vendas', 'Agente de vendas', 'Servidor MCP', 'buscar_conta', 'Campos do CRM', 'Checa permissão', 'Cartão com a resposta', 'Vendedor confirma', 'atualizar_estagio', 'Traces e custo'];
-    const box = $('lanes'), pulse = $('pulse');
+    const box = $('lanes'), lpulse = $('pulse');
     const blks = order.map(t => [...box.querySelectorAll('.blk')].find(b => b.textContent === t)).filter(Boolean);
     const walk = gsap.timeline({ repeat: -1, repeatDelay: 1, paused: true });
     blks.forEach((b, i) => {
       walk.add(() => {
         const r = b.getBoundingClientRect(), R = box.getBoundingClientRect();
-        gsap.to(pulse, { x: r.left - R.left + r.width / 2 - 7, y: r.top - R.top + r.height / 2 - 7, opacity: 1, duration: i ? .55 : 0, ease: 'power2.inOut' });
+        gsap.to(lpulse, { x: r.left - R.left + r.width / 2 - 7, y: r.top - R.top + r.height / 2 - 7, opacity: 1, duration: i ? .55 : 0, ease: 'power2.inOut' });
         blks.forEach(x => x.classList.toggle('on', x === b));
       }, i * .9);
     });
-    walk.add(() => { gsap.to(pulse, { opacity: 0, duration: .3 }); blks.forEach(x => x.classList.remove('on')); }, blks.length * .9 + .2);
+    walk.add(() => { gsap.to(lpulse, { opacity: 0, duration: .3 }); blks.forEach(x => x.classList.remove('on')); }, blks.length * .9 + .2);
     ScrollTrigger.create({ trigger: box, start: 'top 75%', end: 'bottom 10%', onToggle: s => s.isActive ? walk.play() : walk.pause() });
+  }
+
+  // ------------------------------------------------------------------ mascote em pixel art
+  (function () {
+    const cv = $('knight'), ctx = cv.getContext('2d'), img = new Image();
+    ctx.imageSmoothingEnabled = false;
+    const SPARK = [[14, 22], [70, 18], [74, 40], [10, 46], [64, 8], [20, 10], [78, 58], [6, 30], [58, 66], [26, 70]];
+    const SEQ = [0, 1, 2, 1], BOB = [0, 1, 1, 1];
+    let tick = 0, glint = -1;
+    function draw() {
+      ctx.clearRect(0, 0, 84, 84);
+      for (let y = 0; y < 84; y++) for (let x = 0; x < 84; x++) {
+        if ((x - 42) ** 2 + (y - 40) ** 2 <= 1024) { ctx.fillStyle = '#20202A'; ctx.fillRect(x, y, 1, 1); }
+        if (((x - 44) / 24) ** 2 + ((y - 77) / 4) ** 2 <= 1) { ctx.fillStyle = '#4A3720'; ctx.fillRect(x, y, 1, 1); }
+      }
+      ctx.fillStyle = '#6B5230'; ctx.fillRect(30, 76, 10, 1); ctx.fillRect(50, 78, 8, 1);
+      SPARK.forEach(([x, y], k) => { const on = reduce ? k % 2 : (tick + k * 3) % 9; if (reduce ? on : on < 4) { ctx.fillStyle = on === 0 && !reduce ? '#FFFFFF' : '#8E94B8'; ctx.fillRect(x, y, 1, 1); if (!reduce && on === 1) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } } });
+      const blink = !reduce && tick % 34 === 33;
+      const f = reduce ? 0 : blink ? 3 : SEQ[Math.floor(tick / 2) % 4], bob = reduce || blink ? 0 : BOB[Math.floor(tick / 2) % 4];
+      if (img.complete && img.naturalWidth) ctx.drawImage(img, f * 84, 0, 84, 84, 0, 0, 84, 84);
+      // brilho correndo pela lâmina
+      if (!reduce) {
+        if (tick % 28 === 0) glint = 0;
+        if (glint >= 0) {
+          const k = glint / 8, x = Math.round(30 + k * 38), y = Math.round(56 + bob + k * 19);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, 2, 1); ctx.fillRect(x + 1, y - 1, 1, 3);
+          glint++; if (glint > 8) glint = -1;
+        }
+      }
+    }
+    img.onload = draw; img.src = 'mascote.png';
+    if (!reduce) setInterval(() => { tick++; draw(); }, 125);
+    // falas do guardião da arquitetura
+    const LINES = ['Desenhe antes de construir!', 'MCP sem autenticação? Aqui não passa.', 'Cadê o caminho de "nada encontrado"?', 'Ação sensível pede aprovação.', 'É grátis. Leve para o seu time!'];
+    const bub = $('bubble'); let li = 0;
+    if (!reduce) setInterval(() => { bub.style.opacity = 0; setTimeout(() => { li = (li + 1) % LINES.length; bub.textContent = LINES[li]; bub.style.opacity = 1; }, 260); }, 3600);
+  })();
+
+  // ------------------------------------------------------------------ compartilhar
+  const shareUrl = location.protocol.startsWith('http') ? location.origin + '/sobre/' : 'https://flowaidraw.vercel.app/sobre/';
+  const SHORT = 'FlowDrawAI: desenhe MCPs, APIs, RAG e harness de agentes antes de construir. Grátis e sem cadastro.';
+  const POST = 'Encontrei uma ferramenta gratuita para desenhar sistemas de IA antes de construir: o FlowDrawAI.\n\n' +
+    'Você descreve o contexto e ele modela de ponta a ponta MCPs, APIs, RAG e harness de agentes, em raias que vão do usuário à operação. ' +
+    'Ainda revisa os riscos de arquitetura e deixa testar o fluxo etapa por etapa.\n\n' +
+    'É grátis e sem cadastro: ' + shareUrl + '\n\n#IA #AgentesDeIA #MCP #RAG #ProductManagement';
+  $('post').value = POST;
+  $('shLinkedin').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl);
+  $('shWhats').href = 'https://wa.me/?text=' + encodeURIComponent(SHORT + ' ' + shareUrl);
+  $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHORT) + '&url=' + encodeURIComponent(shareUrl);
+  const copy = async (text, btn, done) => {
+    const label = btn.querySelector('span') || btn, old = label.textContent;
+    try { await navigator.clipboard.writeText(text); label.textContent = done; } catch (e) { prompt('Copie:', text); }
+    setTimeout(() => { label.textContent = old; }, 2200);
+  };
+  $('shCopy').onclick = () => copy(shareUrl, $('shCopy'), 'Link copiado');
+  $('postCopy').onclick = () => copy(POST, $('postCopy'), 'Texto copiado');
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Compartilhar…'; b.style.fontFamily = 'inherit';
+    b.onclick = () => navigator.share({ title: 'FlowDrawAI', text: SHORT, url: shareUrl }).catch(() => {});
+    document.querySelector('.sbtns').prepend(b);
   }
 
   // ------------------------------------------------------------------ Pix (BR Code estático com valor)
