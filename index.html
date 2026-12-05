@@ -76,7 +76,9 @@ button{cursor:pointer}
 .lane b{position:absolute;left:24px;top:20px;font-size:24px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
 .lgrip{position:absolute;left:0;right:0;bottom:-19px;height:36px;pointer-events:auto;cursor:row-resize;z-index:1}
 .lgrip::after{content:'';position:absolute;left:24px;top:16px;width:72px;height:4px;border-radius:4px;background:var(--slate);opacity:0;transition:opacity .15s}
-.lane:hover .lgrip::after{opacity:.35}.lgrip:hover::after,body.laning .lgrip::after{opacity:.9}
+.lgrip::before{content:'';position:absolute;left:0;right:0;top:17px;height:2px;border-radius:2px;background:#2563EB;opacity:0;transition:opacity .12s}
+.lane:hover .lgrip::after{opacity:.35}.lgrip:hover::after,body.laning .lgrip::after{opacity:.9;background:#2563EB}
+.lgrip:hover::before,body.laning .lgrip::before{opacity:.8}
 body.laning{cursor:row-resize;user-select:none}
 .lane small{position:absolute;left:24px;top:54px;font-size:17px;color:var(--slate);white-space:nowrap}
 .tools button.on{background:var(--ink);color:var(--bg)}
