@@ -166,8 +166,14 @@ details.picker summary{cursor:pointer;font-weight:600;font-size:14px;min-height:
 .banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:10px;display:none;white-space:nowrap}
 .banner.show{display:block}
 .dock{display:flex;min-height:0;border-left:1px solid var(--line)}
-.panel{width:352px;display:flex;flex-direction:column;min-height:0}
-.panel.wide{width:420px}
+.panel{width:var(--pw,352px);display:flex;flex-direction:column;min-height:0;position:relative}
+.panel.wide{width:var(--pw,420px)}
+.pgrip{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:5;touch-action:none}
+.pgrip::after{content:'';position:absolute;left:4px;top:50%;width:3px;height:44px;margin-top:-22px;border-radius:3px;background:var(--line);opacity:0;transition:opacity .15s,background .15s}
+.pgrip:hover::after,.pgrip:focus-visible::after,body.resizing .pgrip::after{opacity:1;background:var(--slate)}
+.pgrip:focus-visible{outline:none}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing iframe{pointer-events:none}
 .dock.closed .panel{display:none}
 .phd{display:flex;align-items:center;gap:8px;padding:12px 10px 12px 16px;border-bottom:1px solid var(--line);min-height:52px}
 .phd b{font-size:15px;flex:1}
@@ -314,7 +320,7 @@ textarea.ctx{min-height:150px}
 @media (max-width:600px){.starts{grid-template-columns:1fr}}
 @media (max-width:1100px){
   .app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
-  .panel{width:320px}.panel.wide{width:380px}
+  .panel{width:var(--pw,320px)}.panel.wide{width:var(--pw,380px)}
   .pal{grid-column:1/-1;border-right:none;border-bottom:1px solid var(--line);padding:8px 12px}
   .palhd{display:none}
   .pg{display:none}
@@ -332,6 +338,7 @@ textarea.ctx{min-height:150px}
   .stage{height:62vh;min-height:380px;flex:none}
   .dock{border-left:none;border-top:1px solid var(--line);flex-direction:column-reverse}
   .panel,.panel.wide{width:auto}
+  .pgrip{display:none}
   .rail{width:auto;flex-direction:row;justify-content:center;border-left:none;border-bottom:1px solid var(--line);padding:4px}
   .rail .sep{width:1px;height:24px;margin:0 6px}
   .testpane{height:78vh;flex:none}
@@ -377,6 +384,7 @@ textarea.ctx{min-height:150px}
   </main>
   <aside class="dock" id="dock">
     <div class="panel" id="panel">
+      <div class="pgrip" id="pGrip" role="separator" aria-orientation="vertical" aria-label="Largura do painel" tabindex="0" title="Arraste para ajustar a largura. Dois cliques voltam ao padrão."></div>
       <div class="phd"><b id="phdTitle">Propriedades</b><button class="iconbtn" id="bReload" title="Recarregar o fluxo no teste (reinicia a conversa)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button><button class="iconbtn" id="bCollapse" title="Recolher o painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="tabs" id="tabs">
         <button class="tab on" data-tab="edit">Editar</button>
@@ -2247,6 +2255,37 @@ function setDock(d, keepOpen) {
   }
   if (isTesting()) store.set('daf-testmode', 'test');
 }
+// painel com largura ajustável (arrastar a borda esquerda)
+const PW_MIN = 300;
+const pwMax = () => Math.max(PW_MIN, Math.min(1000, innerWidth - 420));
+function setPW(w, save) {
+  const panel = $('panel');
+  if (w == null) { panel.style.removeProperty('--pw'); if (save) store.set('daf-pw', null); return; }
+  w = Math.round(Math.max(PW_MIN, Math.min(pwMax(), w)));
+  panel.style.setProperty('--pw', w + 'px');
+  $('pGrip').setAttribute('aria-valuenow', w);
+  if (save) store.set('daf-pw', w);
+}
+if (typeof store.get('daf-pw') === 'number') setPW(store.get('daf-pw'));
+(function () {
+  const grip = $('pGrip');
+  let x0 = 0, w0 = 0;
+  grip.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); grip.setPointerCapture(ev.pointerId);
+    x0 = ev.clientX; w0 = $('panel').getBoundingClientRect().width;
+    document.body.classList.add('resizing');
+  });
+  grip.addEventListener('pointermove', ev => { if (document.body.classList.contains('resizing')) setPW(w0 + (x0 - ev.clientX)); });
+  const end = () => { if (!document.body.classList.contains('resizing')) return; document.body.classList.remove('resizing'); setPW($('panel').getBoundingClientRect().width, true); };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('dblclick', () => { setPW(null, true); toast('Largura do painel voltou ao padrão'); });
+  grip.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault(); ev.stopPropagation();
+    setPW($('panel').getBoundingClientRect().width + (ev.key === 'ArrowLeft' ? 32 : -32), true);
+  });
+  addEventListener('resize', () => { const w = store.get('daf-pw'); if (typeof w === 'number') setPW(w); });
+})();
 function openProto() { setDock('test', true); }
 function closeProto() { if (isTesting()) setDock('edit', true); }
 // ---------------------------------------------------------------- testar fluxo: percorre o processo etapa por etapa
