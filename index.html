@@ -283,6 +283,67 @@ section[id]{scroll-margin-top:80px}
 @media (max-width:600px){.nav .navplay span{display:none}.nav .navplay{padding:0 10px}.navcta{gap:8px}}
 .dialog{min-height:112px}
 @media (max-width:600px){.dialog{min-height:124px}}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
+.feat{display:block;text-align:left;padding:16px 18px;background:var(--card);border:2px solid var(--line);box-shadow:4px 4px 0 0 #07090F;color:var(--ink);cursor:pointer;font-family:inherit}
+.feat b{display:block;font-size:15.5px;margin-bottom:4px}
+.feat small{display:block;color:var(--slate);font-size:13.5px;line-height:1.45}
+.feat:hover{border-color:#3A4560}
+.feat.on{border-color:var(--accent);box-shadow:4px 4px 0 0 var(--accent)}
+.feat.on b{color:var(--accent2)}
+.mini{margin-top:22px;border:2px solid var(--line);background:#0D111A;box-shadow:6px 6px 0 0 #07090F}
+.mbar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line)}
+.mbar i{width:10px;height:10px;border-radius:50%;background:#2A3246}
+.mbar span{margin-left:10px;font:500 12px 'JetBrains Mono',monospace;color:var(--dim)}
+.mbody{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);min-height:400px}
+.mcanvas{position:relative;background-image:radial-gradient(#1C2232 1px,transparent 1px);background-size:16px 16px;min-height:400px;overflow:hidden}
+.mcanvas svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mnode{position:absolute;width:23%;min-width:104px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:9px 10px;background:#161C2A;border:1.5px solid #2A3246;color:var(--ink);font:700 12.5px Manrope,sans-serif;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .3s}
+.mnode i{flex:none;width:9px;height:9px;border-radius:2px;background:var(--c)}
+.mnode span{display:block;line-height:1.25}.mnode small{display:block;font:500 10.5px 'JetBrains Mono',monospace;color:var(--dim)}
+.mnode:hover{border-color:#4A5677}
+.mnode.sel{border-color:var(--accent2);box-shadow:0 0 0 3px rgb(255 176 112/.25)}
+.mnode.live{border-color:#2563EB;box-shadow:0 0 0 3px rgb(37 99 235/.4),0 0 18px rgb(37 99 235/.35)}
+.mnode.dim{opacity:.35}
+.mnode .flag{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 10px Manrope;color:#15121E}
+.mnode .flag.alerta{background:#F59E0B}.mnode .flag.dica{background:#60A5FA}.mnode .flag.ok{background:#4ADE80}
+.medge{fill:none;stroke:#3A4560;stroke-width:1.6}
+.medge.walk{stroke:#2563EB;stroke-width:2.2}
+.medge.now{stroke:#FF7A1A;stroke-dasharray:6 5;animation:wdash .7s linear infinite}
+.mlabel{font:500 10.5px 'JetBrains Mono',monospace;fill:var(--dim)}
+.mpanel{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.mphd{padding:12px 16px;border-bottom:1px solid var(--line);font:400 10.5px 'Press Start 2P',monospace;color:var(--accent2)}
+.mpb{padding:14px 16px;font-size:14px;color:var(--ink);flex:1;overflow:auto;max-height:420px}
+.mpb p{margin:0 0 10px;color:var(--slate);font-size:13.5px}
+.mpb .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mpb .mbtn{font:400 9.5px 'Press Start 2P',monospace;padding:10px 12px;border:2px solid var(--line);background:#141925;color:var(--ink);cursor:pointer}
+.mpb .mbtn.pri{background:var(--accent);border-color:var(--accent);color:#1A0D02}
+.mpb .mbtn:disabled{opacity:.45;cursor:default}
+.mstep{border:1px solid var(--line);border-left:3px solid var(--c);padding:10px 12px;margin:8px 0;background:#121826}
+.mstep b{display:block;font-size:14px}.mstep small{display:block;color:var(--dim);font:500 11px 'JetBrains Mono',monospace;margin-bottom:4px}
+.mstep span{display:block;color:var(--slate);font-size:13px;margin-top:4px}
+.mtl{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;color:var(--slate)}
+.mtl li{padding:3px 0}.mtl li::before{content:'▸ ';color:var(--accent)}
+.mchat{display:flex;flex-direction:column;gap:8px}
+.mchat .m{max-width:85%;padding:9px 12px;font-size:13.5px;line-height:1.45}
+.mchat .bot{background:#1A2132;border:1px solid var(--line);align-self:flex-start}
+.mchat .usr{background:var(--accent);color:#1A0D02;align-self:flex-end;font-weight:600}
+.missue{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:10px 12px;margin:8px 0;background:#121826;font-size:13.5px}
+.missue .d{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}
+.missue.done{opacity:.55;text-decoration:line-through}
+.mcode{margin:8px 0 0;background:#0A0D14;border:1px solid var(--line);padding:12px;font:12px/1.6 'JetBrains Mono',monospace;color:#C9D1DD;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.mcode .k{color:#7DD3FC}.mcode .s{color:#FDBA74}.mcode .b{color:#C4B5FD}
+.mseg{display:flex;border:2px solid var(--line);width:max-content}
+.mseg button{border:0;background:none;color:var(--slate);font:600 12.5px Manrope;padding:7px 12px;cursor:pointer}
+.mseg button.on{background:var(--ink);color:var(--bg)}
+.mdrop{border:2px dashed #3A4560;padding:20px;text-align:center;color:var(--slate);font-size:13.5px;margin:6px 0 10px}
+@media (max-width:900px){.feats{grid-template-columns:1fr 1fr}.mbody{grid-template-columns:1fr}.mpanel{border-left:0;border-top:1px solid var(--line)}.mcanvas{min-height:330px}}
+@media (max-width:600px){.feats{grid-template-columns:1fr}.feat small{display:none}.mnode{min-width:88px;font-size:11px;padding:7px 8px}.mnode small{display:none}}
+.lead{max-width:none}
+.hero .lead{max-width:640px}
+.final .lead{max-width:720px}
+.mnode{width:19%;min-width:0}
+.mcanvas.narrow{min-height:470px}
+.mcanvas.narrow .mnode{width:40%}
 </style>
 </head>
 <body>
@@ -406,34 +467,21 @@ section[id]{scroll-margin-top:80px}
   <div class="wrap">
     <span class="eyebrow reveal">Por dentro</span>
     <h2 class="reveal">Feito para quem vai construir de verdade.</h2>
-    <div class="tech">
-      <div class="feat">
-        <div class="card reveal"><h3>Modelo portátil em JSON</h3><p>Blocos, conexões e contexto num formato simples, versionável e legível por qualquer IA.</p></div>
-        <div class="card reveal"><h3>Revisão de arquitetura</h3><p>Aponta MCP sem autenticação, tool sem contrato, RAG sem "nada encontrado", falta de evals e de observabilidade.</p></div>
-        <div class="card reveal"><h3>Testar fluxo</h3><p>Percorre o processo etapa por etapa, com as decisões viradas em botões e a linha do tempo.</p></div>
-        <div class="card reveal"><h3>Protótipo de conversa</h3><p>Fluxos conversacionais viram uma conversa navegável, com ou sem IA.</p></div>
-        <div class="card reveal"><h3>Exporta para o time</h3><p>Markdown com especificação por papel, Mermaid agrupado por raia, JSON e tarefas no Linear.</p></div>
-        <div class="card reveal"><h3>Importa de qualquer lugar</h3><p>React Flow, JSON gerado por outras IAs, plugin do Figma e uma skill para usar em outros agentes.</p></div>
+    <p class="lead reveal">Clique nos recursos e use o FlowDrawAI aqui mesmo: o fluxo à esquerda, o ambiente de teste à direita.</p>
+    <div class="feats" role="tablist" aria-label="Recursos do FlowDrawAI">
+      <button class="feat reveal on" role="tab" data-mode="test" aria-selected="true"><b>Testar fluxo</b><small>O processo etapa por etapa, com as decisões viradas em botões.</small></button>
+      <button class="feat reveal" role="tab" data-mode="chat" aria-selected="false"><b>Protótipo de conversa</b><small>Fluxos conversacionais viram uma conversa navegável.</small></button>
+      <button class="feat reveal" role="tab" data-mode="review" aria-selected="false"><b>Revisão de arquitetura</b><small>MCP sem autenticação, tool sem contrato, falta de evals.</small></button>
+      <button class="feat reveal" role="tab" data-mode="json" aria-selected="false"><b>Modelo portátil em JSON</b><small>Clique num bloco e veja o formato, legível por qualquer IA.</small></button>
+      <button class="feat reveal" role="tab" data-mode="export" aria-selected="false"><b>Exporta para o time</b><small>Markdown por papel, Mermaid por raia, JSON e Linear.</small></button>
+      <button class="feat reveal" role="tab" data-mode="import" aria-selected="false"><b>Importa de qualquer lugar</b><small>React Flow, JSON de outras IAs, plugin do Figma.</small></button>
+    </div>
+    <div class="mini reveal" id="mini">
+      <div class="mbar"><i></i><i></i><i></i><span>FlowDrawAI · Servidor MCP de CRM</span></div>
+      <div class="mbody">
+        <div class="mcanvas" id="mCanvas"><svg id="mEdges" aria-hidden="true"></svg></div>
+        <div class="mpanel"><div class="mphd" id="mTitle">Testar fluxo</div><div class="mpb" id="mPanel" aria-live="polite"></div></div>
       </div>
-      <pre class="code reveal" aria-label="Exemplo do formato JSON"><span class="c">// um bloco do modelo</span>
-{
-  <span class="k">"id"</span>: <span class="s">"atualizar_estagio"</span>,
-  <span class="k">"type"</span>: <span class="s">"mcp_tool"</span>,
-  <span class="k">"label"</span>: <span class="s">"atualizar_estagio"</span>,
-  <span class="k">"fields"</span>: {
-    <span class="k">"endpoint"</span>: <span class="s">"PATCH /crm/v3/objects/deals/{id}"</span>,
-    <span class="k">"auth"</span>: <span class="s">"OAuth por usuário, escopo crm.write"</span>,
-    <span class="k">"inputs"</span>: <span class="s">"id do negócio, estágio"</span>,
-    <span class="k">"errors"</span>: <span class="s">"estágio inválido → volta ao vendedor"</span>,
-    <span class="k">"sensitive"</span>: <span class="b">true</span>
-  }
-}
-<span class="c">// conexão com aprovação humana antes</span>
-{
-  <span class="k">"from"</span>: <span class="s">"vendedor_confirma"</span>,
-  <span class="k">"to"</span>: <span class="s">"atualizar_estagio"</span>,
-  <span class="k">"label"</span>: <span class="s">"confirmado"</span>
-}</pre>
     </div>
   </div>
 </section>
@@ -925,6 +973,153 @@ const PIX = { key: '', name: '', city: '', amount: '1.00', txid: 'FLOWDRAWAI' };
       keys[ev.code] = true;
     });
     addEventListener('keyup', ev => { keys[ev.code] = false; });
+  })();
+
+
+  // ------------------------------------------------------------------ Por dentro: mini FlowDrawAI interativo (fluxo + ambiente de teste)
+  (function () {
+    const cvs = $('mCanvas'); if (!cvs) return;
+    const N = [
+      { id: 'ask', label: 'Pergunta no Slack', type: 'Gatilho', c: '#D97706', x: 15, y: 22, step: 'O vendedor pergunta "como está a ACME?".', json: { id: 'pergunta', type: 'trigger', label: 'Pergunta no Slack', fields: { service: 'Slack', objective: 'Vendedor pede contexto de uma conta' } } },
+      { id: 'agent', label: 'Agente de vendas', type: 'Agente', c: '#7C3AED', x: 39, y: 22, step: 'Entende o pedido e decide quais tools chamar.', json: { id: 'agente', type: 'agent', label: 'Agente de vendas', fields: { model: 'Claude Sonnet', tools: 'buscar_conta, atualizar_estagio', evals: '40 perguntas reais com resposta esperada' } } },
+      { id: 'mcp', label: 'Servidor MCP', type: 'MCP', c: '#4338CA', x: 63, y: 22, step: 'Expõe o CRM para o agente com o mesmo contrato.', json: { id: 'mcp_crm', type: 'mcp_server', label: 'Servidor MCP do CRM', fields: { service: 'HubSpot', auth: 'OAuth por usuário; crm.read e crm.write' } } },
+      { id: 'tool', label: 'buscar_conta', type: 'Tool de MCP', c: '#6366F1', x: 86, y: 22, step: 'Busca empresa, contatos e negócios abertos.', json: { id: 'buscar_conta', type: 'mcp_tool', label: 'buscar_conta', fields: { endpoint: 'GET /crm/v3/companies/search', errors: '429 → espera e tenta 2x' } } },
+      { id: 'ok', label: 'Vendedor confirma', type: 'Humano', c: '#DB2777', x: 86, y: 72, step: 'Quer atualizar o estágio? Nada é gravado sem confirmação.', json: { id: 'confirma', type: 'human', label: 'Vendedor confirma', fields: { ux: 'Modal no Slack com o antes e o depois' } } },
+      { id: 'upd', label: 'atualizar_estagio', type: 'Tool · sensível', c: '#818CF8', x: 58, y: 72, step: 'Grava o novo estágio do negócio no CRM.', json: { id: 'atualizar_estagio', type: 'mcp_tool', label: 'atualizar_estagio', fields: { endpoint: 'PATCH /crm/v3/deals/{id}', sensitive: true } } },
+      { id: 'out', label: 'Resposta no Slack', type: 'Saída', c: '#16A34A', x: 25, y: 72, step: 'O vendedor sai com o contexto e o CRM em dia.', json: { id: 'resposta', type: 'output', label: 'Resposta no Slack', fields: { kpi: 'Tempo para preparar reunião: 20 min → 2 min' } } },
+    ];
+    const E = [['ask', 'agent'], ['agent', 'mcp'], ['mcp', 'tool'], ['tool', 'ok'], ['ok', 'upd', 'confirmado'], ['upd', 'out'], ['ok', 'out', 'só consulta']];
+    const by = id => N.find(n => n.id === id), el = {}, svg = $('mEdges');
+    N.forEach(n => {
+      const b = document.createElement('button'); b.className = 'mnode'; b.style.setProperty('--c', n.c); b.style.left = n.x + '%'; b.style.top = n.y + '%';
+      b.innerHTML = '<i></i><span>' + n.label + '<small>' + n.type + '</small></span>'; b.dataset.id = n.id;
+      b.addEventListener('click', () => nodeClick(n.id)); cvs.appendChild(b); el[n.id] = b;
+    });
+    // posições: em telas largas, duas linhas; em telas estreitas, zigue-zague em quatro linhas
+    const WIDE = { ask: [12, 24], agent: [37, 24], mcp: [62, 24], tool: [87, 24], ok: [87, 72], upd: [55, 72], out: [23, 72] };
+    const NARROW = { ask: [27, 11], agent: [73, 11], mcp: [73, 36], tool: [27, 36], ok: [27, 61], upd: [73, 61], out: [73, 86] };
+    let narrow = null;
+    function place() {
+      const nw = cvs.clientWidth < 520; if (nw === narrow) return; narrow = nw;
+      cvs.classList.toggle('narrow', nw);
+      N.forEach(n => { const [x, y] = (nw ? NARROW : WIDE)[n.id]; el[n.id].style.left = x + '%'; el[n.id].style.top = y + '%'; });
+    }
+    let mode = 'test', sel = 'agent', walked = new Set(), now = null, flags = {};
+    function edges() {
+      place();
+      const R = cvs.getBoundingClientRect(); let h = '';
+      E.forEach(([a, b, lab]) => {
+        const A = el[a].getBoundingClientRect(), B = el[b].getBoundingClientRect();
+        let x1, y1, x2, y2, d;
+        const ax = A.left - R.left, ay = A.top - R.top, bx = B.left - R.left, byy = B.top - R.top;
+        const acx = A.left + A.width / 2, acy = A.top + A.height / 2, bcx = B.left + B.width / 2, bcy = B.top + B.height / 2;
+        if (lab === 'só consulta') { x1 = acx - R.left; y1 = ay + A.height; x2 = bcx - R.left; y2 = byy + B.height; const yy = Math.max(y1, y2) + 40; d = 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + yy + ', ' + x2 + ' ' + yy + ', ' + x2 + ' ' + y2; }
+        else if (Math.abs(acy - bcy) < 12) { const r2l = bx < ax; x1 = r2l ? ax : ax + A.width; y1 = acy - R.top; x2 = r2l ? bx + B.width : bx; y2 = y1; d = 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2; }
+        else if (Math.abs(acx - bcx) < 12) { const down = bcy > acy; x1 = acx - R.left; y1 = down ? ay + A.height : ay; x2 = x1; y2 = down ? byy : byy + B.height; d = 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2; }
+        else { x1 = ax + A.width / 2; y1 = ay + A.height; x2 = bx + B.width / 2; y2 = byy + B.height; const yy = Math.max(y1, y2) + 34; d = 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + yy + ', ' + x2 + ' ' + yy + ', ' + x2 + ' ' + y2; }
+        const key = a + '>' + b, cls = 'medge' + (walked.has(key) ? ' walk' : '') + (now === key ? ' now' : '');
+        h += '<path class="' + cls + '" d="' + d + '"/>';
+        if (lab && !(narrow && lab === 'confirmado')) { const mx = (x1 + x2) / 2, my = lab === 'só consulta' ? Math.max(y1, y2) + 36 : (y1 + y2) / 2 - 8; h += '<text class="mlabel" x="' + mx + '" y="' + my + '" text-anchor="middle">' + lab + '</text>'; }
+      });
+      svg.innerHTML = h;
+    }
+    function paint() {
+      N.forEach(n => {
+        const b = el[n.id]; b.classList.toggle('sel', mode === 'json' && sel === n.id); b.classList.toggle('live', mode === 'test' && tst.cur === n.id);
+        b.classList.toggle('dim', mode === 'test' && tst.on && !tst.seen.has(n.id) && tst.cur !== n.id);
+        let f = b.querySelector('.flag'); const v = mode === 'review' ? flags[n.id] : null;
+        if (v) { if (!f) { f = document.createElement('em'); b.appendChild(f); } f.className = 'flag ' + v; f.textContent = v === 'ok' ? '✓' : '!'; } else if (f) f.remove();
+      });
+      edges();
+    }
+    const panel = $('mPanel'), title = $('mTitle'), esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const jsonHtml = o => esc2(JSON.stringify(o, null, 2)).replace(/&quot;([^&]+)&quot;:/g, '<span class="k">"$1"</span>:').replace(/: &quot;([^&]*)&quot;/g, ': <span class="s">"$1"</span>').replace(/: (true|false)/g, ': <span class="b">$1</span>');
+    // --- testar fluxo
+    const tst = { on: false, cur: null, seen: new Set(), log: [], t: null };
+    const PATH1 = ['ask', 'agent', 'mcp', 'tool', 'ok'];
+    function tstReset() { clearTimeout(tst.t); tst.on = false; tst.cur = null; tst.seen = new Set(); tst.log = []; walked = new Set(); now = null; }
+    function tstGo(list, i) {
+      if (i >= list.length) { if (tst.cur === 'ok') { renderTest(true); } else { tst.done = true; renderTest(); } return; }
+      const id = list[i], prev = tst.cur; if (prev) { tst.seen.add(prev); walked.add(prev + '>' + id); now = prev + '>' + id; }
+      tst.cur = id; tst.log.push(id); renderTest(); paint();
+      tst.t = setTimeout(() => tstGo(list, i + 1), 1100);
+    }
+    function renderTest(choice) {
+      title.textContent = 'Testar fluxo';
+      const n = tst.cur && by(tst.cur);
+      let h = tst.on ? '' : '<p>Um pedido percorre o fluxo, bloco a bloco. Nas decisões, você escolhe o caminho.</p>';
+      h += '<div class="row"><button class="mbtn pri" data-a="play"' + (tst.on && !tst.done && !choice ? ' disabled' : '') + '>' + (tst.on ? '↺ Recomeçar' : '▶ Reproduzir') + '</button></div>';
+      if (n) h += '<div class="mstep" style="--c:' + n.c + '"><small>' + n.type + '</small><b>' + n.label + '</b><span>' + n.step + '</span></div>';
+      if (choice) h += '<p style="margin-top:10px;color:var(--ink)"><b>Qual caminho seguir?</b></p><div class="row"><button class="mbtn pri" data-a="c1">confirmado</button><button class="mbtn" data-a="c2">só consulta</button></div>';
+      if (tst.done) h += '<p style="color:#4ADE80">Fim do caminho · ' + tst.log.length + ' blocos percorridos.</p>';
+      if (tst.log.length) h += '<ul class="mtl">' + tst.log.map(id => '<li>' + by(id).label + '</li>').join('') + '</ul>';
+      panel.innerHTML = h;
+    }
+    // --- protótipo de conversa
+    const CHAT = [['bot', 'Oi! Sobre qual conta você quer saber?'], ['usr', 'ACME'], ['bot', 'A ACME tem 2 negócios abertos. O maior está em Proposta, R$ 48 mil. Quer mover para Negociação?'], ['usr', 'Sim, pode mover'], ['bot', 'Antes de gravar: Proposta → Negociação. Confirma?'], ['usr', 'Confirmo'], ['bot', 'Feito! Estágio atualizado e registrado no CRM. ✅']];
+    let chatI = 1;
+    function renderChat() {
+      title.textContent = 'Protótipo de conversa';
+      const shown = CHAT.slice(0, chatI), next = CHAT[chatI];
+      let h = '<div class="mchat">' + shown.map(([w, t]) => '<div class="m ' + w + '">' + esc2(t) + '</div>').join('') + '</div>';
+      if (next && next[0] === 'usr') h += '<div class="row" style="justify-content:flex-end"><button class="mbtn pri" data-a="say">' + esc2(next[1]) + '</button></div>';
+      else if (!next) h += '<div class="row"><button class="mbtn" data-a="chatreset">↺ Recomeçar</button></div>';
+      panel.innerHTML = h;
+    }
+    // --- revisão
+    const ISS = [{ id: 'mcp', sev: 'alerta', c: '#F59E0B', t: 'Defina autenticação e escopos do Servidor MCP. Quem pode chamar o quê?' }, { id: 'tool', sev: 'dica', c: '#60A5FA', t: 'O que acontece quando buscar_conta falha ou atinge o limite?' }, { id: 'agent', sev: 'dica', c: '#60A5FA', t: 'Nenhuma avaliação (evals) para o agente.' }];
+    let fixed = new Set();
+    function renderReview() {
+      title.textContent = 'Revisão de arquitetura';
+      flags = {}; ISS.forEach(i => { flags[i.id] = fixed.has(i.id) ? 'ok' : i.sev; });
+      const left = ISS.filter(i => !fixed.has(i.id)).length;
+      let h = '<p>' + (left ? left + (left === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' no desenho.' : 'Nenhum risco. Pronto para o time. 🎉') + '</p>';
+      h += ISS.map(i => '<div class="missue' + (fixed.has(i.id) ? ' done' : '') + '"><span class="d" style="background:' + (fixed.has(i.id) ? '#4ADE80' : i.c) + '"></span><span>' + esc2(i.t) + '</span></div>').join('');
+      h += '<div class="row">' + (left ? '<button class="mbtn pri" data-a="fix">Corrigir próximo</button>' : '<button class="mbtn" data-a="unfix">↺ Recomeçar</button>') + '</div>';
+      panel.innerHTML = h; paint();
+    }
+    // --- JSON
+    function renderJson() { title.textContent = 'Modelo portátil em JSON'; panel.innerHTML = '<p>Clique em qualquer bloco do fluxo.</p><pre class="mcode">' + jsonHtml(by(sel).json) + '</pre>'; paint(); }
+    // --- exporta
+    let fmt = 'md';
+    const OUT = {
+      md: '# Servidor MCP de CRM\n\n## Produto\n- Objetivo: preparar reunião em 2 min\n\n## Engenharia\n| Bloco | Rota | Sensível |\n|---|---|---|\n| buscar_conta | GET /companies/search | |\n| atualizar_estagio | PATCH /deals/{id} | ⚠️ sim |',
+      mermaid: 'flowchart TB\n  subgraph Usuário\n    ask(["Pergunta no Slack"])\n  end\n  subgraph Orquestração\n    agent["Agente de vendas"]\n  end\n  subgraph Ferramentas\n    mcp["Servidor MCP"] --> tool["buscar_conta"]\n  end\n  ask --> agent --> mcp',
+      json: JSON.stringify({ name: 'Servidor MCP de CRM', nodes: N.length, edges: E.length, meta: { lanes: true } }, null, 2),
+    };
+    function renderExport() {
+      title.textContent = 'Exporta para o time';
+      panel.innerHTML = '<div class="mseg">' + [['md', 'Markdown'], ['mermaid', 'Mermaid'], ['json', 'JSON']].map(([k, l]) => '<button data-f="' + k + '" class="' + (fmt === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div><pre class="mcode">' + esc2(OUT[fmt]) + '</pre><div class="row"><button class="mbtn pri" data-a="copy">Copiar</button></div>';
+    }
+    // --- importa
+    function renderImport() {
+      title.textContent = 'Importa de qualquer lugar';
+      panel.innerHTML = '<div class="mdrop">Arraste um .json de React Flow, do Figma ou gerado por outra IA.</div><p>O importador entende chaves em português, rótulos e conexões, e organiza tudo em raias.</p><div class="row"><button class="mbtn pri" data-a="imp">Simular importação</button></div>';
+    }
+    function render() { ({ test: () => renderTest(tst.cur === 'ok' && !tst.done && tst.on && !tst.t), chat: renderChat, review: renderReview, json: renderJson, export: renderExport, import: renderImport })[mode](); paint(); }
+    function nodeClick(id) { if (mode !== 'json') { setMode('json'); } sel = id; renderJson(); }
+    function setMode(m) {
+      mode = m; if (m !== 'test') { tstReset(); }
+      document.querySelectorAll('.feat').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      render();
+    }
+    document.querySelectorAll('.feat').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    panel.addEventListener('click', async ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const a = b.dataset.a, f = b.dataset.f;
+      if (f) { fmt = f; renderExport(); return; }
+      if (a === 'play') { tstReset(); tst.on = true; tst.done = false; tstGo(PATH1, 0); }
+      else if (a === 'c1' || a === 'c2') { tst.t = null; tstGo(a === 'c1' ? ['upd', 'out'] : ['out'], 0); }
+      else if (a === 'say') { chatI++; renderChat(); setTimeout(() => { if (CHAT[chatI] && CHAT[chatI][0] === 'bot') { chatI++; renderChat(); } }, 650); }
+      else if (a === 'chatreset') { chatI = 1; renderChat(); }
+      else if (a === 'fix') { const i = ISS.find(x => !fixed.has(x.id)); if (i) fixed.add(i.id); renderReview(); }
+      else if (a === 'unfix') { fixed = new Set(); renderReview(); }
+      else if (a === 'copy') { try { await navigator.clipboard.writeText(OUT[fmt]); b.textContent = 'Copiado'; } catch (e) { b.textContent = 'Selecione e copie'; } setTimeout(() => { b.textContent = 'Copiar'; }, 1800); }
+      else if (a === 'imp') { N.forEach((n, k) => { el[n.id].style.opacity = 0; setTimeout(() => { el[n.id].style.opacity = 1; }, 250 + k * 160); }); b.disabled = true; setTimeout(() => { b.disabled = false; panel.querySelector('p').textContent = '7 blocos e 7 conexões importados. Tipos reconhecidos pelos nomes.'; }, 250 + N.length * 160); }
+    });
+    addEventListener('resize', edges);
+    new ResizeObserver(edges).observe(cvs);
+    render();
   })();
 
   // ------------------------------------------------------------------ compartilhar
