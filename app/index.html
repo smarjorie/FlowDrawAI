@@ -2310,8 +2310,9 @@ function sendProto() { protoPost({ type: 'flowdrawai:load', flow: JSON.parse(toE
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 if (!IN_CLAUDE) $('bClaude').hidden = false;
 // ---------------------------------------------------------------- apoiar: modal com o QR Code do Pix
-const PIX = { key: '', name: '', city: '', amount: '', txid: 'FLOWDRAWAI' }; // sem valor fixo: quem apoia escolhe quanto. Preencha para ligar o QR Code (o mesmo da LP)
+const PIX = { code: '00020126580014br.gov.bcb.pix013699259539-089c-4bf7-90bd-12ca2ee1970e5204000053039865802BR5924Sarah Marjorie Machado d6009Sao Paulo62230519daqr2058299772997546304B5C2', key: '99259539-089c-4bf7-90bd-12ca2ee1970e', name: 'Sarah Marjorie', city: 'Sao Paulo', amount: '', txid: 'FLOWDRAWAI' }; // code: o Pix gerado no Mercado Pago, sem valor fixo (quem apoia escolhe quanto)
 function pixCode(p) {
+  if (p.code) return p.code;
   const f = (id, v) => id + String(v.length).padStart(2, '0') + v;
   const clean = (t, n) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').toUpperCase().slice(0, n);
   const body = f('00', '01') + f('26', f('00', 'br.gov.bcb.pix') + f('01', p.key.trim())) + f('52', '0000') + f('53', '986') + (p.amount ? f('54', p.amount) : '') + f('58', 'BR') + f('59', clean(p.name, 25)) + f('60', clean(p.city, 15)) + f('62', f('05', clean(p.txid, 25).replace(/ /g, '') || '***')) + '6304';
