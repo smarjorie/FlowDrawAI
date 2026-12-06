@@ -281,6 +281,18 @@ textarea.code{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:2
 .iss{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:6px;font-size:14px;line-height:1.4}
 button.iss:hover{background:var(--soft)}
 .sev{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:var(--bg)}
+.qahd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lvl{font:700 12px/1 var(--mono,ui-monospace,monospace);padding:5px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.lvl.rascunho{color:var(--danger)}.lvl.prototipo{color:var(--warn)}.lvl.piloto{color:var(--info)}.lvl.producao{color:var(--ok)}
+.qastale{margin:0 0 10px;font-size:13px;color:var(--warn)}
+.qalanes{margin-bottom:6px}
+.qaiss{cursor:default}.qaiss>div{flex:1;min-width:0}
+.qaid{font:700 12px/1 var(--mono,ui-monospace,monospace);margin-right:2px}
+.qafix{margin-top:4px;color:var(--slate);font-size:13px}
+.qameta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px}
+.qameta a,.qalink{color:var(--info);text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.qanext{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.45}
 .sev.erro{background:var(--danger)}.sev.alerta{background:var(--warn)}.sev.dica{background:var(--info)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
 .seg button{flex:1;border:none;background:var(--bg);min-height:38px;font-weight:600;font-size:13.5px;color:var(--slate)}
@@ -1420,6 +1432,183 @@ async function runImprove() {
     matMsg(e && e.code === 'rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco e tente de novo.' : e && e.code === 'not_granted' ? 'A IA não foi permitida nesta página.' : 'Não deu certo: ' + (e && e.message ? e.message : 'tente de novo com menos material.'));
   } finally { matBusy = false; const g = $('matGo'); if (g) g.disabled = false; }
 }
+// Padrões de qualidade de fluxo (skill flowdrawai-qualidade): [id, severidade, regra, como detectar, como corrigir, referências]
+const QUALITY_RULES = [
+  ["UX-01", "dica", "A pessoa sabe o que a IA faz e o que não faz logo no início.", "Primeiro message/ui depois do trigger não fala de capacidade ou limite.", "Uma frase de apresentação: o que resolve, o que não resolve, como falar com alguém.", ["R11", "R12"]],
+  ["UX-02", "alerta", "Toda resposta de IA tem um ponto de contato visível.", "Há agent/llm, mas nenhum ui, human, output ou fields.ux.", "Adicione um bloco Interface ou descreva o ponto de contato em ux.", ["R11"]],
+  ["UX-03", "dica", "Em decisão importante, a pessoa vê o porquê ou as fontes.", "Output depois de agent/retriever sem menção a fontes ou justificativa em ux.", "Mostre fontes, critério ou nível de confiança.", ["R12"]],
+  ["UX-04", "dica", "A pessoa consegue corrigir, desfazer ou dar feedback.", "Nenhum caminho de correção nem de feedback depois de uma resposta de IA.", "Botão \"não era isso\", edição antes de confirmar, ou 👍/👎 registrado na observabilidade.", ["R11", "R12"]],
+  ["UX-05", "alerta", "Decisão automatizada que afeta a pessoa (crédito, perfil, elegibilidade, preço) tem revisão humana e explicação.", "Router/agent decide sobre a pessoa sem human depois e sem caminho para contestar.", "Caminho \"pedir revisão\" para um human e explicação do critério. Registre a base legal em risks.", ["R16"]],
+  ["EXP-01", "alerta", "Pergunta de campo livre tem validação, tentativas e saída por esgotamento.", "question com kind livre sem error, retries ou conexão esgotou.", "Preencha error e retries (2 é o padrão) e ligue esgotou a um human.", ["R12"]],
+  ["EXP-02", "alerta", "Pergunta de botões tem uma conexão com reply por botão, incluindo uma saída humana.", "question option/yesno sem reply, ou sem \"Falar com alguém\".", "Um reply por saída (até 3 botões de até 20 caracteres) e uma saída para human.", ["R11"]],
+  ["EXP-03", "alerta", "Toda {{variável}} é capturada antes de ser usada.", "Variável numa fala antes do ask.var que a cria.", "Mova a fala ou capture antes.", []],
+  ["EXP-04", "dica", "Existe caminho para quando a pessoa some.", "question sem conexão timeout em canal assíncrono (WhatsApp, e-mail).", "timeout para lembrete ou encerramento cordial.", ["R12"]],
+  ["EXP-05", "dica", "O handoff leva o contexto junto.", "human sem ux dizendo o que o atendente vê.", "Descreva em ux: resumo, variáveis e histórico que chegam ao atendente.", ["R11"]],
+  ["EXP-06", "dica", "Mensagens curtas.", "Mais de 3 falas seguidas num bloco ou fala com mais de 350 caracteres.", "Divida ou corte.", []],
+  ["ORQ-01", "dica", "O agente é necessário.", "agent cujo objective descreve passos fixos e previsíveis.", "Troque por llm + router (workflow). Guarde o agente para tarefa aberta.", ["R1", "R5"]],
+  ["ORQ-02", "alerta", "O agente tem limites.", "agent sem limite de passos, tempo ou custo em prompt, risks ou errors.", "Defina máximo de iterações, orçamento por execução e condição de parada.", ["R9", "R10"]],
+  ["ORQ-03", "alerta", "A saída do agente passa por um guardrail.", "agent sem guardrail entre ele e o output, ui ou tool sensível.", "Guardrail de política e qualidade na saída.", ["R5", "R9"]],
+  ["ORQ-04", "alerta", "Conteúdo externo é tratado como não confiável.", "agent lê retriever, data, webhook, e-mail ou web e chama uma tool sensitive, sem guardrail ou human no meio.", "Guardrail de injeção entre o conteúdo externo e a ação, ou human antes da ação.", ["R9", "R10"]],
+  ["ORQ-05", "dica", "O conjunto de tools é enxuto e sem sobreposição.", "agent com tools que fazem quase a mesma coisa, ou lista longa sem agrupamento.", "Una tools parecidas, agrupe por namespace e divida em subagentes se preciso.", ["R2", "R3"]],
+  ["ORQ-06", "alerta", "Roteador decide com saída para o caso incerto.", "router com menos de 2 saídas, saída sem label, ou router por LLM sem saída \"não sei / baixa confiança\".", "Condição em cada saída e um caminho de fallback (pergunta de esclarecimento ou human).", ["R1", "R12"]],
+  ["ORQ-07", "dica", "Agente e LLM têm modelo e instruções.", "agent/llm sem model ou prompt.", "Preencha os dois. O prompt diz objetivo, limites e formato de saída.", ["R3", "R5"]],
+  ["ORQ-08", "dica", "A memória tem regra.", "memory sem data e risks dizendo o que guarda, por quanto tempo e quem apaga.", "Descreva retenção e exclusão. Com dado pessoal, cite a base legal.", ["R10", "R16"]],
+  ["ORQ-09", "dica", "Skill está ligada a quem a usa.", "skill sem conexão para agent/llm.", "Ligue a skill ao agente que a carrega.", []],
+  ["FER-01", "erro", "Ação irreversível tem um humano ou guardrail imediatamente antes.", "Bloco com sensitive: true sem human/guardrail como antecessor direto.", "Insira human (aprovação mostrando o antes e o depois) ou guardrail determinístico.", ["R9", "R10", "R7"]],
+  ["FER-02", "alerta", "Escrita está marcada como sensível.", "tool, mcp_tool, api ou webhook cujo endpoint usa POST/PUT/PATCH/DELETE, ou cujo nome tem enviar, pagar, cobrar, excluir, cancelar, atualizar, reservar, sem sensitive: true.", "Marque sensitive ou justifique em risks por que a ação é reversível.", ["R7", "R9"]],
+  ["FER-03", "alerta", "Servidor MCP, API e webhook têm autenticação e escopo mínimo.", "mcp_server, api ou webhook sem auth.", "Escopos por operação, token por usuário e nunca repassar o token recebido para outro serviço.", ["R6", "R8"]],
+  ["FER-04", "dica", "A tool tem contrato.", "mcp_tool/api sem inputs e outputs.", "Entradas com tipo e exemplo; saída enxuta e útil para o agente.", ["R2"]],
+  ["FER-05", "dica", "A falha da tool tem plano.", "mcp_tool, api, webhook, tool ou retriever sem errors.", "Timeouts, limites, retentativas e uma mensagem de erro que diga ao agente como corrigir a chamada.", ["R2"]],
+  ["FER-06", "dica", "Retentativa em ação de escrita é segura.", "errors com retentativa em bloco sensitive sem falar de idempotência.", "Chave de idempotência, ou não repetir automaticamente.", ["R7"]],
+  ["FER-07", "dica", "Webhook de entrada é verificado.", "webhook de entrada sem assinatura nem deduplicação em auth ou errors.", "Valide a assinatura e descarte eventos repetidos.", ["R8"]],
+  ["FER-08", "dica", "Tool que acessa URL ou arquivo tem lista permitida.", "Tool cujo inputs aceita URL, caminho ou comando vindo do modelo.", "Lista de domínios ou pastas permitidas e bloqueio de rede interna.", ["R6", "R8"]],
+  ["FER-09", "dica", "Tool de MCP está ligada ao servidor que a expõe.", "mcp_tool sem mcp_server antes.", "Ligue a tool ao servidor.", []],
+  ["CON-01", "alerta", "A busca tem caminho para \"nada encontrado\".", "retriever com menos de 2 saídas.", "Saída para \"não sei\" honesto, pergunta de esclarecimento ou human.", ["R9", "R12"]],
+  ["CON-02", "dica", "A busca sabe de qual base lê.", "retriever sem knowledge/data antes.", "Ligue a base.", []],
+  ["CON-03", "dica", "A base tem ingestão e atualização definidas.", "retriever sem ingest no fluxo, ou ingest sem chunking.", "Ingestão com chunking, modelo de embeddings, frequência de atualização e owner.", ["R14"]],
+  ["CON-04", "alerta", "A busca respeita permissão.", "knowledge/data com documentos internos em fluxo usado por várias pessoas, sem dizer em risks como o acesso é filtrado.", "Filtre por usuário ou grupo na busca, antes do modelo ver o trecho.", ["R9"]],
+  ["CON-05", "dica", "A qualidade do RAG é medida em duas partes.", "retriever sem evals, ou evals que não separam busca e resposta.", "Busca: precisão e cobertura do contexto. Resposta: fidelidade às fontes e relevância.", ["R14", "R4"]],
+  ["CON-06", "dica", "Dado pessoal na base é minimizado.", "knowledge/data/ingest com dado pessoal sem tratamento em risks.", "Anonimize, mascare ou remova o que não é necessário.", ["R16", "R13"]],
+  ["OPS-01", "alerta", "Há evals antes do piloto.", "Existe agent ou llm e nenhum bloco tem evals.", "Conjunto de casos reais com resultado esperado e critério de nota. Rode a cada mudança de prompt, modelo ou tool.", ["R4"]],
+  ["OPS-02", "dica", "Guardrails em camadas.", "Só um guardrail no fluxo inteiro.", "Entrada (injeção, dado pessoal, fora de escopo) e saída (política, qualidade, formato).", ["R5"]],
+  ["OPS-03", "dica", "Produção tem observabilidade.", "2 ou mais blocos de IA e nenhum observability.", "Traces por chamada de modelo e de tool, custo, latência e erros.", ["R15"]],
+  ["OPS-04", "dica", "Custo e uso têm teto.", "Nenhum limite de custo, chamadas ou tokens por conversa.", "Orçamento por execução e alerta de consumo.", ["R9"]],
+  ["OPS-05", "dica", "Dá para desligar e voltar atrás.", "Nenhuma menção a versão de prompt/modelo, desligamento ou rollback.", "Versione prompt e modelo, e tenha um interruptor para desligar o agente.", ["R10", "R13"]],
+  ["OPS-06", "dica", "Existe uma métrica de sucesso.", "Nenhum kpi no fluxo.", "Um KPI de resultado (ex.: resolução sem humano) e um de qualidade (ex.: fidelidade às fontes).", ["R12", "R13"]],
+  ["OPS-07", "dica", "Blocos críticos têm dono.", "agent, guardrail, mcp_server ou bloco sensitive sem owner.", "Defina quem responde por ele.", ["R13"]],
+  ["GRA-01", "alerta", "O fluxo começa e termina.", "Sem trigger, sem output, ou bloco sem nenhum caminho a partir de um trigger.", "Ligue ou remova o bloco solto.", []],
+  ["GRA-02", "alerta", "Nenhum beco sem saída.", "Caminho que termina fora de output (ou human que segue para output).", "Feche o caminho.", []],
+  ["GRA-03", "dica", "Loops têm limite.", "Ciclo no grafo sem limite no label (ex.: \"corrigir (máx. 2x)\"). Vira Alerta se o ciclo passa por agent ou tool.", "Escreva o limite e a saída quando ele estourar.", []],
+  ["GRA-04", "dica", "Tamanho legível.", "Mais de 20 blocos de conversa num fluxo só.", "Divida em subfluxos.", []],
+];
+const QUALITY_REFS = {
+  R1: ["Anthropic, Building effective agents (dez. 2024)", "https://www.anthropic.com/engineering/building-effective-agents"],
+  R2: ["Anthropic, Writing effective tools for agents — with agents (set. 2025)", "https://www.anthropic.com/engineering/writing-tools-for-agents"],
+  R3: ["Anthropic, Effective context engineering for AI agents (set. 2025)", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"],
+  R4: ["Anthropic, Demystifying evals for AI agents (jan. 2026)", "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"],
+  R5: ["OpenAI, A practical guide to building agents", "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"],
+  R6: ["MCP, Security Best Practices (spec 2026-07-28)", "https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices"],
+  R7: ["MCP Blog, Tool annotations (mar. 2026)", "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"],
+  R8: ["OWASP, MCP Security Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"],
+  R9: ["OWASP, Top 10 for LLM Applications 2026", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/"],
+  R10: ["OWASP, Top 10 for Agentic Applications 2026", "https://genai.owasp.org/top-10-for-agentic-applications-2026/"],
+  R11: ["Microsoft, Guidelines for Human-AI Interaction (HAX)", "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/"],
+  R12: ["Google PAIR, People + AI Guidebook", "https://pair.withgoogle.com/guidebook/chapters"],
+  R13: ["NIST, AI 600-1: Generative AI Profile (jul. 2024)", "https://doi.org/10.6028/NIST.AI.600-1"],
+  R14: ["Ragas, Available metrics", "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/"],
+  R15: ["OpenTelemetry, GenAI semantic conventions", "https://github.com/open-telemetry/semantic-conventions-genai"],
+  R16: ["LGPD, Lei 13.709/2018, art. 20 (revisão de decisões automatizadas)", "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"],
+};
+
+const QA_LANES = [['UX', 'user', 'Usuário e canais'], ['EXP', 'exp', 'Experiência'], ['ORQ', 'orch', 'Orquestração'], ['FER', 'tools', 'Ferramentas'], ['CON', 'know', 'Conhecimento'], ['OPS', 'ops', 'Operação']];
+const QA_LEVELS = { rascunho: ['Rascunho', 'Tem erro: corrija antes de testar com pessoas reais.'], prototipo: ['Protótipo', 'Sem erros: pronto para testar com o time.'], piloto: ['Piloto', 'Pronto para um grupo pequeno de pessoas reais.'], producao: ['Produção', 'Pronto para escalar, com evals, observabilidade e dono.'] };
+const QA_BY_ID = {};
+QUALITY_RULES.forEach(r => { QA_BY_ID[r[0]] = r; });
+// Versão curta (só erros e alertas) para quem desenha o fluxo.
+function qualityBrief() {
+  return QUALITY_RULES.filter(r => r[1] !== 'dica').map(r => '- ' + r[0] + ' (' + r[1] + '): ' + r[2] + ' ' + r[4]).join('\n');
+}
+// Versão completa para quem revisa.
+function qualityFull() {
+  return QUALITY_RULES.map(r => r[0] + ' [' + r[1] + '] ' + r[2] + ' Detectar: ' + r[3] + ' Corrigir: ' + r[4]).join('\n');
+}
+function qaPrompt(f) {
+  return [
+    'Você é revisor de arquitetura de sistemas de IA (agentes, MCP, APIs, RAG e conversas). Revise o fluxo do FlowDrawAI abaixo usando somente os padrões de qualidade listados.',
+    '',
+    'Padrões (ID [severidade] regra. Detectar: como achar no JSON. Corrigir: o que fazer):',
+    qualityFull(),
+    '',
+    'Raias: Usuário e canais (trigger, ui, output); Experiência (message, question, human); Orquestração (agent, llm, skill, memory, router); Ferramentas (mcp_server, mcp_tool, mcp_resource, api, webhook, tool); Conhecimento (knowledge, ingest, retriever, data); Operação (guardrail, observability).',
+    '',
+    'Como revisar:',
+    '- Leia o "context" para entender canal, público e o que é irreversível.',
+    '- Aponte só regras que o fluxo descumpre, com evidência no JSON. Não liste o que passou e não invente blocos ou campos.',
+    '- Um mesmo problema entra uma vez, na regra mais específica. Regra que vale para vários blocos pode aparecer uma vez por bloco, até 3 vezes.',
+    '- "msg": o problema em até 140 caracteres, citando o nome (label) do bloco entre aspas. "fix": a correção concreta em até 160 caracteres, com o bloco a criar ou o campo a preencher.',
+    '- "nodeId": o id do bloco afetado, ou null se o achado é do fluxo inteiro.',
+    '- "summary": 2 frases, o que o fluxo faz bem e o maior risco. "next": os 3 próximos passos mais importantes, em ordem.',
+    '- Escreva em português do Brasil. Responda apenas com o JSON, sem comentários:',
+    '{ "summary": "...", "issues": [ { "id": "FER-01", "nodeId": "id_ou_null", "msg": "...", "fix": "..." } ], "next": ["...", "...", "..."] }',
+    '',
+    'Fluxo (JSON):',
+    toExportJSON(f).slice(0, 60000),
+  ].join('\n');
+}
+// Nível e notas calculados aqui, a partir das regras apontadas: o mesmo resultado para o mesmo conjunto de achados.
+function qaScore(f, issues) {
+  const has = id => issues.some(i => i.id === id);
+  const sev = s => issues.filter(i => i.sev === s);
+  const alertIn = pre => issues.some(i => i.sev === 'alerta' && pre.indexOf(i.id.split('-')[0]) >= 0);
+  let level = 'producao';
+  if (sev('erro').length) level = 'rascunho';
+  else if (alertIn(['ORQ', 'FER', 'CON']) || has('OPS-01')) level = 'prototipo';
+  else if (sev('alerta').length || ['OPS-03', 'OPS-05', 'OPS-06', 'OPS-07'].some(has)) level = 'piloto';
+  const lanes = {};
+  QA_LANES.forEach(([pre, key], li) => {
+    const used = f.nodes.some(n => laneOf(n.type) === li);
+    if (!used && !issues.some(i => i.id.indexOf(pre + '-') === 0)) { lanes[key] = null; return; }
+    const mine = issues.filter(i => i.id.indexOf(pre + '-') === 0);
+    const pts = mine.reduce((t, i) => t + (i.sev === 'erro' ? 40 : i.sev === 'alerta' ? 15 : 5), 0);
+    lanes[key] = { score: Math.max(0, 100 - pts), n: mine.length };
+  });
+  return { level, lanes };
+}
+function qaParse(text, f) {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('a resposta não veio em JSON');
+  const raw = JSON.parse(text.slice(a, b + 1));
+  const ids = new Set(f.nodes.map(n => n.id)), seen = {};
+  const issues = (Array.isArray(raw.issues) ? raw.issues : []).map(i => {
+    const id = String(i && i.id || '').toUpperCase().trim(), r = QA_BY_ID[id];
+    if (!r) return null;
+    const nodeId = i.nodeId && ids.has(String(i.nodeId)) ? String(i.nodeId) : null;
+    const k = id + '|' + nodeId; if (seen[k]) return null; seen[k] = 1;
+    return { id, sev: r[1], nodeId, msg: String(i.msg || r[2]).slice(0, 240), fix: String(i.fix || r[4]).slice(0, 280), refs: r[5] };
+  }).filter(Boolean).sort((x, y) => SEV[x.sev].o - SEV[y.sev].o);
+  return { summary: String(raw.summary || '').slice(0, 400), next: (Array.isArray(raw.next) ? raw.next : []).slice(0, 3).map(x => String(x).slice(0, 200)), issues };
+}
+let qaResult = null, qaBusy = false;
+const qaSig = f => { const t = JSON.stringify([f.name, f.meta && f.meta.context, f.nodes.map(n => [n.id, n.type, n.label, n.fields, n.chat]), f.edges.map(e => [e.from, e.to, e.label, e.when, e.reply])]); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h + ':' + t.length; };
+async function runQA() {
+  if (qaBusy || !SAMPLE || !flow.nodes.length) return;
+  qaBusy = true; qaResult = { busy: true }; if (tab === 'review') renderPanel();
+  try {
+    const r = await SAMPLE(qaPrompt(flow), { modelTier: 'default', cache: false });
+    if (r.truncated) throw new Error('a resposta veio cortada');
+    const out = qaParse(r.text, flow);
+    qaResult = Object.assign(out, qaScore(flow, out.issues), { sig: qaSig(flow), at: new Date() });
+  } catch (e) {
+    qaResult = { error: e && e.code === 'rate_limited' ? 'Muitas chamadas seguidas. Tente de novo em instantes.' : e && e.code === 'not_granted' ? 'A IA não foi permitida nesta página.' : 'Não consegui revisar agora (' + (e && e.message ? e.message : 'erro') + '). Tente de novo.' };
+  } finally { qaBusy = false; if (tab === 'review') renderPanel(); }
+}
+function qaView() {
+  const intro = '<p class="muted" style="margin:0 0 10px">O Claude revisa o fluxo com ' + QUALITY_RULES.length + ' padrões de qualidade (agentes, MCP, APIs, RAG e experiência) e diz o nível: Protótipo, Piloto ou Produção.</p>';
+  if (!SAMPLE) return '<div class="qa"><h4 style="margin-top:0">Padrões de qualidade</h4>' + intro + '<p class="muted" style="margin:0 0 10px">Disponível com o FlowDrawAI aberto no Claude.</p>' + (IN_CLAUDE ? '' : '<a class="btn sm claude" data-claude href="' + esc($('bClaude').href) + '" target="_blank" rel="noopener">Abrir no Claude</a>') + '</div>';
+  if (!flow.nodes.length) return '';
+  if (!qaResult) return '<div class="qa"><h4 style="margin-top:0">Padrões de qualidade</h4>' + intro + '<button class="btn sm dark" data-act="qa">Revisar com o Claude</button></div>';
+  if (qaResult.busy) return '<div class="qa"><h4 style="margin-top:0">Padrões de qualidade</h4><p class="muted" aria-live="polite">O Claude está revisando o fluxo…</p></div>';
+  if (qaResult.error) return '<div class="qa"><h4 style="margin-top:0">Padrões de qualidade</h4><p class="muted">' + esc(qaResult.error) + '</p><button class="btn sm dark" data-act="qa">Tentar de novo</button></div>';
+  const L = QA_LEVELS[qaResult.level], stale = qaResult.sig !== qaSig(flow);
+  let h = '<div class="qa"><div class="qahd"><h4 style="margin:0">Padrões de qualidade</h4><span class="lvl ' + qaResult.level + '">' + L[0] + '</span></div>';
+  h += '<p class="muted" style="margin:6px 0 10px">' + esc(L[1]) + '</p>';
+  if (stale) h += '<p class="qastale">O fluxo mudou desde esta revisão.</p>';
+  if (qaResult.summary) h += '<p style="margin:0 0 12px">' + esc(qaResult.summary) + '</p>';
+  h += '<div class="cov qalanes">' + QA_LANES.map(([, key, name]) => { const l = qaResult.lanes[key]; return '<span>' + name + '</span>' + (l ? '<div class="bar"><i style="width:' + l.score + '%"></i></div><span class="n">' + l.score + '</span>' : '<span class="muted" style="grid-column:span 2">não se aplica</span>'); }).join('') + '</div>';
+  if (qaResult.issues.length) {
+    h += '<h4>' + qaResult.issues.length + (qaResult.issues.length === 1 ? ' achado' : ' achados') + '</h4>';
+    qaResult.issues.forEach(i => {
+      const n = i.nodeId && nodeById(i.nodeId);
+      h += '<div class="iss qaiss"><span class="sev ' + i.sev + '"></span><div><b class="qaid">' + i.id + '</b> ' + esc(i.msg) + '<div class="qafix">→ ' + esc(i.fix) + '</div><div class="qameta">' +
+        (n ? '<button class="qalink" data-focus="' + esc(n.id) + '">Ver “' + esc(n.label) + '”</button>' : '') +
+        i.refs.map(r => QUALITY_REFS[r] ? '<a href="' + esc(QUALITY_REFS[r][1]) + '" target="_blank" rel="noopener" title="' + esc(QUALITY_REFS[r][0]) + '">' + r + '</a>' : '').join('') + '</div></div></div>';
+    });
+  } else h += '<p class="muted">Nenhum padrão descumprido.</p>';
+  if (qaResult.next.length) h += '<h4>Próximos passos</h4><ol class="qanext">' + qaResult.next.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+  h += '<button class="btn sm' + (stale ? ' dark' : '') + '" data-act="qa">Revisar de novo</button></div>';
+  return h;
+}
+
 function aiPrompt(T, F) {
   const types = Object.keys(T).map(function (k) { return '- ' + k + ': ' + T[k].label + '. ' + T[k].hint; }).join('\n');
   const fields = F.map(function (f) { return '- ' + f.key + ': ' + f.label + (f.checkbox ? ' (true/false)' : ''); }).join('\n');
@@ -1442,6 +1631,10 @@ function aiPrompt(T, F) {
     '- Todo router precisa de 2 ou mais saídas, com a condição no "label" da conexão.',
     '- Blocos knowledge, memory e data apontam para quem os consome.',
     '- Em fluxos de conversa, use message (o bot fala) e question (o bot pergunta) com o objeto "chat": say (mensagens), ask (var, kind, error) e botões no campo "reply" das conexões.',
+    '',
+    'Padrões de qualidade (siga ao desenhar; o fluxo não pode ter nenhum erro e deve evitar alertas):',
+    qualityBrief(),
+    '- Preencha "risks", "owner", "evals" e "kpi" onde fizerem sentido, e "sensitive": true em toda ação de escrita irreversível.',
     '- Responda apenas com o JSON, sem comentários.',
     '',
     'Descrição do fluxo:',
@@ -2146,7 +2339,7 @@ function edgeForm(e) {
 }
 function reviewView() {
   const score = maturity(flow), cov = personaCoverage(flow, FIELDS);
-  let h = '<div class="score"><div class="fig">' + score + '%</div><div style="flex:1"><b>Maturidade da documentação</b><div class="muted">Campos essenciais preenchidos em todos os blocos</div></div></div>';
+  let h = qaView() + '<div class="score"><div class="fig">' + score + '%</div><div style="flex:1"><b>Maturidade da documentação</b><div class="muted">Campos essenciais preenchidos em todos os blocos</div></div></div>';
   h += '<h4>Cobertura por papel</h4><div class="cov">' + PERSONAS.map(p => '<span class="per ' + p + '" style="justify-self:start">' + PERSONA_NAMES[p] + '</span><div class="bar"><i style="width:' + cov[p] + '%"></i></div><span class="n">' + cov[p] + '%</span>').join('') + '</div>';
   h += '<h4>' + (issuesCache.length ? issuesCache.length + ' pontos de atenção' : 'Nenhum ponto de atenção') + '</h4>';
   issuesCache.forEach(i => { h += (i.nodeId ? '<button class="iss" data-focus="' + esc(i.nodeId) + '">' : '<div class="iss">') + '<span class="sev ' + i.sev + '"></span><span>' + esc(i.msg) + '</span>' + (i.nodeId ? '</button>' : '</div>'); });
@@ -2217,6 +2410,7 @@ pb.addEventListener('click', async ev => {
   else if (a === 'mdup') { if (copySel(true)) pasteSel(); }
   else if (a === 'mchain') chainSel();
   else if (a === 'improve') openImprove();
+  else if (a === 'qa') runQA();
   else if (a === 'profile') openProfile(false);
   else if (a === 'layout') autoLayout(true);
   else if (a === 'fit') fit();
