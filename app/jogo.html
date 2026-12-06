@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harukito contra os bugs · FlowDrawAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#05060F;overflow:hidden}
+*{box-sizing:border-box}
+@keyframes soft{50%{opacity:.35}}
+.game{position:relative;margin-top:36px;border:4px solid #15121E;box-shadow:0 0 0 4px #3A3F62,0 0 0 8px #15121E,0 24px 60px rgb(0 0 0/.45);background:#0B0E24;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.game.on,.game.on canvas{touch-action:none} /* jogando: o dedo pilota a nave em vez de rolar a página */
+.game canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;outline:none}
+.game:focus-within{box-shadow:0 0 0 4px var(--accent),0 0 0 8px #15121E,0 24px 60px rgb(0 0 0/.45)}
+.game::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.14) 0 2px,transparent 2px 4px)}
+.ghud{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:space-between;padding:0 14px;font:400 11px 'Press Start 2P',monospace;color:#fff;text-shadow:2px 2px 0 #15121E;pointer-events:none}
+.ghud b{font-weight:400;color:#FFB070}
+.gfull{position:absolute;right:10px;bottom:10px;z-index:3;width:40px;height:40px;display:grid;place-items:center;border:0;background:#15121E;color:#FFB070;box-shadow:0 0 0 3px #3A3F62;cursor:pointer}
+.gfull:hover{color:#fff}.gfull svg{width:18px;height:18px}.gfull .i-close{display:none}
+.game.full .gfull .i-open{display:none}.game.full .gfull .i-close{display:inline}
+.game.full{position:fixed;inset:0;z-index:300;margin:0;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center;background:#05060F}
+.game.full canvas{width:min(100vw,calc(100dvh * 16 / 9));height:auto;max-height:100dvh}
+.game.full .ghud{top:14px;font-size:12px}
+.game.full .gfull{right:16px;bottom:16px;width:48px;height:48px}
+.grot{display:none;position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:3;padding:8px 12px;background:#FF7A1A;color:#1A0D02;font:400 9px/1.6 'Press Start 2P',monospace;white-space:nowrap;box-shadow:0 0 0 3px #15121E;pointer-events:none}
+@media (orientation:portrait) and (pointer:coarse){.game.full .grot{display:block}}
+.gmsg{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;pointer-events:none;background:rgb(11 14 36/.35)}
+.gmsg b{font:400 clamp(12px,1.8vw,18px) 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px 0 #15121E;animation:blink 1.1s steps(1) infinite}
+.gmsg small{font:400 clamp(8px,1vw,10px)/1.8 'Press Start 2P',monospace;color:#C9D4FF;text-shadow:2px 2px 0 #15121E}
+.gmsg[hidden]{display:none}
+.gmsg b{animation:soft 1.2s steps(1) infinite}
+.grot{top:38px}
+</style>
+</head>
+<body>
+<div class="game full">
+      <canvas id="game" width="320" height="180" tabindex="0" aria-label="Minijogo de nave: mova com as setas ou arrastando; o Harukito atira sozinho"></canvas>
+      <div class="ghud"><span>BUGS <b id="gScore">000</b></span><span>RECORDE <b id="gHi">000</b></span></div>
+      <button class="gfull" id="gFull" type="button" aria-label="Jogar em tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="i-open" d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/><path class="i-close" d="M3 1h2v2h2v2H5v2H3V5H1V3h2zm8 0h2v2h2v2h-2v2h-2V5H9V3h2zM3 9h2v2h2v2H5v2H3v-2H1v-2h2zm8 0h2v2h2v2h-2v2h-2v-2H9v-2h2z" transform="rotate(45 8 8) scale(.9) translate(.9 .9)"/></svg></button>
+      <div class="grot">GIRE O CELULAR ↻ PARA JOGAR MAIOR</div>
+      <div class="gmsg" id="gMsg"><b>▶ PRESS START</b><small>mouse, setas ou arraste para voar · clique, espaço ou Esc pausa</small></div>
+    </div>
+<script>
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ------------------------------------------------------------------ minijogo de nave: a Saorym voa segurando o Harukito, que opera o blaster
+  (function () {
+    const cv = $('game'); if (!cv) return;
+    const ctx = cv.getContext('2d'), W = 320, H = 180;
+    ctx.imageSmoothingEnabled = false;
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    const img = { k: new Image(), m: new Image() }; img.k.src = 'nave-knight.png'; img.m.src = 'nave-maga.png';
+    const PAL = { o: '#15121E', g: '#7ED957', G: '#4CA32F', w: '#FFFFFF', k: '#15121E', p: '#F472B6', P: '#C026D3', c: '#7DF3FF', s: '#B8C2D6', S: '#7E8AA3', y: '#FDE047', r: '#E0453A', R: '#FF8A80' };
+    const SPR = {
+      alien: [['..o.....o..', '...o...o...', '..ooooooo..', '.oGgggggGo.', 'oggwwgwwggo', 'oggwkgwkggo', 'ogggggggggo', '.oggo.oggo.', '..oggggggo.', '..ogo.ogo..', '.oo.....oo.'],
+              ['..o.....o..', '...o...o...', '..ooooooo..', '.oGgggggGo.', 'oggwwgwwggo', 'oggwkgwkggo', 'ogggggggggo', '.oggo.oggo.', '..oggggggo.', '.ogo...ogo.', 'oo.......oo']],
+      jelly: [['...ooooo...', '..opppppo..', '.oppwpwppo.', '.oppkpkppo.', '.oppppppPo.', '..oPPPPPo..', '.op.p.p.po.', '.p..p.p..p.', 'p...p.p...p', '....p.p....'],
+              ['...ooooo...', '..opppppo..', '.oppwpwppo.', '.oppkpkppo.', '.oppppppPo.', '..oPPPPPo..', '.op.p.p.po.', '..p.p.p.p..', '..p.p.p.p..', '.p..p.p..p.']],
+      ufo: [['.....ooooo.....', '....occcco.....', '...occccccoo...', '.ooooooooooooo.', 'osysSysSysSysSo', '.ooooooooooooo.', '....o.o.o.o....']],
+      heart: [['.oo.oo.', 'oRroRro', 'orrrrro', '.orrro.', '..oro..', '...o...']],
+    };
+    const DIM = { alien: [22, 22], jelly: [22, 20], ufo: [30, 14] }, BW = 60, BH = 28;
+    const sprite = (rows, x, y, z) => { z = z || 1; rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = r[i]; if (c !== '.') R(x + i * z, y + j * z, z, z, PAL[c]); } }); };
+    let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // nebulosa pontilhada desenhada uma vez, com o dobro da largura para rolar sem emenda
+    const neb = document.createElement('canvas'); neb.width = W * 2; neb.height = H;
+    (() => { const n = neb.getContext('2d'); n.fillStyle = '#0A0C22'; n.fillRect(0, 0, W * 2, H);
+      for (let y = 0; y < H; y += 2) for (let x = (y / 2) % 2; x < W * 2; x += 2) { const a = x * Math.PI * 2 / W; const v = Math.sin(a * 2 + Math.sin(y * .03) * 1.5) * .9 + Math.sin(a * 5 + y * .05) * .45 + Math.cos(y * .028 + Math.sin(a) * 2) * .7 + (rnd() - .5) * .35; if (v > 1.1) { n.fillStyle = '#2A1A55'; n.fillRect(x, y, 1, 1); } else if (v > .7 && (x + y) % 4 === 0) { n.fillStyle = '#1D1440'; n.fillRect(x, y, 1, 1); } } })();
+    const layers = [0.3, 0.7, 1.4].map((sp, li) => ({ sp, st: Array.from({ length: 26 + li * 6 }, () => [rnd() * W, rnd() * H]) }));
+    const P = { x: 30, y: 70, inv: 0 }, keys = {}; let target = null;
+    let st = 'idle', t = 0, score = 0, hi = 0, hearts = 3, foes = [], shots = [], ebul = [], fires = [], booms = [], drops = [], spawnT = 60, bossT = 2400, boss = null;
+    try { hi = +localStorage.getItem('fdai-hi2') || 0; } catch (e) { hi = 0; }
+    const pad = n => String(n).padStart(3, '0');
+    $('gHi').textContent = pad(hi);
+    function reset() { P.x = 30; P.y = 70; P.inv = 60; score = 0; hearts = 3; foes = []; shots = []; ebul = []; fires = []; booms = []; drops = []; spawnT = 60; bossT = 2400; boss = null; t = 0; }
+    function start() { if (st === 'run' || st === 'pause') return; reset(); st = 'run'; $('gMsg').hidden = true; }
+    function pause() { if (st !== 'run') return; st = 'pause'; for (const k in keys) keys[k] = false; const msg = $('gMsg'); msg.innerHTML = '<b>PAUSA</b><small>espaço, enter ou toque para continuar</small>'; msg.hidden = false; }
+    function resume() { if (st !== 'pause') return; st = 'run'; $('gMsg').hidden = true; }
+    function boom(x, y, big) { booms.push({ x, y, t: 0, big }); }
+    function spawn() {
+      const lvl = Math.min(1, t / 5000), type = rnd() < .5 - lvl * .2 ? 'alien' : rnd() < .6 ? 'jelly' : 'ufo';
+      const n = type === 'ufo' ? 1 : 2 + Math.floor(rnd() * (2 + lvl * 2)), y0 = 26 + rnd() * (H - 80);
+      for (let i = 0; i < n; i++) foes.push({ type, x: W + 8 + i * 30, y: y0 + (type === 'alien' ? i * 6 : 0), by: y0, hp: type === 'alien' ? 1 : type === 'jelly' ? 2 : 3, ph: rnd() * 6, cd: 80 + Math.floor(rnd() * 80), flash: 0 });
+      spawnT = Math.max(28, Math.round(110 - lvl * 70 - rnd() * 30));
+    }
+    function hurt() {
+      if (P.inv > 0) return;
+      hearts--; P.inv = 100; boom(P.x + 30, P.y + 22, true);
+      if (hearts <= 0) {
+        st = 'over'; const sc = Math.floor(score);
+        if (sc > hi) { hi = sc; try { localStorage.setItem('fdai-hi2', String(hi)); } catch (e) { } $('gHi').textContent = pad(hi); }
+        const msg = $('gMsg'); msg.innerHTML = '<b>GAME OVER</b><small>' + sc + ' pontos · toque, clique ou espaço para jogar de novo</small>'; msg.hidden = false;
+      }
+    }
+    const hitBox = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    function step() {
+      t++;
+      layers.forEach(l => l.st.forEach(p => { p[0] -= l.sp; if (p[0] < 0) { p[0] += W; p[1] = rnd() * H; } }));
+      booms.forEach(b => b.t++); booms = booms.filter(b => b.t < (b.big ? 18 : 11));
+      if (st !== 'run') return;
+      // movimento: teclado ou arrastar
+      let dx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), dy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+      if (dx || dy) { P.x += dx * 2.4; P.y += dy * 2.4; target = null; }
+      else if (target) { P.x += (target.x - 32 - P.x) * .16; P.y += (target.y - 24 - P.y) * .16; }
+      P.x = Math.max(0, Math.min(W - 70, P.x)); P.y = Math.max(10, Math.min(H - 42, P.y));
+      if (P.inv > 0) P.inv--;
+      // blaster do Harukito: tiro automático
+      if (t % 9 === 0) shots.push({ x: P.x + 54, y: P.y + 31 });
+      shots.forEach(b => b.x += 5.5); shots = shots.filter(b => b.x < W + 8);
+      // fogo da IA: bola que mira sozinha no inimigo mais perto
+      if (t % 70 === 0 && (foes.length || boss)) fires.push({ x: P.x + 5, y: P.y + 3, vx: 1, vy: -1.5, life: 140 });
+      fires.forEach(f => {
+        const all = foes.concat(boss ? [boss] : []); let best = null, bd = 1e9;
+        all.forEach(e => { const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < bd) { bd = d; best = e; } });
+        if (best) { const ex = best.x + (best === boss ? BW / 2 : 10) - f.x, ey = best.y + (best === boss ? BH / 2 : 10) - f.y, d = Math.hypot(ex, ey) || 1; f.vx += ex / d * .35; f.vy += ey / d * .35; }
+        const v = Math.hypot(f.vx, f.vy); if (v > 3.6) { f.vx *= 3.6 / v; f.vy *= 3.6 / v; }
+        f.x += f.vx; f.y += f.vy; f.life--;
+      });
+      fires = fires.filter(f => f.life > 0 && f.x > -10 && f.x < W + 10 && f.y > -10 && f.y < H + 10);
+      // inimigos
+      if (!boss && --spawnT <= 0) spawn();
+      if (!boss && --bossT <= 0) { boss = { x: W + 10, y: 60, hp: 45, max: 45, cd: 60, flash: 0, ph: 0 }; }
+      foes.forEach(e => {
+        e.ph += .05; e.flash && e.flash--;
+        if (e.type === 'alien') { e.x -= 1.3 + t / 9000; e.y = e.by + Math.sin(e.ph * 1.6) * 12; }
+        else if (e.type === 'jelly') { e.x -= .9 + t / 12000; e.y = e.by + Math.sin(e.ph) * 22; }
+        else { e.x -= 2.3; e.y = e.by + Math.sin(e.ph * 3) * 4; }
+        if (e.type !== 'alien' && --e.cd <= 0 && e.x < W - 10) { const ax = P.x + 30 - e.x, ay = P.y + 22 - e.y, d = Math.hypot(ax, ay) || 1; ebul.push({ x: e.x, y: e.y + 10, vx: ax / d * 1.7, vy: ay / d * 1.7 }); e.cd = 110 + Math.floor(rnd() * 60); }
+      });
+      if (boss) {
+        boss.ph += .025; boss.flash && boss.flash--;
+        boss.x += (W - 76 - boss.x) * .03; boss.y = 70 + Math.sin(boss.ph) * 50;
+        if (--boss.cd <= 0) { for (let a = -2; a <= 2; a++) ebul.push({ x: boss.x, y: boss.y + 14, vx: -1.8, vy: a * .55 }); boss.cd = 70; }
+      }
+      ebul.forEach(b => { b.x += b.vx; b.y += b.vy; }); ebul = ebul.filter(b => b.x > -6 && b.x < W + 6 && b.y > -6 && b.y < H + 6);
+      // acertos
+      const dmg = (e, n, x, y) => { e.hp -= n; e.flash = 4; if (e.hp <= 0) { e.dead = true; boom(x, y, e === boss); score += e === boss ? 200 : e.type === 'alien' ? 10 : e.type === 'jelly' ? 20 : 30; if (e !== boss && rnd() < .05) drops.push({ x, y }); if (e === boss) { boss = null; hearts = Math.min(5, hearts + 1); bossT = 2600; } } };
+      shots.forEach(b => { foes.forEach(e => { if (!b.done && !e.dead) { const [w, h] = DIM[e.type]; if (hitBox(b.x, b.y, 6, 2, e.x, e.y, w, h)) { b.done = true; dmg(e, 1, e.x + w / 2, e.y + h / 2); } } }); if (boss && !b.done && hitBox(b.x, b.y, 6, 2, boss.x, boss.y, BW, BH)) { b.done = true; dmg(boss, 1, boss.x + BW / 2, boss.y + BH / 2); } });
+      fires.forEach(f => { foes.forEach(e => { if (f.life > 0 && !e.dead) { const [w, h] = DIM[e.type]; if (hitBox(f.x - 2, f.y - 2, 5, 5, e.x, e.y, w, h)) { f.life = 0; dmg(e, 3, e.x + w / 2, e.y + h / 2); } } }); if (boss && f.life > 0 && hitBox(f.x - 2, f.y - 2, 5, 5, boss.x, boss.y, BW, BH)) { f.life = 0; dmg(boss, 3, boss.x + BW / 2, boss.y + BH / 2); } });
+      shots = shots.filter(b => !b.done); foes = foes.filter(e => !e.dead && e.x > -34);
+      // o jogador: caixa de colisão menor que o desenho
+      const px = P.x + 14, py = P.y + 12, pw = 34, ph = 24;
+      foes.forEach(e => { const [w, h] = DIM[e.type]; if (!e.dead && hitBox(px, py, pw, ph, e.x + 3, e.y + 3, w - 6, h - 6)) { e.dead = true; boom(e.x + w / 2, e.y + h / 2); hurt(); } });
+      foes = foes.filter(e => !e.dead);
+      ebul.forEach(b => { if (hitBox(px, py, pw, ph, b.x - 1, b.y - 1, 3, 3)) { b.gone = true; hurt(); } }); ebul = ebul.filter(b => !b.gone);
+      if (boss && hitBox(px, py, pw, ph, boss.x + 6, boss.y + 5, BW - 12, BH - 12)) hurt();
+      drops.forEach(d => { d.x -= .8; if (hitBox(px, py, pw, ph, d.x, d.y, 7, 6)) { d.got = true; hearts = Math.min(5, hearts + 1); } }); drops = drops.filter(d => !d.got && d.x > -8);
+      score += .02;
+      $('gScore').textContent = pad(Math.floor(score));
+    }
+    function draw() {
+      // espaço com nebulosa pontilhada e estrelas em 3 camadas
+      const off = Math.floor(t * .2) % W;
+      ctx.drawImage(neb, off, 0, W, H, 0, 0, W, H);
+      { const cx = 330 - (t * .05) % 420, cy = 40; for (let y = -12; y <= 12; y++) { const w = Math.round(Math.sqrt(144 - y * y)); R(cx - w, cy + y, w * 2, 1, y < -4 ? '#5B45A8' : y < 4 ? '#4A3590' : '#3B2A70'); } R(cx - 20, cy + 1, 40, 2, '#C9A7FF'); R(cx - 16, cy + 3, 32, 1, '#8E6FD6'); R(cx - 6, cy - 7, 3, 2, '#7A63C8'); }
+      layers.forEach((l, i) => l.st.forEach(([x, y]) => R(x, y, i === 2 ? 2 : 1, 1, ['#4B4F80', '#8E94C8', '#FFFFFF'][i])));
+      drops.forEach(d => sprite(SPR.heart[0], d.x, d.y));
+      // inimigos e chefe
+      foes.forEach(e => { const fr = SPR[e.type][Math.floor(t / 10) % SPR[e.type].length]; if (e.flash) { const [w, h] = DIM[e.type]; R(e.x + 2, e.y + 2, w - 4, h - 4, '#FFFFFF'); } else sprite(fr, e.x, e.y, 2); });
+      if (boss) {
+        if (boss.flash % 2) R(boss.x + 4, boss.y + 4, BW - 8, BH - 8, '#FFFFFF'); else sprite(SPR.ufo[0], boss.x, boss.y, 4);
+        R(boss.x, boss.y - 7, BW, 4, '#15121E'); R(boss.x + 1, boss.y - 6, Math.round((BW - 2) * boss.hp / boss.max), 2, '#E0453A');
+      }
+      ebul.forEach(b => { R(b.x - 1, b.y - 1, 3, 3, '#F472B6'); R(b.x, b.y, 1, 1, '#FFFFFF'); });
+      // tiros do blaster e fogo da IA
+      shots.forEach(b => { R(b.x, b.y, 6, 2, '#FF7A1A'); R(b.x + 4, b.y, 2, 2, '#FFF3C4'); });
+      fires.forEach(f => { R(f.x - 2, f.y - 2, 5, 5, 'rgba(255,122,26,.35)'); R(f.x - 1, f.y - 1, 3, 3, '#FF7A1A'); R(f.x, f.y, 1, 1, '#FFF3C4'); R(f.x - 3 - f.vx, f.y - f.vy, 1, 1, '#38E1FF'); });
+      // a dupla: ela segurando o Harukito, que opera o blaster
+      if (st !== 'idle' || true) {
+        const blink = P.inv > 0 && Math.floor(t / 4) % 2, bob = Math.round(Math.sin(t * .1) * 1.5), fr = Math.floor(t / 12) % 2;
+        if (!blink) {
+          const x = Math.round(P.x), y = Math.round(P.y) + bob;
+          for (let i = 0; i < 4; i++) if ((t + i) % 3) R(x - 2 - i * 3, y + 28 + ((t + i) % 2) * 3, 2, 2, i % 2 ? '#38E1FF' : '#FF7A1A'); // rastro mágico
+          if (img.m.complete && img.m.naturalWidth) ctx.drawImage(img.m, fr * 30, 0, 30, 35, x + 2, y + 4, 30, 35);
+          if (img.k.complete && img.k.naturalWidth) ctx.drawImage(img.k, fr * 24, 0, 24, 28, x + 22, y + 11, 24, 28);
+          // blaster
+          const bx = x + 36, by = y + 29;
+          R(bx, by, 14, 4, '#15121E'); R(bx + 1, by + 1, 12, 2, '#96A0B8'); R(bx + 13, by, 4, 4, '#15121E'); R(bx + 14, by + 1, 2, 2, '#FF7A1A'); R(bx + 3, by + 4, 3, 3, '#15121E'); R(bx + 4, by + 4, 1, 2, '#6E7890');
+          if (st === 'run' && t % 9 < 2) { R(bx + 17, by, 3, 4, '#FFF3C4'); R(bx + 20, by + 1, 2, 2, '#FFB070'); }
+          // fogo da IA no cajado
+          const fx = x + 5, fy = y + 6, f = t % 6;
+          R(fx - 1, fy - 4, 3, 3, '#FF7A1A'); R(fx, fy - 5 - (f % 3 === 0 ? 1 : 0), 1, 2, '#FFB070'); R(fx, fy - 3, 1, 1, '#FFF3C4'); if (f % 2) R(fx + (f > 2 ? 1 : -1), fy - 6, 1, 1, '#38E1FF');
+        }
+      }
+      booms.forEach(b => { const r = b.t * (b.big ? 1.6 : 1); [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([dx, dy]) => R(b.x + dx * r, b.y + dy * r, 2, 2, b.t < 6 ? '#FFF3C4' : b.t < 10 ? '#FFB070' : '#FF7A1A')); });
+      // vidas
+      for (let i = 0; i < hearts; i++) sprite(SPR.heart[0], 8 + i * 9, H - 12);
+    }
+    draw();
+    let visible = false, acc = 0, last = 0, drag = null; const gameBox = cv.parentElement;
+    // tela cheia: ocupa a tela toda; onde o navegador deixa, entra em tela cheia de verdade e vira para a horizontal
+    const isFull = () => false;
+    function enterFull(native) {
+      if (isFull()) return;
+      gameBox.classList.add('full'); document.documentElement.classList.add('gaming');
+      if (native && gameBox.requestFullscreen) gameBox.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { } }).catch(() => {});
+      cv.focus({ preventScroll: true });
+    }
+    function exitFull() {
+      if (!isFull()) return;
+      gameBox.classList.remove('full'); document.documentElement.classList.remove('gaming');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      try { screen.orientation.unlock(); } catch (e) { }
+      pause(); gameBox.scrollIntoView({ block: 'center' });
+    }
+    $('gFull').addEventListener('click', ev => { ev.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { } }).catch(() => {}); cv.focus({ preventScroll: true }); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) exitFull(); });
+    if (matchMedia('(pointer: coarse)').matches) $('gMsg').innerHTML = '<b>▶ TOQUE PARA JOGAR</b><small>arraste para voar · toque rápido pausa</small>';
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && es[0].intersectionRatio > .35; if (!visible) pause(); }, { threshold: [0, .35, .6] }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    (function loop(ms) {
+      const dt = Math.min(100, ms - last); last = ms;
+      gameBox.classList.toggle('on', st === 'run');
+      if (visible && !document.hidden) { acc += dt; while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; } draw(); } else acc = 0;
+      requestAnimationFrame(loop);
+    })(0);
+    const toLogical = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H }; };
+    cv.addEventListener('pointerdown', ev => { ev.preventDefault(); cv.focus({ preventScroll: true }); if (st === 'pause') { resume(); return; } if (st !== 'run') { start(); return; } if (ev.pointerType === 'mouse') { pause(); return; } const q = toLogical(ev); drag = { sx: q.x, sy: q.y, px: P.x, py: P.y, t: performance.now(), moved: 0 }; target = null; try { cv.setPointerCapture(ev.pointerId); } catch (e) { } });
+    cv.addEventListener('pointermove', ev => { if (st !== 'run') return; const q = toLogical(ev); if (ev.pointerType !== 'mouse' && drag) { drag.moved = Math.max(drag.moved, Math.hypot(q.x - drag.sx, q.y - drag.sy)); target = { x: drag.px + (q.x - drag.sx) * 1.3 + 32, y: drag.py + (q.y - drag.sy) * 1.3 + 24 }; return; } if (ev.buttons || ev.pointerType === 'mouse') target = q; }); // no toque, a nave anda junto com o dedo sem ficar escondida embaixo dele
+    // no toque: um toque rápido, sem arrastar, pausa o jogo
+    cv.addEventListener('pointerup', ev => { if (drag && ev.pointerType !== 'mouse' && st === 'run' && drag.moved < 6 && performance.now() - drag.t < 260) { target = null; pause(); } drag = null; });
+    cv.addEventListener('pointercancel', () => { drag = null; });
+    cv.addEventListener('pointerleave', () => { if (st === 'run') target = target; });
+    const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'Escape'];
+    addEventListener('keydown', ev => {
+      if (!GAME_KEYS.includes(ev.code) || !visible) return;
+      if (/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+      if (ev.code === 'Escape') { if (isFull()) { ev.preventDefault(); exitFull(); return; } if (st === 'run') { ev.preventDefault(); pause(); } else { try { parent.postMessage({ type: 'flowdrawai:jogo-fechar' }, '*'); } catch (e) { } } return; }
+      ev.preventDefault();
+      if (ev.code === 'Space' || ev.code === 'Enter') { if (ev.repeat) return; if (st === 'run') pause(); else if (st === 'pause') resume(); else start(); return; }
+      if (st === 'idle' || st === 'over') { if (ev.code.startsWith('Arrow')) start(); return; }
+      if (st === 'pause') return;
+      keys[ev.code] = true;
+    });
+    addEventListener('keyup', ev => { keys[ev.code] = false; });
+  })();
+
+
+
+</script>
+</body>
+</html>
