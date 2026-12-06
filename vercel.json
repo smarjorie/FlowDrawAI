@@ -1,6 +1,15 @@
 {
   "trailingSlash": true,
   "redirects": [
-    { "source": "/sobre/", "destination": "/", "permanent": true }
+    {
+      "source": "/sobre/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/jogo/",
+      "destination": "/?jogo=1#jogo",
+      "permanent": false
+    }
   ]
 }
