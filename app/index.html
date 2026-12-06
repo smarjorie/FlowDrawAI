@@ -2323,7 +2323,7 @@ let qrLib = null;
 const loadQr = () => qrLib || (qrLib = new Promise((ok, bad) => { if (window.qrcode) return ok(window.qrcode); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(window.qrcode); sc.onerror = bad; document.head.appendChild(sc); }));
 function openSupport() {
   const ready = PIX.key && PIX.name && PIX.city;
-  modal('<div class="pixm"><h3>Apoie o FlowDrawAI ☕</h3><p class="muted">Ele é gratuito e vai continuar assim. Se te poupou uma reunião e você quiser ajudar a mantê-lo no ar, qualquer valor faz diferença, de R$ 1 ao que fizer sentido para você. Aponte a câmera do celular para o QR Code ou copie o código Pix.</p>' +
+  modal('<div class="pixm"><h3>Apoie o FlowDrawAI ☕</h3><p class="muted">Ele é gratuito e vai continuar assim. Se ele te poupou uma reunião, você acabou de ganhar uns minutinhos para um cafezinho ☕ Que tal uma doação para ajudar a manter o FlowDrawAI no ar? Aponte a câmera do celular para o QR Code ou copie o código Pix.</p>' +
     '<div class="pixbox"><div class="pixqr" id="pixQr">' + (ready ? '<span class="muted">gerando…</span>' : '<span class="soon">QR Code do Pix em breve</span>') + '</div>' +
     '<div class="pixside"><b class="pixval">Qualquer valor</b><small class="muted">' + (ready ? 'Pix para ' + esc(PIX.name) + ', no valor que você escolher' : 'Pix · apoio voluntário') + '</small>' +
     '<button class="btn sm dark" id="pixCopyApp"' + (ready ? '' : ' disabled') + '>Copiar código Pix</button></div></div>' +
