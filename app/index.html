@@ -396,6 +396,20 @@ textarea.ctx{min-height:150px}
 .gclose{position:absolute;top:-44px;right:-3px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:2px solid #7DF3FF;background:#05060F;color:#7DF3FF;font:700 16px/1 ui-monospace,monospace;cursor:pointer}
 .gclose:hover,.gclose:focus-visible{background:#7DF3FF;color:#05060F;outline:none}
 @media (max-width:700px),(max-height:480px){.gameov{padding:0}.gamebox{width:100%;height:100%;aspect-ratio:auto;border:0;box-shadow:none}.gclose{top:max(6px,env(safe-area-inset-top));right:auto;left:50%;transform:translateX(-50%);width:30px;height:30px}}
+.tour{position:fixed;inset:0;z-index:450}
+.tour[hidden]{display:none}
+.tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 2px var(--info),0 0 0 9999px rgb(10 12 18/.58);pointer-events:none;transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease}
+.tourhole.none{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgb(10 12 18/.58)}
+.tourcard{position:fixed;width:min(340px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;box-shadow:0 18px 50px rgb(0 0 0/.35);transition:left .25s ease,top .25s ease}
+.tourcard h4{margin:0 0 6px;font-size:16px}
+.tourcard p{margin:0;font-size:14px;line-height:1.5;color:var(--slate)}
+.tourcard .tstep{font-size:12px;color:var(--slate);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.tourcard .tdots{display:flex;gap:4px;margin:12px 0 10px}
+.tourcard .tdots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.tourcard .tdots i.on{background:var(--ink);width:16px;border-radius:3px}
+.tourcard .trow{display:flex;align-items:center;gap:8px}
+.tourcard .tskip{margin-right:auto;background:none;border:0;padding:6px 2px;color:var(--slate);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tourhole,.tourcard{transition:none}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -433,6 +447,7 @@ textarea.ctx{min-height:150px}
       <button id="zLay" title="Organizar automaticamente" aria-label="Organizar automaticamente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M18 9v6"/></svg></button>
  <button id="zLanes" title="Organizar em raias (do usuário à operação)" aria-label="Organizar em raias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><rect x="3" y="10" width="18" height="4.5" rx="1.5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg></button>
       <button id="zMode" title="Alternar entre cartões e ícones" aria-label="Alternar entre cartões e ícones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+      <button id="zHelp" title="Tour do app" aria-label="Fazer o tour do app">?</button>
       <button id="zUndo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     </div>
     <div class="sample" id="sampleTag">Fluxo de exemplo</div>
@@ -468,6 +483,7 @@ textarea.ctx{min-height:150px}
 </div>
 
 <div class="gameov" id="gameOv" hidden role="dialog" aria-modal="true" aria-label="Harukito contra os bugs"><div class="gamebox"><button class="gclose" id="gClose" title="Fechar o jogo (Esc)" aria-label="Fechar o jogo">✕</button><iframe id="gameFrame" title="Harukito contra os bugs" allow="fullscreen; autoplay" allowfullscreen></iframe></div></div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tourhole" id="tourHole"></div><div class="tourcard" id="tourCard"><div class="tstep" id="tourN"></div><h4 id="tourT"></h4><p id="tourX"></p><div class="tdots" id="tourDots" aria-hidden="true"></div><div class="trow"><button class="tskip" id="tourSkip">Pular tour</button><button class="btn sm" id="tourBack">Voltar</button><button class="btn sm dark" id="tourNext">Próximo</button></div></div></div>
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <div class="toast" id="toast"></div>
@@ -2960,12 +2976,105 @@ function openProfile(first) {
     '<div class="prof">' + Object.keys(PROFILES).map(k => '<button data-prof="' + k + '"' + (k === cur ? ' style="border-color:var(--ink)"' : '') + '><b>' + esc(PROFILES[k].name) + '</b><small>' + esc(PROFILES[k].sub) + '</small></button>').join('') + '</div>' +
     '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-prof="skip">' + (first ? 'Pular' : 'Cancelar') + '</button></div>');
 }
+
+// ---- tour de navegação: aparece uma vez; dá para pular e rever pelo botão "?" do canvas
+const TOUR = [
+  { t: 'Boas-vindas ao FlowDrawAI 👋', x: 'Em 1 minuto você vê onde ficam os blocos, como testar e como revisar um fluxo. Pode pular quando quiser.', go: 'Começar' },
+  { el: '.pal', t: 'Blocos', x: 'Cada bloco é uma peça do sistema: gatilho, agente, tool de MCP, RAG, guardrail, humano no loop. Clique para adicionar; com um bloco selecionado, o novo já entra conectado.' },
+  { el: '#stage', t: 'Canvas', x: 'Aqui o fluxo ganha forma. Para ligar dois blocos, arraste do círculo à direita de um até o outro. Zoom com a roda do mouse ou com dois dedos.', pad: -24 },
+  { el: '.tools', t: 'Organizar', x: 'Organize em raias, do usuário à operação, num clique. Aqui também ficam o zoom, o modo cartões ou ícones e o desfazer. O "?" traz este tour de volta.' },
+  { el: () => !$('bAI').hidden ? '#bAI' : '#bNew', t: () => !$('bAI').hidden ? 'Modelar com IA' : 'Novo fluxo', x: () => !$('bAI').hidden ? 'Descreva o sistema e o Claude desenha o fluxo de ponta a ponta, em raias, seguindo os padrões de qualidade.' : 'Comece em branco, por um template ou importando um JSON. Aberto no Claude, você também pode modelar com IA.' },
+  { el: '#bProto', t: 'Testar', x: 'Navegue pelo fluxo como a pessoa usuária: converse com ele ou siga o caminho bloco a bloco.' },
+  { el: '#rail [data-dock="review"]', t: 'Revisar', x: 'Pontos de atenção, maturidade da documentação e, no Claude, a revisão com os padrões de qualidade.' },
+  { el: '#rail [data-dock="export"]', t: 'Exportar', x: 'Leve o fluxo para Markdown, Mermaid, JSON, Figma ou Linear.' },
+  { el: '#bFlows', t: 'Meus fluxos', x: () => DB ? 'Tudo é salvo na sua conta. Daqui você abre, compartilha por link ou exclui um fluxo.' : 'Aqui o fluxo fica como rascunho neste navegador. Daqui você compartilha por link; aberto no Claude, tudo é salvo na sua conta.', go: 'Concluir' },
+];
+let tourI = -1, tourBack = null;
+const tv = v => typeof v === 'function' ? v() : v;
+function tourTarget(st) {
+  if (!st.el) return null;
+  const e = document.querySelector(tv(st.el));
+  if (!e) return null;
+  const r = e.getBoundingClientRect();
+  return r.width > 4 && r.height > 4 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth ? { e, r } : null;
+}
+function tourPlace() {
+  if (tourI < 0) return;
+  const st = TOUR[tourI], tg = tourTarget(st), hole = $('tourHole'), card = $('tourCard');
+  const cw = card.offsetWidth, ch = card.offsetHeight, m = 12, W = innerWidth, H = innerHeight;
+  if (!tg) { hole.classList.add('none'); card.style.left = Math.max(m, (W - cw) / 2) + 'px'; card.style.top = Math.max(m, (H - ch) / 2) + 'px'; return; }
+  hole.classList.remove('none');
+  const p = st.pad != null ? st.pad : 6, r = tg.r;
+  const R = { l: Math.max(4, r.left - p), t: Math.max(4, r.top - p), r: Math.min(W - 4, r.right + p), b: Math.min(H - 4, r.bottom + p) };
+  Object.assign(hole.style, { left: R.l + 'px', top: R.t + 'px', width: (R.r - R.l) + 'px', height: (R.b - R.t) + 'px' });
+  let x, y;
+  const clampX = v => Math.min(W - cw - m, Math.max(m, v)), clampY = v => Math.min(H - ch - m, Math.max(m, v));
+  if (W < 700) { // celular: o cartão fica embaixo ou em cima, do lado oposto ao destaque
+    x = (W - cw) / 2; y = (R.t + R.b) / 2 < H / 2 ? Math.max(R.b + m, H - ch - m) : m;
+    if (y + ch > H - m) y = H - ch - m;
+  } else if (W - R.r - m >= cw + m && R.r - R.l < W * 0.6) { x = R.r + m; y = clampY(R.t); }
+  else if (R.l - m >= cw + m && R.r - R.l < W * 0.6) { x = R.l - cw - m; y = clampY(R.t); }
+  else if (H - R.b - m >= ch) { x = clampX(R.l + (R.r - R.l) / 2 - cw / 2); y = R.b + m; }
+  else if (R.t - m >= ch) { x = clampX(R.l + (R.r - R.l) / 2 - cw / 2); y = R.t - ch - m; }
+  else { x = clampX((W - cw) / 2); y = clampY(H - ch - 24); }
+  card.style.left = x + 'px'; card.style.top = y + 'px';
+}
+function tourShow(i, dir) {
+  // pula passos cujo alvo não está na tela (ex.: painel escondido)
+  while (i > 0 && i < TOUR.length && TOUR[i].el && !tourTarget(TOUR[i])) i += dir || 1;
+  if (i < 0) i = 0;
+  if (i >= TOUR.length) return tourEnd(true);
+  tourI = i;
+  const st = TOUR[i], last = i === TOUR.length - 1;
+  $('tourN').textContent = i ? i + ' de ' + (TOUR.length - 1) : 'Tour rápido';
+  $('tourT').textContent = tv(st.t); $('tourX').textContent = tv(st.x);
+  $('tourDots').innerHTML = TOUR.slice(1).map((_, k) => '<i' + (k + 1 === i ? ' class="on"' : '') + '></i>').join('');
+  $('tourDots').hidden = !i;
+  $('tourBack').hidden = i <= 1;
+  $('tourSkip').textContent = i ? 'Pular tour' : 'Agora não';
+  $('tourNext').textContent = st.go || (last ? 'Concluir' : 'Próximo');
+  $('tour').hidden = false;
+  tourPlace();
+  $('tourNext').focus({ preventScroll: true });
+}
+function tourStart(from) {
+  if (!$('tour').hidden) return;
+  closeModal(); if ($('palfly')) closeFly();
+  tourBack = document.activeElement;
+  tourShow(from || 0, 1);
+}
+function tourEnd(done) {
+  $('tour').hidden = true; tourI = -1;
+  store.set('daf-tour', { done: !!done, at: Date.now() });
+  if (done) toast('Pronto! O tour fica no "?" do canvas, quando quiser rever.');
+  if (tourBack && tourBack.focus) tourBack.focus({ preventScroll: true });
+}
+$('tourNext').onclick = () => tourShow(tourI + 1, 1);
+$('tourBack').onclick = () => tourShow(tourI - 1, -1);
+$('tourSkip').onclick = () => tourEnd(false);
+$('zHelp').onclick = () => tourStart(1);
+window.addEventListener('resize', () => { if (tourI >= 0) tourPlace(); });
+window.addEventListener('keydown', ev => {
+  if (tourI < 0) return;
+  ev.stopImmediatePropagation();
+  if (ev.key === 'Escape') { ev.preventDefault(); tourEnd(false); }
+  else if (ev.key === 'ArrowRight') { ev.preventDefault(); tourShow(tourI + 1, 1); }
+  else if (ev.key === 'ArrowLeft' && tourI > 1) { ev.preventDefault(); tourShow(tourI - 1, -1); }
+  else if (ev.key === 'Tab') { // mantém o foco dentro do cartão
+    const f = [...$('tourCard').querySelectorAll('button')].filter(b => !b.hidden);
+    const k = f.indexOf(document.activeElement);
+    ev.preventDefault(); f[(k + (ev.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+}, true);
+const tourDue = () => !store.get('daf-tour');
+function maybeTour() { if (tourDue() && !$('overlay').classList.contains('show') && $('gameOv').hidden) setTimeout(() => { if (tourDue() && !$('overlay').classList.contains('show')) tourStart(0); }, 350); }
 function setProfile(id) {
-  if (id === 'skip') { if (!store.get('daf-profile')) store.set('daf-profile', { id: null, at: Date.now() }); closeModal(); return; }
+  if (id === 'skip') { if (!store.get('daf-profile')) store.set('daf-profile', { id: null, at: Date.now() }); closeModal(); maybeTour(); return; }
   store.set('daf-profile', { id, at: Date.now() });
   aiUC = PROFILES[id].uc;
   closeModal(); renderPanel();
   toast('Perfil: ' + PROFILES[id].name + '. A geração começa por ' + USECASES[aiUC].name);
+  maybeTour();
 }
 function ucRow() { return '<div class="uc" role="group" aria-label="O que você quer modelar">' + Object.keys(USECASES).map(k => '<button data-uc="' + k + '" class="' + (k === aiUC ? 'on' : '') + '">' + esc(USECASES[k].name) + '</button>').join('') + '</div>'; }
 function ucEx() { return USECASES[aiUC].ex.map(x => '<button data-ex="' + esc(x) + '">' + esc(x) + '</button>').join(''); }
@@ -3173,6 +3282,7 @@ if (sharedHash) {
     switchTo(f, 'Fluxo compartilhado aberto · ' + f.nodes.length + ' blocos');
   }).catch(() => toast('Não consegui abrir este link de fluxo. Peça o JSON para quem compartilhou.'));
 } else if (!store.get('daf-profile') && !flow.nodes.length) setTimeout(() => openProfile(true), 400);
+else setTimeout(maybeTour, 900);
 new ResizeObserver(() => { if (!drag) applyView(); }).observe(stage);
 
 use('sample').then(s => { if (s) { SAMPLE = s; sampleLimitsP = typeof s.limits === 'function' ? Promise.resolve().then(() => s.limits()).catch(() => null) : Promise.resolve(null); if (tab === 'edit' && !sel.kind) renderPanel(); $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
