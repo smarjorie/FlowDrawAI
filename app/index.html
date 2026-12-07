@@ -322,8 +322,20 @@ hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .mitem button:hover{background:var(--soft);color:var(--danger)}
 .btn.improve svg{width:15px;height:15px}
 .ex button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:13px;min-height:34px}
-.flist button.it{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px;min-height:44px}
-.flist button.it:hover{background:var(--soft)}
+.flist .it{display:flex;align-items:stretch;border:1px solid var(--line);background:var(--bg);border-radius:10px;margin-bottom:6px;min-height:44px;overflow:hidden}
+.flist .it:hover,.flist .it:focus-within{background:var(--soft)}
+.flist .itopen{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:10px 12px;color:inherit;font:inherit;cursor:pointer}
+.flist .itopen b{overflow-wrap:anywhere}
+.flist .itag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;color:var(--slate)}
+.flist .itact{display:flex;align-items:center;gap:2px;padding:0 6px 0 0}
+.flist .ibtn{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--slate);cursor:pointer;flex:none}
+.flist .ibtn svg{width:17px;height:17px}
+.flist .ibtn:hover,.flist .ibtn:focus-visible{background:var(--bg);color:var(--ink);outline:none;box-shadow:0 0 0 1px var(--line)}
+.flist .ibtn.del:hover,.flist .ibtn.del:focus-visible{color:var(--danger)}
+.flist .ibtn.ok{color:var(--ok)}
+.flist .ibtn.confirm{width:auto;padding:0 10px;background:var(--danger);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.flist .ibtn.confirm:hover,.flist .ibtn.confirm:focus-visible{background:var(--danger);color:#fff;filter:brightness(1.08)}
+@media (hover:hover) and (pointer:fine){.flist .it:not(:hover):not(:focus-within) .ibtn:not(.confirm){opacity:.55}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.act{pointer-events:auto}
@@ -2811,18 +2823,84 @@ window.addEventListener('message', ev => {
     if (isTesting()) { renderCanvas(); ensureVisible(nodeById(liveId)); }
   }
 });
-$('bFlows').onclick = () => {
-  const items = savedFlows.length ? savedFlows.map(f => '<button class="it" data-open="' + esc(f.id) + '"><span><b>' + esc(f.name) + '</b><br><span class="muted">' + esc(f.count) + ' blocos · ' + new Date(f.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '</span></span>' + (f.id === flow.id ? '<span class="muted">aberto</span>' : '') + '</button>').join('')
-    : '<p class="muted">' + (DB ? 'Nenhum fluxo salvo ainda. Tudo que você desenha é salvo automaticamente.' : 'Salvar na sua conta funciona com a página aberta no Claude. Aqui, o fluxo atual fica como rascunho neste navegador.') + '</p>';
-  modal('<h3>Meus fluxos</h3><p class="muted">Salvos na sua conta, visíveis só para você.</p><div class="flist">' + items + '</div><div class="row" style="justify-content:flex-end;margin-top:12px">' + (savedFlows.some(f => f.id === flow.id) ? '<button class="btn sm danger" data-delflow="' + esc(flow.id) + '">Excluir o fluxo aberto</button>' : '') + '<button class="btn sm" data-close>Fechar</button></div>');
+const FICON = {
+  share: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l2.4-2.4a2.6 2.6 0 0 0-3.7-3.7l-.9.9"/><path d="M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg>',
+  ok: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>',
+  trash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6M6.7 7v4.5M9.3 7v4.5"/></svg>',
 };
+function flowRow(f) {
+  const open = f.id === flow.id, nm = esc(f.name);
+  return '<div class="it"><button class="itopen" data-open="' + esc(f.id) + '"><span><b>' + nm + '</b><br><span class="muted">' + esc(f.count) + ' blocos · ' + new Date(f.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '</span></span>' + (open ? '<span class="itag">aberto</span>' : '') + '</button>' +
+    '<div class="itact"><button class="ibtn" data-share="' + esc(f.id) + '" title="Copiar link para compartilhar" aria-label="Compartilhar “' + nm + '”">' + FICON.share + '</button>' +
+    '<button class="ibtn del" data-delflow="' + esc(f.id) + '" title="Excluir" aria-label="Excluir “' + nm + '”">' + FICON.trash + '</button></div></div>';
+}
+function flowsList() {
+  return savedFlows.length ? savedFlows.map(flowRow).join('')
+    : '<p class="muted">' + (DB ? 'Nenhum fluxo salvo ainda. Tudo que você desenha é salvo automaticamente.' : 'Salvar na sua conta funciona com a página aberta no Claude. Aqui, o fluxo atual fica como rascunho neste navegador.') + '</p>';
+}
+function openFlowsModal() {
+  const unsaved = flow.nodes.length && !savedFlows.some(f => f.id === flow.id);
+  modal('<h3>Meus fluxos</h3><p class="muted">' + (DB ? 'Salvos na sua conta, visíveis só para você.' : 'Rascunho neste navegador.') + ' O link de compartilhar leva uma cópia do fluxo: quem abrir vê tudo o que está nele.</p><div class="flist" id="flowsList">' + flowsList() + '</div>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:12px">' + (unsaved ? '<button class="btn sm" data-share="' + esc(flow.id) + '">' + FICON.share.replace('<svg ', '<svg width="15" height="15" ') + ' Copiar link do fluxo aberto</button>' : '') + '<button class="btn sm" data-close>Fechar</button></div>');
+}
+const refreshFlowsModal = force => { const l = $('flowsList'); if (l && (force || !l.querySelector('.confirm'))) l.innerHTML = flowsList(); };
+$('bFlows').onclick = openFlowsModal;
+
+// ---- compartilhar: o fluxo vai comprimido no próprio link (#f=...), sem servidor
+const SHARE_BASE = 'https://flowdrawai.com/app/';
+const b64url = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64url = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function shareLink(f) {
+  const bytes = new TextEncoder().encode(toExportJSON(f));
+  if (window.CompressionStream) {
+    try { const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return SHARE_BASE + '#f=z' + b64url(z); } catch (e) { }
+  }
+  return SHARE_BASE + '#f=j' + b64url(bytes);
+}
+async function readShared(hash) {
+  const m = /^#f=([zj])([A-Za-z0-9_-]+)$/.exec(hash || '');
+  if (!m) return null;
+  const u = unb64url(m[2]);
+  return m[1] === 'z' ? await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(u);
+}
+async function shareFlow(id, btn) {
+  const f = id === flow.id ? JSON.parse(snapshot()) : (savedFlows.find(x => x.id === id) || {}).flow;
+  if (!f) return;
+  let url; try { url = await shareLink(f); } catch (e) { return toast('Não consegui gerar o link'); }
+  const big = url.length > 30000 ? ' O fluxo é grande: o link pode não abrir em alguns apps; se falhar, mande o JSON (Exportar).' : '';
+  const done = () => { if (btn && btn.classList.contains('ibtn')) { btn.classList.add('ok'); btn.innerHTML = FICON.ok; setTimeout(() => { btn.classList.remove('ok'); btn.innerHTML = FICON.share; }, 1800); } };
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: f.name, text: 'Fluxo “' + f.name + '” no FlowDrawAI', url }); done(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); done(); toast('Link copiado. Quem abrir recebe uma cópia do fluxo.' + big); }
+  catch (e) { prompt('Copie o link do fluxo:', url); }
+}
+async function deleteFlow(id) {
+  const s0 = savedFlows.find(f => f.id === id);
+  if (!s0 || !DB) return;
+  const keep = { name: s0.name, updatedAt: s0.updatedAt, count: s0.count, flow: s0.flow };
+  try { await DB.collection('data/users/' + UID).doc(id).delete(); } catch (e) { return toast('Não foi possível excluir agora'); }
+  savedFlows = savedFlows.filter(f => f.id !== id);
+  const wasOpen = id === flow.id;
+  if (wasOpen) { clearTimeout(saveT); openFlow({ id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null, meta: {} }); }
+  refreshFlowsModal(true);
+  toastAct('“' + s0.name + '” excluído', 'Desfazer', async () => {
+    try { await DB.collection('data/users/' + UID).doc(id).set(keep); if (wasOpen) openFlow(JSON.parse(JSON.stringify(keep.flow))); toast('Fluxo restaurado'); } catch (e) { toast('Não consegui restaurar'); }
+  });
+}
 $('modal').addEventListener('click', async ev => {
   const o = ev.target.closest('[data-open]');
   if (o) { const s = savedFlows.find(f => f.id === o.dataset.open); if (s) { closeModal(); openFlow(JSON.parse(JSON.stringify(s.flow))); } return; }
+  const sh = ev.target.closest('[data-share]'); if (sh) { shareFlow(sh.dataset.share, sh); return; }
   const d = ev.target.closest('[data-delflow]');
   if (d) {
-    if (d.dataset.confirm !== '1') { d.dataset.confirm = '1'; d.textContent = 'Confirmar exclusão (não dá para desfazer)'; return; }
-    try { await DB.collection('data/users/' + UID).doc(d.dataset.delflow).delete(); closeModal(); openFlow({ id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: null }); toast('Fluxo excluído'); } catch (e) { toast('Não foi possível excluir agora'); }
+    if (!d.classList.contains('confirm')) {
+      document.querySelectorAll('#flowsList .confirm').forEach(b => { b.classList.remove('confirm'); b.innerHTML = FICON.trash; });
+      d.classList.add('confirm'); d.textContent = 'Excluir?'; d.setAttribute('aria-label', 'Confirmar exclusão');
+      clearTimeout(d._t); d._t = setTimeout(() => { if (d.isConnected) { d.classList.remove('confirm'); d.innerHTML = FICON.trash; d.setAttribute('aria-label', 'Excluir'); } }, 4000);
+      return;
+    }
+    clearTimeout(d._t); d.disabled = true; deleteFlow(d.dataset.delflow);
     return;
   }
   const rm = ev.target.closest('[data-rm]'); if (rm) { mat = mat.filter(m => m.id !== rm.dataset.rm); renderMat(); return; }
@@ -3087,7 +3165,14 @@ else { flow = { id: uid('f'), name: 'Novo fluxo', nodes: [], edges: [], linear: 
 $('fname').textContent = flow.name;
 renderCanvas(); renderPanel();
 requestAnimationFrame(() => fit(0.7));
-if (!store.get('daf-profile') && !flow.nodes.length) setTimeout(() => openProfile(true), 400);
+const sharedHash = /^#f=[zj]/.test(location.hash) ? location.hash : '';
+if (sharedHash) {
+  history.replaceState(null, '', location.pathname + location.search);
+  readShared(sharedHash).then(text => {
+    const spec = parseImport(text, TYPES), f = specToFlow(spec);
+    switchTo(f, 'Fluxo compartilhado aberto · ' + f.nodes.length + ' blocos');
+  }).catch(() => toast('Não consegui abrir este link de fluxo. Peça o JSON para quem compartilhou.'));
+} else if (!store.get('daf-profile') && !flow.nodes.length) setTimeout(() => openProfile(true), 400);
 new ResizeObserver(() => { if (!drag) applyView(); }).observe(stage);
 
 use('sample').then(s => { if (s) { SAMPLE = s; sampleLimitsP = typeof s.limits === 'function' ? Promise.resolve().then(() => s.limits()).catch(() => null) : Promise.resolve(null); if (tab === 'edit' && !sel.kind) renderPanel(); $('bAI').hidden = false; $('eAI').hidden = flow.nodes.length > 0 ? true : false; if (tab === 'review') renderPanel(); } });
@@ -3102,6 +3187,7 @@ Promise.all([use('db'), use('user')]).then(async ([db, user]) => {
   DB.collection('data/users/' + UID).orderBy('updatedAt', 'desc').limit(50).onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(loadT);
     savedFlows = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, name: String(v.name || 'Sem nome'), updatedAt: Number(v.updatedAt) || 0, count: Number(v.count) || 0, flow: v.flow }; }).filter(f => f.flow && Array.isArray(f.flow.nodes));
+    refreshFlowsModal();
   }, () => { clearTimeout(loadT); setStatus('Rascunho neste navegador'); DB = null; });
   if (!isSample) saveNow();
 });
